@@ -1,0 +1,918 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-21 08:19+0700\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: settings-gui/ui/main_window.py:153
+msgid "&Apply"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:148
+msgid "&Cancel"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:158
+msgid "&OK"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:142
+msgid "&Reset"
+msgstr ""
+
+#: src/lotus-config.h:162 src/lotus-config.h:163 src/lotus-config.h:164
+msgid "(ms, 0 = default)"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:446
+msgid ". Are you sure?"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:202
+msgid "Abbreviation"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:180
+msgid "Abbreviation (e.g. kg)"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:230
+msgid "About"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:287
+msgid "Action"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:118
+#: settings-gui/ui/pages/dict_editor.py:362
+#: settings-gui/ui/pages/keymap_editor.py:275
+#: settings-gui/ui/pages/keymap_editor.py:435
+#: settings-gui/ui/pages/macro_editor.py:188
+#: settings-gui/ui/pages/macro_editor.py:468 test/settings-gui/test_i18n.py:87
+msgid "Add"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:276
+#: settings-gui/ui/pages/keymap_editor.py:435
+msgid "Add Keymap"
+msgstr ""
+
+#: src/lotus-config.h:215
+msgid "Allow Macro in Off Mode"
+msgstr ""
+
+#: src/lotus-config.h:194
+msgid "Allow Type With More Freedom"
+msgstr ""
+
+#: src/lotus-config.h:195
+msgid "Allow dd To Produce đ When Auto Restore Invalid Words Is On"
+msgstr ""
+
+#: settings-gui/ui/helpers.py:30
+msgid ""
+"Allow macros to work when the input mode is OFF.\n"
+"When disabled, macros are only available in active typing modes."
+msgstr ""
+
+#: src/lotus-config.h:57
+msgid "Alt"
+msgstr ""
+
+#: src/lotus-config.h:161
+msgid "App"
+msgstr ""
+
+#: src/lotus-config.h:180
+msgid "App Rules"
+msgstr ""
+
+#: src/lotus-engine.cpp:1047
+msgid "App: "
+msgstr ""
+
+#: settings-gui/ui/main_window.py:223
+msgid "Appearance"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:74 settings-gui/ui/pages/backup.py:200
+#: settings-gui/ui/pages/backup.py:265
+msgid "Application Rules"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:195 settings-gui/ui/main_window.py:218
+msgid "Applications"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:249
+msgid "Apply Preset"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:236
+msgid ""
+"Are you sure you want to restore selected components? This will overwrite "
+"current configuration."
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:89
+msgid ""
+"Assign hotkeys to open the mode menu or quickly cycle through enabled modes."
+msgstr ""
+
+#: src/lotus-config.h:68
+msgid "Auto"
+msgstr ""
+
+#: src/lotus-engine.cpp:196 src/lotus-engine.cpp:350
+msgid "Auto Non-VN Restore"
+msgstr ""
+
+#: src/lotus-config.h:192 src/lotus-engine.cpp:196
+msgid "Auto Restore Invalid Words"
+msgstr ""
+
+#: src/lotus-config.h:189
+msgid "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
+msgstr ""
+
+#: settings-gui/ui/helpers.py:19
+msgid ""
+"Automatically match expansion case to trigger key case.\n"
+"\n"
+"Example if 'kg' is 'Khô gà':\n"
+"- kg -> khô gà\n"
+"- Kg -> Khô gà\n"
+"- KG -> KHÔ GÀ"
+msgstr ""
+
+#: settings-gui/ui/helpers.py:26
+msgid ""
+"Automatically revert the typed sequence if the resulting word is not in the "
+"dictionary.\n"
+"This helps prevent accidental Vietnamese transformations on English words or "
+"mixed text."
+msgstr ""
+
+#: src/lotus-config.h:163
+msgid "Backspace Interval"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:224
+msgid "Backup"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:55
+msgid "Backup & Restore"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:167
+msgid "Backup exported to:\n"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:179
+msgid ""
+"Based on upstream work originally licensed under <b>LGPL-2.1-or-later</b>."
+"<br>Includes third-party components licensed under the <b>MIT License</b>."
+msgstr ""
+
+#: settings-gui/ui/main_window.py:287
+msgid "Cannot Save"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:252
+msgid ""
+"Cannot save dictionary because loading failed earlier. Please fix the file "
+"format first."
+msgstr ""
+
+#: src/lotus-config.h:186 src/lotus-engine.cpp:194 src/lotus-engine.cpp:349
+msgid "Capitalize Macro"
+msgstr ""
+
+#: src/lotus-engine.cpp:165
+msgid "Charset"
+msgstr ""
+
+#: settings-gui/ui/components.py:257
+msgid "Clear hotkey"
+msgstr ""
+
+#: src/lotus-config.h:162
+msgid "Commit Interval"
+msgstr ""
+
+#: settings-gui/org.fcitx.Fcitx5.Addon.Lotus.Settings.desktop.in:3
+msgid "Configure Fcitx5 Lotus Input Method"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:79
+msgid "Configure basic input method settings and behaviors."
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:443
+msgid "Confirm"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:526
+msgid "Confirm Remove"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:238
+msgid "Confirm Reset"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:234
+msgid "Confirm Restore"
+msgstr ""
+
+#: src/lotus-config.h:57
+msgid "Ctrl"
+msgstr ""
+
+#: src/lotus-config.h:198 src/lotus-engine.cpp:198 src/lotus-engine.cpp:351
+msgid "Custom Dictionary"
+msgstr ""
+
+#: src/lotus-config.h:159 src/lotus-config.h:199 src/lotus-config.h:224
+msgid "Custom Keymap"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:73 settings-gui/ui/pages/backup.py:199
+#: settings-gui/ui/pages/backup.py:261
+msgid "Custom Keymaps"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:81
+msgid "Customize the look and feel of the Lotus status icons and theme."
+msgstr ""
+
+#: src/lotus-config.h:179
+msgid "Cycle Mode Hotkey"
+msgstr ""
+
+#: src/lotus-config.h:68
+msgid "Dark"
+msgstr ""
+
+#: src/lotus-config.h:221
+msgid "Date Format ($DATE in macro)"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:166
+msgid "Date Format:"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:489
+msgid "Default"
+msgstr ""
+
+#: src/lotus-config.h:217
+msgid "Default Backspace Interval"
+msgstr ""
+
+#: src/lotus-config.h:216
+msgid "Default Commit Interval"
+msgstr ""
+
+#: src/lotus-config.h:218
+msgid "Default Post Delay"
+msgstr ""
+
+#: src/lotus-mode-menu.cpp:54
+msgid "Default Typing"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:137
+msgid "Developed by"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:220
+msgid "Dictionary"
+msgstr ""
+
+#: src/lotus-config.h:38 src/lotus-config.h:45 src/lotus-config.h:57
+msgid "Disabled"
+msgstr ""
+
+#: src/lotus-config.h:191
+msgid "Double Hyphen to Em-Dash (--)"
+msgstr ""
+
+#: src/lotus-config.h:190
+msgid "Double Space to Period"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:250
+msgid ""
+"Drag the handle on the left to reorder modes in the menu. Use checkboxes to "
+"toggle visibility, and click the buttons to reassign shortcuts."
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:563
+#, python-brace-format
+msgid "Duplicate shortcut '{}' used for multiple enabled modes."
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "Emoji Picker"
+msgstr ""
+
+#: src/lotus-config.h:185
+msgid "Enable Macro"
+msgstr ""
+
+#: src/lotus-config.h:185
+msgid "Enable Spell Check Using Dictionary"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:170 settings-gui/ui/pages/backup.py:220
+#: settings-gui/ui/pages/backup.py:280 settings-gui/ui/pages/backup.py:303
+#: settings-gui/ui/pages/dict_editor.py:250
+#: settings-gui/ui/pages/dict_editor.py:289 settings-gui/ui/main_window.py:298
+msgid "Error"
+msgstr ""
+
+#: src/lotus-config.h:38 src/lotus-config.h:45
+msgid "Everywhere"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:358
+msgid "Exists"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:202
+msgid "Expanded Text"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:126
+msgid "Export Backup"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:85
+msgid "Export Backup..."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:60
+msgid "Export/Import Settings"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:170
+msgid "Failed to export backup:\n"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:209
+msgid "Failed to load configuration."
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:188
+#, python-brace-format
+msgid ""
+"Failed to load dictionary completely: {}\n"
+"Saving is disabled to prevent data loss."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:220
+msgid "Failed to open backup file:\n"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:303
+msgid "Failed to restore backup:\n"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:281
+msgid ""
+"Failed to restore the following components:\n"
+"- "
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:289
+#, python-brace-format
+msgid "Failed to save dictionary: {}"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:299
+msgid "Failed to save settings. Please check if Fcitx5 is running."
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:144
+msgid "Fcitx5 Lotus Contributors"
+msgstr ""
+
+#: settings-gui/org.fcitx.Fcitx5.Addon.Lotus.Settings.desktop.in:2
+msgid "Fcitx5 Lotus Settings"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:83
+msgid "Fine-tune spelling corrections and advanced typing options."
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:184
+msgid "Full text (e.g. khô gà)"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:216
+msgid "General"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:202
+msgid "Global Default Mode:"
+msgstr ""
+
+#: src/lotus-config.h:225
+msgid "Icon Color"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:89
+msgid "Import Backup..."
+msgstr ""
+
+#: src/lotus-config.h:176
+msgid "Input Method"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:214
+msgid "Invalid backup file: No recognizable components found."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:98
+msgid "Items found in backup:"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:128 settings-gui/ui/pages/backup.py:178
+msgid "JSON Backup (*.json);;All Files (*)"
+msgstr ""
+
+#: src/lotus-config.h:151
+msgid "Key"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:267
+msgid "Key (Example: s)"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:193
+msgid "Key:"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:218
+#: settings-gui/ui/main_window.py:221
+msgid "Keymap"
+msgstr ""
+
+#: src/lotus-config.h:68
+msgid "Light"
+msgstr ""
+
+#: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:7
+msgid "Lotus"
+msgstr ""
+
+#: src/lotus-engine.cpp:1140
+msgid "Lotus - Off"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:33
+msgid "Lotus Settings"
+msgstr ""
+
+msgid "Lotus Wrapper For Fcitx"
+msgstr ""
+
+#: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:10
+msgid ""
+"Lotus is a Vietnamese input method for Fcitx5, supporting multiple typing "
+"modes and input methods."
+msgstr ""
+
+#: src/lotus-notify.cpp:86
+msgid "Lotus: the uinput server is not running"
+msgstr ""
+
+#: src/lotus-config.h:155 src/lotus-config.h:223 src/lotus-engine.cpp:193
+#: src/lotus-engine.cpp:348
+msgid "Macro"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:61
+msgid "Macro in Off Mode"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:414
+#: settings-gui/ui/pages/macro_editor.py:459
+msgid "Macro keys cannot contain spaces or special characters."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:72 settings-gui/ui/pages/backup.py:198
+#: settings-gui/ui/pages/backup.py:255 settings-gui/ui/pages/macro_editor.py:52
+#: settings-gui/ui/main_window.py:219
+msgid "Macros"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:113
+msgid "Macros support dynamic placeholders: $TIME and $DATE."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:71 settings-gui/ui/pages/backup.py:197
+#: settings-gui/ui/pages/backup.py:251
+msgid "Main Settings"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:84
+msgid "Manage input mode shortcuts, display order, and fast cycling."
+msgstr ""
+
+#: src/lotus-config.h:161 src/lotus-config.h:175
+msgid "Mode"
+msgstr ""
+
+#: src/lotus-config.h:178
+msgid "Mode Menu Hotkey"
+msgstr ""
+
+#: src/lotus-config.h:219
+msgid "Mode Order"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:86
+msgid "Modern, fast, and stable Vietnamese input method for Linux."
+msgstr ""
+
+#: src/lotus-config.h:188
+msgid "Modifier to Skip Macro for Next Word"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:84
+msgid "Modifier to Skip Macro for Next Word:"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:220
+msgid "Move Down"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:218
+msgid "Move Up"
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:282
+msgid "No interface settings available yet."
+msgstr ""
+
+#: src/lotus-config.h:38 src/lotus-config.h:45
+msgid "Non-Start"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:135
+#: settings-gui/ui/pages/macro_editor.py:158 settings-gui/ui/components.py:341
+#: settings-gui/ui/components.py:459
+msgid "None"
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "OFF"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:160
+msgid "Open Source Licenses"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:244
+msgid "Original Input Method:"
+msgstr ""
+
+#: src/lotus-config.h:177
+msgid "Output Charset"
+msgstr ""
+
+#: src/lotus-state.cpp:211
+msgid "Page "
+msgstr ""
+
+#: src/lotus-config.h:164
+msgid "Post Delay"
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "Preedit"
+msgstr ""
+
+#: settings-gui/ui/helpers.py:34
+msgid ""
+"Press and release the selected modifier key before typing to skip macro "
+"expansion for the next word.\n"
+"If another key is pressed between the modifier's press and release, the skip "
+"is cancelled."
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:144
+#: settings-gui/ui/pages/keymap_editor.py:301
+#: settings-gui/ui/pages/macro_editor.py:216
+#: settings-gui/ui/pages/mode_manager.py:176
+msgid "Remove"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:527
+msgid "Remove rules for this application?"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:302
+msgid "Remove selected row"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:105
+msgid "Report Bug"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:116
+msgid "Request Feature"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:103
+msgid "Restore Selected Now"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:239
+msgid "Restore all settings to defaults?"
+msgstr ""
+
+#: src/lotus-config.h:167
+msgid "Rules"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:63
+msgid ""
+"Save or restore configuration via JSON files. Select components to include:"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:163
+msgid "Search applications..."
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:234
+msgid "Search keys..."
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:93
+msgid "Search macros..."
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:95
+msgid "Search words..."
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:99
+#: settings-gui/ui/pages/keymap_editor.py:238
+#: settings-gui/ui/pages/macro_editor.py:230
+msgid "Search:"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:176
+msgid "Select Backup File"
+msgstr ""
+
+#: settings-gui/ui/pages/mode_manager.py:235
+msgid "Select an application"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:120
+msgid "Select at least one item to export."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:229
+msgid "Select at least one item to restore."
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:289
+msgid ""
+"Selected components restored. Fcitx5 restart may be required for some "
+"changes."
+msgstr ""
+
+#: src/lotus-engine.cpp:202
+msgid "Settings"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:307
+msgid "Settings saved."
+msgstr ""
+
+#: src/lotus-config.h:57
+msgid "Shift"
+msgstr ""
+
+#: src/lotus-config.h:214
+msgid "Shortcut for Default Typing"
+msgstr ""
+
+#: src/lotus-config.h:212
+msgid "Shortcut for Emoji Picker"
+msgstr ""
+
+#: src/lotus-config.h:213
+msgid "Shortcut for OFF"
+msgstr ""
+
+#: src/lotus-config.h:210
+msgid "Shortcut for Preedit"
+msgstr ""
+
+#: src/lotus-config.h:208
+msgid "Shortcut for Surrounding Text"
+msgstr ""
+
+#: src/lotus-config.h:206
+msgid "Shortcut for Uinput (Select)"
+msgstr ""
+
+#: src/lotus-config.h:202
+msgid "Shortcut for Uinput (Smooth)"
+msgstr ""
+
+#: src/lotus-config.h:204
+msgid "Shortcut for Uinput (Super Smooth)"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:222
+msgid "Shortcuts"
+msgstr ""
+
+#: src/lotus-config.h:213
+msgid "Show Default Typing"
+msgstr ""
+
+#: src/lotus-config.h:211
+msgid "Show Emoji Picker"
+msgstr ""
+
+#: src/lotus-config.h:212
+msgid "Show OFF"
+msgstr ""
+
+#: src/lotus-config.h:209
+msgid "Show Preedit"
+msgstr ""
+
+#: src/lotus-config.h:207
+msgid "Show Surrounding Text"
+msgstr ""
+
+#: src/lotus-config.h:205
+msgid "Show Uinput (Select)"
+msgstr ""
+
+#: src/lotus-config.h:201
+msgid "Show Uinput (Smooth)"
+msgstr ""
+
+#: src/lotus-config.h:203
+msgid "Show Uinput (Super Smooth)"
+msgstr ""
+
+#: src/lotus-engine.cpp:192 src/lotus-engine.cpp:347
+msgid "Spell Check"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:167 settings-gui/ui/pages/backup.py:288
+#: settings-gui/ui/main_window.py:307
+msgid "Success"
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "Surrounding Text"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:444
+msgid "This operation will replace all existing keys with "
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:167
+msgid ""
+"This project is licensed under the <b>GNU General Public License v3.0 or "
+"later (GPL-3.0-or-later)</b>."
+msgstr ""
+
+#: src/lotus-config.h:220
+msgid "Time Format ($TIME in macro)"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:143
+msgid "Time Format:"
+msgstr ""
+
+#: src/lotus-engine.cpp:1030
+msgid "Type"
+msgstr ""
+
+#: src/lotus-config.h:182
+msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
+msgstr ""
+
+#: src/lotus-config.h:181
+msgid "Type w to Produce ư"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:217
+msgid "Typing"
+msgstr ""
+
+#: src/lotus-config.h:32
+msgid "Uinput (Select)"
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "Uinput (Smooth)"
+msgstr ""
+
+#: src/lotus-config.h:31
+msgid "Uinput (Super Smooth)"
+msgstr ""
+
+#: src/lotus-notify.cpp:82
+msgid ""
+"Uinput modes need the Lotus uinput server. Enable the server service for "
+"your distribution and init system."
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:435
+#: settings-gui/ui/pages/macro_editor.py:468
+msgid "Update"
+msgstr ""
+
+#: settings-gui/ui/pages/keymap_editor.py:435
+msgid "Update Keymap"
+msgstr ""
+
+#: src/lotus-config.h:196
+msgid "Use Lotus Status Icons"
+msgstr ""
+
+#: src/lotus-config.h:193
+msgid "Use oà, uý (Instead Of òa, úy)"
+msgstr ""
+
+#: src/lotus-config.h:151
+msgid "Value"
+msgstr ""
+
+#: settings-gui/ui/pages/macro_editor.py:195
+msgid "Value:"
+msgstr ""
+
+#: settings-gui/ui/pages/about.py:71
+#, python-brace-format
+msgid "Version {}"
+msgstr ""
+
+#: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:8
+msgid "Vietnamese input method (Lotus)"
+msgstr ""
+
+#: settings-gui/ui/pages/backup.py:120 settings-gui/ui/pages/backup.py:229
+#: settings-gui/ui/pages/dict_editor.py:186
+msgid "Warning"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:317
+#: settings-gui/ui/pages/dict_editor.py:349
+msgid "Warning: Dictionary words should not contain spaces."
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:114
+msgid "Word (e.g. khongdau)"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:122
+msgid "Word:"
+msgstr ""
+
+#: settings-gui/ui/pages/dict_editor.py:79
+msgid ""
+"Words in the custom dictionary will be excluded from 'Auto Restore Invalid "
+"Words'. Use this for names, technical terms, or words not yet in the built-"
+"in dictionary."
+msgstr ""
+
+#: settings-gui/ui/helpers.py:17
+msgid "You can type tone marks at the end of the word or anywhere inside."
+msgstr ""
+
+#: settings-gui/ui/components.py:455
+msgid "[ Press Key... ]"
+msgstr ""
+
+#: settings-gui/ui/components.py:327
+msgid "[ Recording... ]"
+msgstr ""

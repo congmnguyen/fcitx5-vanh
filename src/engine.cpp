@@ -7,19 +7,19 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  */
-#include "lotus-engine.h"
+#include "engine.h"
 #include "common-fd-guard.h"
 #include "fcitx-utils/keysym.h"
-#include "lotus-config.h"
-#include "lotus-log.h"
-#include "lotus-mode-menu.h"
-#include "lotus-state.h"
-#include "lotus-candidates.h"
-#include "lotus-notify.h"
-#include "lotus-utils.h"
-#include "lotus-plasma-theme.h"
+#include "config.h"
+#include "log.h"
+#include "mode-menu.h"
+#include "state.h"
+#include "candidates.h"
+#include "notify.h"
+#include "utils.h"
+#include "plasma-theme.h"
 #include "vanh-migration.h"
-#include "window_focus_tracker.h"
+#include "window-focus-tracker.h"
 
 #include "dictionary.h"
 #include "key_processor.h"
@@ -367,9 +367,9 @@ namespace fcitx {
 
     LotusEngine::~LotusEngine() {
         mouseEventSource_.reset();
-        FdGuard fd(g_mouseSocketFd.exchange(-1, std::memory_order_acq_rel));
-        if (fd.isValid()) {
-            shutdown(fd.get(), SHUT_RDWR);
+        if (mouseSocketFd_.isValid()) {
+            shutdown(mouseSocketFd_.get(), SHUT_RDWR);
+            mouseSocketFd_.reset();
         }
         LOTUS_INFO("Engine destroyed.");
     }
@@ -561,15 +561,24 @@ namespace fcitx {
         state->isChromium_    = isChromiumProgram(appName);
         state->finishOverdueReplacement();
 
+        // If a different input context left a uinput burst in flight, cancel it before activating
+        // this context so its injected keys do not hit the newly focused window.
+        if (auto* prevIc = deletingContext_.get(); prevIc != nullptr && prevIc != ic) {
+            auto* prevState = prevIc->propertyFor(&factory_);
+            prevState->cancelPendingUinput();
+            prevState->stopReplacement();
+            deletingContext_.unwatch();
+        }
+
         const bool focusBounce = isUinputMode(targetMode) && state->lastDeactivateTime_ > 0 &&
             nowMs() - state->lastDeactivateTime_ < 100;
-        const bool resumeReplacement = focusBounce && state->deletionInterruptedAt_ > 0 &&
-            g_isDeleting.load(std::memory_order_acquire);
+        const bool resumeReplacement =
+            focusBounce && state->deletionInterruptedAt_ > 0 && state->isDeleting();
         state->deletionInterruptedAt_ = 0;
 
         if (!resumeReplacement) {
             state->cancelPendingUinput();
-            g_isDeleting.store(false, std::memory_order_release);
+            state->stopReplacement();
         }
 
         if (focusBounce) {
@@ -579,7 +588,7 @@ namespace fcitx {
             LOTUS_INFO("Focus bounce: keep word buffers");
         } else {
             state->flushDeferredFocusOut();
-            state->surroundingBroken_ = false;
+            state->surrounding_.setBroken(false);
             setMode(targetMode, ic);
         }
         if (event.type() == EventType::InputContextFocusIn && isDbus && !surrvalid) {
@@ -589,10 +598,10 @@ namespace fcitx {
             state->clearAllBuffers();
         }
         if (!resumeReplacement) {
-            g_isDeleting.store(false, std::memory_order_release);
+            state->stopReplacement();
         }
         if (targetMode == LotusMode::Emoji) {
-            state->updateEmojiPreedit();
+            state->emoji_.updatePreedit();
         } else {
             ic->inputPanel().reset();
             ic->updateUserInterface(UserInterfaceComponent::InputPanel);
@@ -617,8 +626,7 @@ namespace fcitx {
             return;
         }
 
-        if (isSelectingAppMode_ && g_mouseClicked.load(std::memory_order_acquire)) {
-            g_mouseClicked.store(false, std::memory_order_release);
+        if (isSelectingAppMode_ && mouseClicked_.exchange(false, std::memory_order_acq_rel)) {
             closeAppModeMenu(ic);
         }
 
@@ -724,7 +732,7 @@ namespace fcitx {
             state->commitBuffer();
             state->reset();
             currentConfigureApp_ = getProgramName(ic);
-            g_mouseClicked.store(false, std::memory_order_release);
+            mouseClicked_.store(false, std::memory_order_release);
             setMode(getAppRule(currentConfigureApp_), ic);
             showAppModeMenu(ic);
             keyEvent.filterAndAccept();
@@ -732,20 +740,24 @@ namespace fcitx {
         }
 
         state->keyEvent(keyEvent);
-        const auto&  surrounding = ic->surroundingText();
-        const size_t textLen     = lotus::utf8::length(surrounding.text());
-        if (textLen == static_cast<size_t>(surrounding.cursor())) {
-            g_realTextLen.store(static_cast<unsigned int>(textLen), std::memory_order_release);
+        if (isUinputMode(currentMode()) && !state->isChromium_) {
+            const auto& surrounding = ic->surroundingText();
+            if (surrounding.isValid()) {
+                const size_t textLen = lotus::utf8::length(surrounding.text());
+                if (textLen == static_cast<size_t>(surrounding.cursor())) {
+                    state->realTextLen_ = static_cast<unsigned int>(textLen);
+                }
+            }
         }
     }
 
     void LotusEngine::reset(const InputMethodEntry&, InputContextEvent& event) {
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        auto* state = event.inputContext()->propertyFor(&factory_);
+        if (state->isDeleting()) {
             LOTUS_INFO("Ignore reset while is_deleting");
             return;
         }
         LOTUS_INFO("Reset engine");
-        auto*      state    = event.inputContext()->propertyFor(&factory_);
         const bool focusOut = event.type() == EventType::InputContextFocusOut;
         if (!state->isEmptyHistory() && !focusOut) {
             return;
@@ -760,8 +772,7 @@ namespace fcitx {
         auto*      state      = ic->propertyFor(&factory_);
         const bool uinputMode = isUinputMode(currentMode());
 
-        if (uinputMode && g_isDeleting.load(std::memory_order_acquire) &&
-            state->expectedBackspaces_ > 0) {
+        if (uinputMode && state->isDeleting() && state->expectedBackspaces_ > 0) {
             state->lastDeactivateTime_    = nowMs();
             state->deletionInterruptedAt_ = state->lastDeactivateTime_;
             if (state->realSelect_) {
@@ -789,7 +800,7 @@ namespace fcitx {
             state->clearAllBuffers();
         }
 
-        g_isDeleting.store(false, std::memory_order_release);
+        state->stopReplacement();
         ic->inputPanel().reset();
         ic->updateUserInterface(UserInterfaceComponent::InputPanel);
         const LotusMode mode = currentMode();
@@ -979,7 +990,7 @@ namespace fcitx {
         closeAppModeMenu(ic);
         setMode(mode, ic);
         if (mode == LotusMode::Emoji) {
-            ic->propertyFor(&factory_)->updateEmojiPreedit();
+            ic->propertyFor(&factory_)->emoji_.updatePreedit();
         } else {
             showCycleModeNotification(mode, ic);
         }
@@ -1181,8 +1192,8 @@ namespace fcitx {
             return;
         }
 
-        const int sockFd = sock.get();
-        g_mouseSocketFd.store(sock.release(), std::memory_order_release);
+        mouseSocketFd_   = std::move(sock);
+        const int sockFd = mouseSocketFd_.get();
         LOTUS_INFO("Mouse socket connected and registered to Fcitx EventLoop.");
 
         mouseEventSource_ = instance_.eventLoop().addIOEvent(
@@ -1192,9 +1203,8 @@ namespace fcitx {
                 if (n <= 0) {
                     LOTUS_ERROR(
                         "Mouse socket recv error or disconnected: " + std::string(strerror(errno)));
-                    // reset() destroys this lambda and its captures: take the fd out first.
-                    FdGuard closed(sockFd);
-                    g_mouseSocketFd.store(-1, std::memory_order_release);
+                    // reset() destroys this lambda and its captures: close the fd first.
+                    mouseSocketFd_.reset();
                     mouseEventSource_.reset();
                     return true;
                 }
@@ -1202,20 +1212,10 @@ namespace fcitx {
                     return true;
                 }
                 LOTUS_DEBUG("Mouse click detected from server. Resetting.....");
-                g_mouseClicked.store(true, std::memory_order_release);
+                mouseClicked_.store(true, std::memory_order_release);
                 instance_.inputContextManager().foreachFocused([this](InputContext* ic) {
                     auto* state = ic->propertyFor(&factory_);
-                    // The click may move the cursor, so a held surrounding edit cannot wait for
-                    // the app nor fall back to uinput backspaces, which would delete at the new
-                    // cursor. It goes now if the app shows what it deletes; else GNOME Shell
-                    // would drop the deletion ("nao" became "naoào "), so the edit is dropped.
-                    if (!state->appShows(state->heldDeleted_)) {
-                        LOTUS_INFO("Click: drop the held surrounding edit");
-                        state->held_ = false;
-                        state->heldDeleted_.clear();
-                        state->heldAdded_.clear();
-                    }
-                    state->sendHeldEdit();
+                    state->surrounding_.onMouseClick();
                     if (currentMode() == LotusMode::Preedit &&
                         !ic->capabilityFlags().test(CapabilityFlag::ClientSideInputPanel)) {
                         state->commitBuffer();

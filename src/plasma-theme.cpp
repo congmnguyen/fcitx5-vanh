@@ -3,8 +3,8 @@
  *
  */
 
-#include "lotus-plasma-theme.h"
-#include "lotus-utils.h"
+#include "plasma-theme.h"
+#include "utils.h"
 
 #include <algorithm>
 #include <array>

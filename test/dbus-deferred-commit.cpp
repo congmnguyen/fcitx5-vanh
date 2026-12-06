@@ -5,7 +5,7 @@
 // then attach the text to the already consumed backspace and drop it (#441, #286). The addon must
 // therefore hand the commit to the event loop instead of committing inside the key event.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstddef>

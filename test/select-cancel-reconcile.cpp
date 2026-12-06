@@ -6,7 +6,7 @@
 // cursor. Escape triggers the commit without feeding the word engine.
 #include "fcitx-utils/keysym.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <chrono>

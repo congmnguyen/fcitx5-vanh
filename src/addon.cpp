@@ -7,10 +7,10 @@
  *
  */
 /**
- * @file lotus.cpp
+ * @file addon.cpp
  * @brief Addon entry point of the Lotus input method.
  */
-#include "lotus-engine.h"
+#include "engine.h"
 
 namespace fcitx {
 

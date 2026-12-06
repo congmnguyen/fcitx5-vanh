@@ -4,13 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /**
- * @file lotus-fcitx-text.cpp
+ * @file fcitx-text.cpp
  * @brief Implementation of the addon UTF-32 to UTF-8 boundary.
  */
-#include "lotus-fcitx-text.h"
+#include "fcitx-text.h"
 
-#include "lotus-log.h"
-#include "lotus-utils.h"
+#include "log.h"
+#include "utils.h"
 #include "utf8.h"
 
 #include <chrono>

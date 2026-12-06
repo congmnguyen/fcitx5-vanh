@@ -6,7 +6,7 @@
 // which includes Shift; normalize strips Shift only for unicode/letter syms).
 // Without the guard: Ctrl+. arms isPrevPunctuation_ (later Space mis-capitalizes),
 // and Ctrl+C clears a pending isPrevPunctuation_ before Space can arm it.
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstdio>

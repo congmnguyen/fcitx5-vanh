@@ -14,8 +14,8 @@
 //    VANH_SERVER_UID names) and receives the 'C' click byte; with another expected uid it refuses;
 //  - the keyboard socket: four KbSender requests come out as the expected key transcript.
 #include "common-fd-guard.h"
-#include "lotus-kb-sender.h"
-#include "lotus-utils.h"
+#include "kb-sender.h"
+#include "utils.h"
 #include "test-input-context.h"
 
 #include <array>

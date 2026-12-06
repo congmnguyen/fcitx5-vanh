@@ -6,7 +6,7 @@
  */
 
 #include "emoji.h"
-#include "lotus-utils.h"
+#include "utils.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdint>

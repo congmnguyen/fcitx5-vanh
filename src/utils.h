@@ -7,12 +7,12 @@
  */
 
 /**
- * @file lotus-utils.h
+ * @file utils.h
  * @brief Utility functions and global state for fcitx5-vanh.
  */
 
-#ifndef _FCITX5_LOTUS_UTILS_H_
-#define _FCITX5_LOTUS_UTILS_H_
+#ifndef _SRC_UTILS_H_
+#define _SRC_UTILS_H_
 
 #include <atomic>
 #include <cstdint>
@@ -25,20 +25,15 @@
 
 #include "common-export.h"
 #include "common-socket-name.h"
-#include "lotus-mode.h"
+#include "mode.h"
 
 // Forward declaration: the header only passes InputContext pointers around.
 namespace fcitx {
     class InputContext;
 }
 
-// Global state variables for input processing
-// LOTUS_EXPORT: read by the headless tests through lotus_test_core.
-extern LOTUS_EXPORT std::atomic<fcitx::LotusMode> g_realMode;      ///< Current active input mode
-extern std::atomic<bool>                          g_mouseClicked;  ///< Mouse click detection flag
-extern std::atomic<bool>                          g_isDeleting;    ///< Deletion in progress flag
-extern std::atomic<unsigned int>                  g_realTextLen;   ///< Current text length
-extern std::atomic<int>                           g_mouseSocketFd; ///< Mouse socket file descriptor
+// Global active input mode (read by headless tests through lotus_test_core).
+extern LOTUS_EXPORT std::atomic<fcitx::LotusMode> g_realMode; ///< Current active input mode
 
 /**
  * @brief Current input mode, read with acquire ordering.
@@ -157,11 +152,29 @@ bool isChromiumProgram(std::string_view program);
 
 /**
  * @brief Compares two texts and computes diff.
- * @param A First text.
- * @param B Second text.
+ * @param oldText First text.
+ * @param newText Second text.
  * @return Pairs of delete part and add part.
  */
 DiffPart compareAndSplitU32(std::u32string_view oldText, std::u32string_view newText);
+
+/**
+ * @brief Returns the UTF-8 slice of up to @p maxCodePoints code points ending at @p cursor.
+ * @param text UTF-8 text.
+ * @param cursor Code point offset of the cursor (clamped to the length of @p text).
+ * @param maxCodePoints Maximum number of code points to include before @p cursor.
+ * @return Substring of @p text covering at most @p maxCodePoints code points before @p cursor.
+ */
+std::string_view utf8SliceBeforeCursor(std::string_view text, size_t cursor, size_t maxCodePoints);
+
+/**
+ * @brief Reports whether the text before @p cursor ends with @p suffix.
+ * @param text UTF-8 text.
+ * @param cursor Code point offset of the cursor.
+ * @param suffix UTF-32 suffix to match right before @p cursor.
+ * @return True when @p suffix is empty or matches the code points immediately before @p cursor.
+ */
+bool utf8EndsWithBeforeCursor(std::string_view text, size_t cursor, std::u32string_view suffix);
 
 /**
  * @brief Get the frontend name from the input context.
@@ -185,4 +198,4 @@ struct KeyEntry {
  */
 std::string LOTUS_EXPORT getEnv(const std::string& name);
 
-#endif // _FCITX5_LOTUS_UTILS_H_
+#endif // _SRC_UTILS_H_

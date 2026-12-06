@@ -5,7 +5,7 @@
 // the whole burst, but no app, terminal or WM binds it: when it lands in an app (the app is out of
 // the addon's key path) it does nothing. A standard app never sees it because the addon swallows it.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <memory>

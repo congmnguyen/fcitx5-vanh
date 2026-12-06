@@ -4,7 +4,7 @@
 // typed during the replacement carries a Shift bit nobody pressed. The modifier must be decided when
 // the key is replayed: strip a Shift that is no longer physically held, keep one the user still holds.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstdio>

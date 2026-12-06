@@ -7,7 +7,7 @@
 //   - a key buffered during the burst carries the synthetic Shift, so the replay must strip it as
 //     long as the physical Shift is not held.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstdio>

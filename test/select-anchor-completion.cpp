@@ -3,7 +3,7 @@
 // A Select replacement must finish on its Pause anchor even when some Shift+Left
 // echoes are lost, and a stray anchor after the burst must not commit again.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <memory>

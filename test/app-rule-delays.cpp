@@ -7,7 +7,7 @@
  *        and skip malformed lines without breaking the load.
  */
 
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <filesystem>

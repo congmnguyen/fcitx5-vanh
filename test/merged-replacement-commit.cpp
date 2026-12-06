@@ -6,7 +6,7 @@
 // commit_string before the next done event replaces the first one and the replaced word is lost
 // (#594). The dbus frontend keeps deferring the batch out of the key event (#441, #286).
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstddef>

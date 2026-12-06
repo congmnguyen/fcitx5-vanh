@@ -8,19 +8,22 @@ option(BUILD_TESTING "Build Vanh tests" OFF)
 # production implementation through the lotus_test_core target, never the
 # module build itself.
 set(fcitx_lotus_core_sources
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-engine.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-kb-sender.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-fcitx-text.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-mode.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-mode-menu.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-state.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-candidates.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-utils.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/window_focus_tracker.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-plasma-theme.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-key-buffer.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-notify.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/kb-sender.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/fcitx-text.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/mode.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/mode-menu.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/state.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/candidates.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/utils.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/window-focus-tracker.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/plasma-theme.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/key-buffer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/notify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/emoji.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/emoji-handler.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/surrounding-state.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/text-shortcuts.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/vanh-migration.cpp
 )
 

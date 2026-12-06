@@ -47,7 +47,7 @@ if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.16)
     set(LOTUS_PCH_HEADERS "${LOTUS_PCH_HEADERS}" PARENT_SCOPE)
 endif()
 
-add_library(lotus MODULE lotus.cpp
+add_library(lotus MODULE addon.cpp
     $<TARGET_OBJECTS:lotus_core_objects>
 )
 set_target_properties(lotus PROPERTIES OUTPUT_NAME "vanh")

@@ -13,7 +13,8 @@ This document is the single source of truth for the code rules of fcitx5-vanh. O
   or conditional body on the same line; blank lines only between blocks that differ in purpose;
   no comment banners (`---`, `###`).
 - Keep code short without golfing: inline a function used once, merge and invert conditionals
-  instead of nesting, and do not split code into more files. Internal invariants are `assert`s;
+  instead of nesting, and split into a new file only for a cohesive component with clear state
+  boundaries. Internal invariants are `assert`s;
   input from outside the process (sockets, D-Bus, files, environment, config) keeps its checks.
 
 ## 2. Language standard
@@ -43,7 +44,7 @@ This document is the single source of truth for the code rules of fcitx5-vanh. O
 
 ## 6. File & header structure
 
-- Every `.h` must have a `.cpp` with the same name. Exceptions: headers that only hold type declarations/`constexpr`/one-line accessors/deleters/type aliases/macro log (`common/*.h`, `src/lotus-config.h`, `src/lotus-mode.h`, `src/lotus-log.h`, `src/emoji-entry.h`, `engine-rs/cxx/types.h`, `engine-rs/cxx/ffi_util.h`, `engine-rs/cxx/encoder.h`, `test/*.h`).
+- Every `.h` must have a `.cpp` with the same name. Exceptions: headers that only hold type declarations/`constexpr`/one-line accessors/deleters/type aliases/macro log (`common/*.h`, `src/config.h`, `src/mode.h`, `src/log.h`, `src/emoji-entry.h`, `engine-rs/cxx/types.h`, `engine-rs/cxx/ffi_util.h`, `engine-rs/cxx/encoder.h`, `test/*.h`).
 - Headers only declare (plus doxygen); function bodies live in the `.cpp`, except one-line accessors, deleters, templates and `inline constexpr`.
 - Code shared between the addon and the server lives in `common/` and is named `common-xxx.{h,cpp}`.
 

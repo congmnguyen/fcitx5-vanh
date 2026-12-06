@@ -4,7 +4,7 @@
 // every GTK frontend sends when Enter inserts a newline: the user keeps typing in the same input
 // context, so the sentence state cannot be dropped there. A focus-out is a real context switch and
 // must still clear it.
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <chrono>

@@ -7,7 +7,7 @@
  */
 
 /**
- * @file lotus-key-buffer.h
+ * @file key-buffer.h
  * @brief Bounded FIFO holding keystrokes typed while a replacement is in
  *        flight.
  *
@@ -17,10 +17,10 @@
  * past the cap would only delay the keys it can still save.
  */
 
-#ifndef _FCITX5_LOTUS_KEY_BUFFER_H_
-#define _FCITX5_LOTUS_KEY_BUFFER_H_
+#ifndef _SRC_KEY_BUFFER_H_
+#define _SRC_KEY_BUFFER_H_
 
-#include "lotus-utils.h"
+#include "utils.h"
 
 #include <cstddef>
 #include <deque>
@@ -58,4 +58,4 @@ class LOTUS_EXPORT KeyBuffer {
     std::deque<KeyEntry>    deque_;
 };
 
-#endif // _FCITX5_LOTUS_KEY_BUFFER_H_
+#endif // _SRC_KEY_BUFFER_H_

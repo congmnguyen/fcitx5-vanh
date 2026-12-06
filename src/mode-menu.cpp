@@ -6,11 +6,11 @@
  */
 
 /**
- * @file lotus-mode-menu.cpp
+ * @file mode-menu.cpp
  * @brief Mode Order resolution and the mode menu shortcuts.
  */
 
-#include "lotus-mode-menu.h"
+#include "mode-menu.h"
 
 #include <algorithm>
 #include <array>

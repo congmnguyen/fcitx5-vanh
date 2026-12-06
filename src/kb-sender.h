@@ -5,12 +5,12 @@
  *
  */
 /**
- * @file lotus-kb-sender.h
+ * @file kb-sender.h
  * @brief Sole owner of the addon side uinput keyboard socket.
  */
 
-#ifndef _LOTUS_KB_SENDER_H_
-#define _LOTUS_KB_SENDER_H_
+#ifndef _SRC_KB_SENDER_H_
+#define _SRC_KB_SENDER_H_
 
 #include "common-export.h"
 #include "common-fd-guard.h"
@@ -76,4 +76,4 @@ class LOTUS_EXPORT KbSender {
     FdGuard            fd_;
 };
 
-#endif // _LOTUS_KB_SENDER_H_
+#endif // _SRC_KB_SENDER_H_

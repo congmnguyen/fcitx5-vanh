@@ -14,7 +14,7 @@
  * unless the custom dictionary contains it.
  */
 
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <filesystem>

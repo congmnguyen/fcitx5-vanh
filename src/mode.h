@@ -6,12 +6,12 @@
  */
 
 /**
- * @file lotus-mode.h
+ * @file mode.h
  * @brief Typing modes and per-app rule settings shared by the config, the engine and the state.
  */
 
-#ifndef _FCITX5_LOTUS_MODE_H_
-#define _FCITX5_LOTUS_MODE_H_
+#ifndef _SRC_MODE_H_
+#define _SRC_MODE_H_
 
 #include <cstdint>
 
@@ -48,4 +48,4 @@ namespace fcitx {
 
 } // namespace fcitx
 
-#endif // _FCITX5_LOTUS_MODE_H_
+#endif // _SRC_MODE_H_

@@ -6,8 +6,8 @@
  *
  */
 
-#include "lotus-key-buffer.h"
-#include "lotus-utils.h"
+#include "key-buffer.h"
+#include "utils.h"
 
 bool KeyBuffer::empty() const {
     return deque_.empty();

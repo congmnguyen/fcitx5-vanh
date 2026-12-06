@@ -8,19 +8,19 @@
  */
 
 /**
- * @file lotus-config.h
+ * @file config.h
  * @brief Configuration definitions for fcitx5-vanh input method.
  */
 
-#ifndef _FCITX5_LOTUS_CONFIG_H_
-#define _FCITX5_LOTUS_CONFIG_H_
+#ifndef _SRC_CONFIG_H_
+#define _SRC_CONFIG_H_
 
 #include <cstdint>
 #include <fcitx-config/configuration.h>
 #include <fcitx-config/enum.h>
 #include <fcitx-utils/i18n.h>
 
-#include "lotus-mode.h"
+#include "mode.h"
 #include "encoder.h"
 #include "input_method.h"
 #include "types.h"

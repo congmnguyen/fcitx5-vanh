@@ -8,8 +8,8 @@
  */
 
 #include "kb-socket-listener.h"
-#include "lotus-kb-sender.h"
-#include "lotus-utils.h"
+#include "kb-sender.h"
+#include "utils.h"
 #include "test-input-context.h"
 
 #include <cstdio>

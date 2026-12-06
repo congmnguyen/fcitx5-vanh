@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  */
-#include "lotus-kb-sender.h"
+#include "kb-sender.h"
 
-#include "lotus-log.h"
-#include "lotus-utils.h"
+#include "log.h"
+#include "utils.h"
 
 #include <cerrno>
 #include <cstring>

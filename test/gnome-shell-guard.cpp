@@ -4,7 +4,7 @@
  * @brief Verifies GNOME Shell < 47 keeps gnome-shell contexts on uinput in auto surrounding mode.
  */
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstdlib>
@@ -23,7 +23,7 @@ int main() {
     TestInstance       testInstance;
     fcitx::LotusEngine engine(&testInstance.instance);
 
-    fcitx::RawConfig config;
+    fcitx::RawConfig   config;
     config.setValueByPath("Mode", "Uinput (Smooth)");
     config.setValueByPath("InputMethod", "Telex");
     config.setValueByPath("AutoSurroundingText", "True");

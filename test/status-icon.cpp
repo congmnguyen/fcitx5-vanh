@@ -4,7 +4,7 @@
  * @brief Verify tray icon selection independently of application colour preferences.
  */
 
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <array>

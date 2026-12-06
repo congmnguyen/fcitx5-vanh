@@ -4,15 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /**
- * @file lotus-fcitx-text.h
+ * @file fcitx-text.h
  * @brief The single UTF-32 to UTF-8 boundary of the addon.
  *
  * Everything inside the addon keeps engine text as std::u32string; only fcitx itself speaks UTF-8
  * (Text, commitString, surroundingText, key symbol labels). Every conversion lives here.
  */
 
-#ifndef _FCITX5_LOTUS_FCITX_TEXT_H_
-#define _FCITX5_LOTUS_FCITX_TEXT_H_
+#ifndef _SRC_FCITX_TEXT_H_
+#define _SRC_FCITX_TEXT_H_
 
 #include <chrono>
 #include <string>
@@ -45,4 +45,4 @@ namespace lotus::fcitx_text {
 
 } // namespace lotus::fcitx_text
 
-#endif // _FCITX5_LOTUS_FCITX_TEXT_H_
+#endif // _SRC_FCITX_TEXT_H_

@@ -8,7 +8,7 @@
  * Pure container, no fcitx Instance needed. Deterministic.
  */
 
-#include "lotus-key-buffer.h"
+#include "key-buffer.h"
 
 #include <cstdint>
 #include <iostream>

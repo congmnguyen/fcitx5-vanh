@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <fcitx-utils/utf8.h>

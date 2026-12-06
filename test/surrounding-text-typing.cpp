@@ -5,7 +5,7 @@
 // Types whole words in Surrounding Text mode against a simulated client text: every commit and
 // deleteSurroundingText is applied to the text, and a key the engine lets through is appended as
 // the client would. Guards the W2U undo: "ww" must leave "w", not "ưw".
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <fcitx-utils/event.h>

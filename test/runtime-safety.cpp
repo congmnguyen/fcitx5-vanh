@@ -12,7 +12,7 @@
 
 #include "kb-socket-listener.h"
 #include "key_processor.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <cstdlib>

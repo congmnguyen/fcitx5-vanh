@@ -4,7 +4,7 @@
 // Wayland (iCloud Notes) reports focus-out/focus-in on every key, and the focus-out reset used to
 // destroy the word before activate() could recognise the bounce.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <chrono>
@@ -100,7 +100,7 @@ int main() {
     fcitx::InputMethodEntry entry("vanh", "Vanh", "vi", "vanh");
     auto                    context = std::make_unique<TestInputContext>(&testInstance.instance);
     // #610 fidelity: Brave on Wayland drives Lotus through an ibus context.
-    // Note: engine branches on frontend == "dbus" (lotus-engine.cpp:394,735) and on
+    // Note: engine branches on frontend == "dbus" (engine.cpp:394,735) and on
     // surroundingText().isValid() (:393-394,431,743). Uinput Smooth mode does not use
     // surrounding text, so leaving capabilities unset (surrvalid=false) matches the
     // Brave uinput path; "ibus" vs "test" takes the same branch here by design.
@@ -134,7 +134,7 @@ int main() {
     }
 
     // Real focus move A -> B: lose A, wait past the 100ms bounce window
-    // (lotus-engine.cpp:412), then gain B. No gainFocus(A) here: A's deferred reset
+    // (engine.cpp:412), then gain B. No gainFocus(A) here: A's deferred reset
     // stays pending until A is re-entered, which is the true handoff.
     loseFocus(engine, entry, *context);
     std::this_thread::sleep_for(std::chrono::milliseconds(150));

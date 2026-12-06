@@ -16,7 +16,7 @@
 //!   half-selected word must not stay behind), and Shift is never left down.
 //! * `interval` is clamped to 1..=1000 ms (0 means the default 5 ms); `preDelay` and
 //!   `postDelay` to 0..=1000 ms, the range the addon sends (`clampDelay()` of
-//!   src/lotus-state.cpp). The waits block the event loop, so an unclamped value from a confused
+//!   src/state.cpp). The waits block the event loop, so an unclamped value from a confused
 //!   or hostile client could freeze the server for up to 49 days.
 //! * At most 1024 BackSpace or Shift+Left taps are pending at a time, for the same reason: Cancel
 //!   completes a started selection in one blocking loop.
@@ -30,7 +30,7 @@ use crate::uinput::keys;
 pub const DEFAULT_INTERVAL_MS: u32 = 5;
 /// Longest accepted interval.
 pub const MAX_INTERVAL_MS: u32 = 1000;
-/// Longest accepted pre/post delay (`kMaxDelayMs` of src/lotus-state.cpp).
+/// Longest accepted pre/post delay (`kMaxDelayMs` of src/state.cpp).
 pub const MAX_DELAY_MS: u32 = 1000;
 /// Most Return taps one request may ask for.
 const MAX_RETURNS: usize = 4;

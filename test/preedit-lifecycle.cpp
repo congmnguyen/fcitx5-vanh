@@ -20,7 +20,7 @@
  * state transitions without a running X11/Wayland desktop session.
  */
 
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <fcitx-utils/utf8.h>

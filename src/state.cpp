@@ -7,14 +7,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  */
-#include "lotus-state.h"
-#include "lotus-engine.h"
-#include "lotus-candidates.h"
-#include "lotus-fcitx-text.h"
-#include "lotus-log.h"
-#include "lotus-utils.h"
+#include "state.h"
+#include "engine.h"
+#include "fcitx-text.h"
+#include "log.h"
+#include "utils.h"
 
-#include "emoji.h"
 #include "input_method.h"
 #include "utf8.h"
 
@@ -22,25 +20,18 @@
 #include <cstddef>
 #include <fcitx-utils/keysym.h>
 #include <fcitx-utils/utf8.h>
-#include <fcitx/candidatelist.h>
 #include <fcitx/inputpanel.h>
 #include <fcitx/userinterface.h>
 
 #include <algorithm>
 #include <string>
-#include <thread>
 
 namespace fcitx {
     namespace {
         constexpr int     kMaxScanLength         = 15;
         constexpr int64_t kReplacementAckSlackMs = 200;
-        /// Least time between two surrounding edits (GNOME Shell merges closer ones)
-        constexpr int64_t kSurroundingPaceMs = 30;
-        /// Longest wait for the app to show the text an edit deletes, and how often to look
-        constexpr int64_t kSurroundingSyncMs = 200;
-        constexpr int64_t kSurroundingPollMs = 5;
-        constexpr int     kMinDelayMs        = 1;
-        constexpr int     kMaxDelayMs        = 1000;
+        constexpr int     kMinDelayMs            = 1;
+        constexpr int     kMaxDelayMs            = 1000;
         /// Modifiers a revert key is matched on
         const KeyStates kRevertMods{
             KeyState::Ctrl, KeyState::Alt, KeyState::Shift, KeyState::Super};
@@ -111,7 +102,13 @@ namespace fcitx {
         }
     } // namespace
 
-    LotusState::LotusState(LotusEngine* engine, InputContext* ic) : engine_(*engine), ic_(*ic) {
+    LotusState::LotusState(LotusEngine* engine, InputContext* ic) :
+        engine_(*engine), ic_(*ic), emoji_(engine_, ic_, lastCommitTime_),
+        surrounding_(
+            engine_, ic_, lastCommitTime_, [this](std::u32string_view shown, DiffPart diff) {
+                switchToUinput(shown);
+                performReplacement(diff);
+            }) {
         setEngine();
     }
 
@@ -171,115 +168,18 @@ namespace fcitx {
         oldPreBuffer_.clear();
     }
 
+    void LotusState::startDeleting(UinputPhase phase) {
+        uinputPhase_ = phase;
+        engine_.setDeletingContext(&ic_);
+    }
+
     void LotusState::stopReplacement() {
         expectedBackspaces_    = 0;
         currentBackspaceCount_ = 0;
         replacementDeadlineMs_ = 0;
         realSelect_            = false;
-        g_isDeleting.store(false, std::memory_order_release);
-    }
-
-    void LotusState::replaceSurrounding(std::u32string_view deleted, std::u32string_view added) {
-        // GNOME Shell relays text-input-v3 apps (native Wayland Brave, GTK4) and turns the
-        // deletion into bytes with the text the app last reported. Sent before the app reports
-        // the previous edit, it deletes the wrong bytes and the app drops it: "ở" after "ơ"
-        // became "ơở", "được" became "đươcợc". An edit waits until kSurroundingPaceMs after the
-        // previous one and until the app shows the text it deletes, at most kSurroundingSyncMs;
-        // the edits made meanwhile join it, so the app gets them as one exact edit.
-        const int64_t nowAt = nowMs();
-        if (!held_ &&
-            (ic_.program() != "gnome-shell" ||
-                (nowAt - lastSurroundingEditMs_ >= kSurroundingPaceMs && appShows(deleted)))) {
-            if (!deleted.empty()) {
-                const int n = static_cast<int>(deleted.size());
-                ic_.deleteSurroundingText(-n, n);
-            }
-            lotus::fcitx_text::commit(&ic_, added, lastCommitTime_);
-            lastSurroundingEditMs_ = nowAt;
-            return;
-        }
-        const size_t eaten = std::min(deleted.size(), heldAdded_.size());
-        heldAdded_.resize(heldAdded_.size() - eaten);
-        heldDeleted_.insert(0, deleted.substr(0, deleted.size() - eaten));
-        heldAdded_ += added;
-        if (held_) {
-            return;
-        }
-        held_             = true;
-        heldSinceMs_      = nowAt;
-        const uint64_t at = now(CLOCK_MONOTONIC) +
-            static_cast<uint64_t>(
-                std::max<int64_t>(lastSurroundingEditMs_ + kSurroundingPaceMs - nowAt, 0)) *
-                1000;
-        if (heldTimer_) {
-            heldTimer_->setTime(at);
-            heldTimer_->setOneShot();
-            return;
-        }
-        heldTimer_ = engine_.instance()->eventLoop().addTimeEvent(
-            CLOCK_MONOTONIC, at, 1000, [this](EventSourceTime* source, uint64_t) {
-                const bool shown = !held_ || appShows(heldDeleted_);
-                if (!shown && nowMs() - heldSinceMs_ < kSurroundingSyncMs) {
-                    source->setTime(now(CLOCK_MONOTONIC) + kSurroundingPollMs * 1000);
-                    source->setOneShot();
-                } else if (shown || !isUinputMode(currentMode()) ||
-                    !engine_.kbSender().connected()) {
-                    sendHeldEdit();
-                } else {
-                    // The app does not show what the edit deletes (Messenger on facebook.com
-                    // keeps reporting an empty field): GNOME Shell would drop the deletion. The
-                    // field goes through the uinput server, starting with this edit.
-                    LOTUS_INFO("Surrounding: the app does not show its text, use uinput");
-                    held_                        = false;
-                    const std::u32string deleted = std::exchange(heldDeleted_, {});
-                    const std::u32string added   = std::exchange(heldAdded_, {});
-                    switchToUinput(surrWord_);
-                    performReplacement({.deletedPart = deleted, .addedPart = added});
-                }
-                return true;
-            });
-    }
-
-    bool LotusState::appShows(std::u32string_view deleted) const {
-        if (deleted.empty()) {
-            return true;
-        }
-        const auto& st = ic_.surroundingText();
-        if (!st.isValid() || st.anchor() != st.cursor() || st.cursor() < deleted.size()) {
-            return false;
-        }
-        const std::u32string text = lotus::utf8::decode(st.text());
-        return st.cursor() <= text.size() &&
-            std::u32string_view(text).substr(0, st.cursor()).ends_with(deleted);
-    }
-
-    void LotusState::sendHeldEdit() {
-        if (!held_) {
-            return;
-        }
-        held_                        = false;
-        const std::u32string deleted = std::exchange(heldDeleted_, {});
-        const std::u32string added   = std::exchange(heldAdded_, {});
-        if (!deleted.empty() && ic_.program() == "gnome-shell" && !appShows(deleted)) {
-            // Mutter <= 46 aborts GNOME Shell (assertion failed: before >= start) when a
-            // deletion reaches past the start of the text the app last reported, and newer
-            // Mutter still deletes the wrong bytes when the text does not match.
-            LOTUS_WARN("Surrounding: drop held edit, app does not show text to delete");
-            return;
-        }
-        // Sent early for a key that reaches the app another way (forwarded keys do not reach
-        // apps through GNOME Shell, so the key cannot wait instead): block for the rest of the
-        // pace, at most kSurroundingPaceMs.
-        const int64_t wait = lastSurroundingEditMs_ + kSurroundingPaceMs - nowMs();
-        if (wait > 0) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(wait));
-        }
-        if (!deleted.empty()) {
-            const int n = static_cast<int>(deleted.size());
-            ic_.deleteSurroundingText(-n, n);
-        }
-        lotus::fcitx_text::commit(&ic_, added, lastCommitTime_);
-        lastSurroundingEditMs_ = nowMs();
+        uinputPhase_           = UinputPhase::Idle;
+        engine_.clearDeletingContext(&ic_);
     }
 
     void LotusState::sendKbMsg(
@@ -294,7 +194,7 @@ namespace fcitx {
     }
 
     void LotusState::cancelPendingUinput() {
-        if (!g_isDeleting.load(std::memory_order_acquire)) {
+        if (!isDeleting()) {
             return;
         }
         sendKbMsg(KbOp::Cancel, 0, 0, 0, 0);
@@ -302,7 +202,7 @@ namespace fcitx {
     }
 
     void LotusState::abortPendingUinputReplacement() {
-        if (!g_isDeleting.load(std::memory_order_acquire)) {
+        if (!isDeleting()) {
             return;
         }
         cancelPendingUinput();
@@ -316,7 +216,6 @@ namespace fcitx {
         stopReplacement();
         deletionInterruptedAt_  = 0;
         returnAfterReplacement_ = false;
-        returnEchoPending_      = false;
         oldPreBuffer_.clear();
         hasHistory_   = false;
         deferCommits_ = isDbus();
@@ -327,20 +226,44 @@ namespace fcitx {
         if (!s.isValid() || oldPreBuffer_.empty() || isChromium_) {
             return false;
         }
-        const auto           textRange = fcitx::utf8::MakeUTF8CharRange(s.text());
-        const std::u32string u32Text(textRange.begin(), textRange.end());
-        const unsigned int   cursor  = s.cursor();
-        const unsigned int   anchor  = s.anchor();
-        const size_t         textLen = u32Text.length();
+        const std::string_view text       = s.text();
+        const unsigned int     cursor     = s.cursor();
+        const unsigned int     anchor     = s.anchor();
+        const size_t           buffLen    = oldPreBuffer_.length();
+        const size_t           rangeStart = cursor >= buffLen ? cursor - buffLen : 0;
+        const size_t           windowEnd  = cursor + buffLen;
+
+        // Single pass over UTF-8 bytes to locate cursor, anchor, and the local window around the
+        // cursor without decoding the whole document to UTF-32.
+        size_t textLen    = 0;
+        size_t rangeByte  = text.size();
+        size_t cursorByte = text.size();
+        size_t anchorByte = text.size();
+        size_t windowByte = text.size();
+        for (size_t i = 0; i < text.size(); ++i) {
+            if ((static_cast<unsigned char>(text[i]) & 0xC0U) != 0x80U) {
+                if (textLen == rangeStart) {
+                    rangeByte = i;
+                }
+                if (textLen == cursor) {
+                    cursorByte = i;
+                }
+                if (textLen == anchor) {
+                    anchorByte = i;
+                }
+                if (textLen == windowEnd) {
+                    windowByte = i;
+                }
+                ++textLen;
+            }
+        }
 
         // Surrounding text can lag behind IME state, so confirm oldPreBuffer_ is still near the
         // cursor before trusting it.
-        const size_t buffLen = oldPreBuffer_.length();
-        // The last occurrence starting at or before the cursor: the word may also stand earlier
-        // in the field.
-        const size_t pb         = u32Text.rfind(oldPreBuffer_, cursor);
-        const size_t rangeStart = cursor >= buffLen ? cursor - buffLen : 0;
-        const bool   sameprefix = pb != std::u32string::npos && pb >= rangeStart;
+        const std::u32string window =
+            lotus::utf8::decode(text.substr(rangeByte, windowByte - rangeByte));
+        const size_t localCursor = cursor - rangeStart;
+        const bool   sameprefix  = window.rfind(oldPreBuffer_, localCursor) != std::u32string::npos;
 
         // Browser autofill/autocomplete suggestion: the selection extends from the cursor
         // (common address bar behavior).
@@ -350,11 +273,11 @@ namespace fcitx {
             }
             // A newline in the selection means a multiline editor (AI ghost text), not a
             // single-line URL/Search bar.
-            const size_t p = u32Text.find(U'\n', cursor);
-            return p == std::u32string::npos || p >= anchor;
+            const size_t p = text.find('\n', cursorByte);
+            return p == std::string_view::npos || p >= anchorByte;
         }
         if (textLen == cursor) {
-            g_realTextLen.store(textLen, std::memory_order_release);
+            realTextLen_ = static_cast<unsigned int>(textLen);
             return false;
         }
         // Gecko/Firefox: if buffLen > textLen, surrounding text is stale (async update race)
@@ -363,14 +286,11 @@ namespace fcitx {
         }
         // Heuristic: rapid text growth in a single-line context. Applied only when no newline is
         // present after the cursor to distinguish from AI text in editors.
-        if (textLen > cursor + 1 && cursor == g_realTextLen.load(std::memory_order_acquire) &&
-            u32Text.find(U'\n', cursor) == std::u32string::npos && sameprefix) {
+        if (textLen > cursor + 1 && cursor == realTextLen_ &&
+            text.find('\n', cursorByte) == std::string_view::npos && sameprefix) {
             return true;
         }
-        auto v = g_realTextLen.load(std::memory_order_acquire);
-        while (v < cursor &&
-            !g_realTextLen.compare_exchange_weak(v, cursor, std::memory_order_acq_rel)) {
-        }
+        realTextLen_ = std::max(realTextLen_, cursor);
         return false;
     }
 
@@ -404,195 +324,11 @@ namespace fcitx {
         ic_.updateUserInterface(UserInterfaceComponent::InputPanel);
     }
 
-    void LotusState::updateEmojiPageStatus(CommonCandidateList& commonList) {
-        assert(!commonList.empty());
-        const int         pageSize   = commonList.pageSize();
-        const int         totalPages = (commonList.totalSize() + pageSize - 1) / pageSize;
-        const std::string status = _("Page ") + std::to_string(commonList.currentPage() + 1) + "/" +
-            std::to_string(totalPages);
-        ic_.inputPanel().setAuxDown(Text(status));
-    }
-
-    void LotusState::handleEmojiMode(KeyEvent& keyEvent) {
-        const KeySym currentSym = keyEvent.rawKey().sym();
-        const bool   isCtrlBackspace =
-            isBackspace(currentSym) && ((keyEvent.rawKey().states() & KeyState::Ctrl) != 0U);
-        if (keyEvent.key().hasModifier() && !isCtrlBackspace) {
-            keyEvent.forward();
-            return;
-        }
-
-        auto commonList =
-            std::dynamic_pointer_cast<CommonCandidateList>(ic_.inputPanel().candidateList());
-        if (commonList && currentSym >= FcitxKey_1 && currentSym <= FcitxKey_9) {
-            const int globalIndex =
-                (commonList->currentPage() * commonList->pageSize()) + (currentSym - FcitxKey_1);
-            if (globalIndex < commonList->totalSize()) {
-                commonList->candidateFromAll(globalIndex).select(&ic_);
-                keyEvent.filterAndAccept();
-                return;
-            }
-        }
-
-        if (commonList && !commonList->empty()) {
-            const int globalCursorIndex = commonList->globalCursorIndex();
-            const int totalSize         = commonList->totalSize();
-            const int currentPage       = commonList->currentPage();
-            const int pageSize          = commonList->pageSize();
-            const int localCursorIndex  = globalCursorIndex - (currentPage * pageSize);
-            bool      handled           = false;
-            switch (currentSym) {
-                case FcitxKey_Tab:
-                case FcitxKey_Down: {
-                    if (localCursorIndex < pageSize - 1 && globalCursorIndex < totalSize - 1) {
-                        commonList->setGlobalCursorIndex(globalCursorIndex + 1);
-                    } else {
-                        commonList->setGlobalCursorIndex(currentPage * pageSize);
-                    }
-                    handled = true;
-                    break;
-                }
-                case FcitxKey_ISO_Left_Tab:
-                case FcitxKey_Up: {
-                    if (localCursorIndex > 0) {
-                        commonList->setGlobalCursorIndex(globalCursorIndex - 1);
-                    } else {
-                        commonList->setGlobalCursorIndex(
-                            std::min((currentPage * pageSize) + pageSize - 1, totalSize - 1));
-                    }
-                    handled = true;
-                    break;
-                }
-                case FcitxKey_Page_Down:
-                case FcitxKey_Right: {
-                    handled = commonList->hasNext();
-                    if (handled) {
-                        commonList->next();
-                        commonList->setGlobalCursorIndex(commonList->currentPage() * pageSize);
-                    }
-                    break;
-                }
-                case FcitxKey_Page_Up:
-                case FcitxKey_Left: {
-                    handled = commonList->hasPrev();
-                    if (handled) {
-                        commonList->prev();
-                        commonList->setGlobalCursorIndex(commonList->currentPage() * pageSize);
-                    }
-                    break;
-                }
-                default:
-                    break;
-            }
-            if (handled) {
-                updateEmojiPageStatus(*commonList);
-                ic_.updateUserInterface(UserInterfaceComponent::InputPanel);
-                keyEvent.filterAndAccept();
-                return;
-            }
-        }
-
-        if (isBackspace(currentSym)) {
-            if (!emojiBuffer_.empty()) {
-                if (isCtrlBackspace) {
-                    emojiBuffer_.clear();
-                } else {
-                    emojiBuffer_.pop_back();
-                }
-                keyEvent.filterAndAccept();
-            } else {
-                keyEvent.forward();
-            }
-            updateEmojiPreedit();
-            return;
-        }
-
-        switch (currentSym) {
-            case FcitxKey_space:
-            case FcitxKey_Return: {
-                if (commonList && !commonList->empty()) {
-                    commonList->candidateFromAll(commonList->globalCursorIndex()).select(&ic_);
-                    keyEvent.filterAndAccept();
-                } else if (currentSym == FcitxKey_Return && !emojiBuffer_.empty()) {
-                    lotus::fcitx_text::commit(&ic_, emojiBuffer_, lastCommitTime_);
-                    emojiBuffer_.clear();
-                    updateEmojiPreedit();
-                    keyEvent.filterAndAccept();
-                } else {
-                    keyEvent.forward();
-                }
-                return;
-            }
-            case FcitxKey_Escape: {
-                emojiBuffer_.clear();
-                emojiCandidates_.clear();
-                ic_.inputPanel().reset();
-                ic_.updateUserInterface(UserInterfaceComponent::InputPanel);
-                keyEvent.filterAndAccept();
-                return;
-            }
-            default:
-                break;
-        }
-
-        const uint32_t codePoint = Key::keySymToUnicode(currentSym);
-        if (codePoint == 0U) {
-            keyEvent.forward();
-            return;
-        }
-        emojiBuffer_.push_back(static_cast<char32_t>(codePoint));
-        keyEvent.filterAndAccept();
-        updateEmojiPreedit();
-    }
-
-    void LotusState::updateEmojiPreedit() {
-        if (emojiBuffer_.empty()) {
-            emojiCandidates_ = engine_.emojiLoader().history();
-            if (emojiCandidates_.empty()) {
-                ic_.inputPanel().reset();
-                ic_.updatePreedit();
-                ic_.updateUserInterface(UserInterfaceComponent::InputPanel);
-                return;
-            }
-            ic_.inputPanel().setClientPreedit(Text());
-            ic_.inputPanel().setPreedit(Text());
-        } else {
-            emojiCandidates_ = engine_.emojiLoader().search(lotus::utf8::encode(emojiBuffer_));
-            Text preeditText;
-            preeditText.append(lotus::utf8::encode(emojiBuffer_), TextFormatFlag::Underline);
-            preeditText.setCursor(static_cast<int>(preeditText.textLength()));
-            ic_.inputPanel().setPreedit(preeditText);
-        }
-
-        if (emojiCandidates_.empty()) {
-            ic_.inputPanel().setCandidateList(nullptr);
-        } else {
-            auto candidateList = std::make_unique<CommonCandidateList>();
-            candidateList->setLayoutHint(CandidateLayoutHint::Vertical);
-            candidateList->setPageSize(9);
-            for (size_t i = 0; i < emojiCandidates_.size(); ++i) {
-                const EmojiEntry& entry = emojiCandidates_[i];
-                Text              displayLabel;
-                displayLabel.append(std::to_string((i % 9) + 1) + ": " +
-                        (emojiBuffer_.empty() ? entry.output : entry.trigger + " " + entry.output),
-                    TextFormatFlag::NoFlag);
-                candidateList->append(
-                    std::make_unique<EmojiCandidateWord>(displayLabel, this, entry));
-            }
-            candidateList->setGlobalCursorIndex(0);
-            auto& list = *candidateList;
-            ic_.inputPanel().setCandidateList(std::move(candidateList));
-            updateEmojiPageStatus(list);
-        }
-        ic_.updatePreedit();
-        ic_.updateUserInterface(UserInterfaceComponent::InputPanel);
-    }
-
     void LotusState::performReplacement(DiffPart diffPart) {
         // WA for libreoffice (issue #162)
         // force use deleteSurroundingText func
         if (isLibreoffice_) {
-            replaceSurrounding(diffPart.deletedPart, diffPart.addedPart);
+            surrounding_.replace(diffPart.deletedPart, diffPart.addedPart);
             return;
         }
         const uint32_t commitMs =
@@ -623,7 +359,7 @@ namespace fcitx {
         realSelect_ = (currentMode() == LotusMode::Select && !autofillCertain) ||
             (isUinputMode(currentMode()) && addressBar);
         lastSelect_ = realSelect_;
-        g_isDeleting.store(true, std::memory_order_release);
+        startDeleting();
 
         const uint32_t post     = configuredPostDelay();
         const auto     injectMs = static_cast<int64_t>(expectedBackspaces_) * interval;
@@ -646,7 +382,6 @@ namespace fcitx {
             stopReplacement();
             pendingCommitString_.clear();
             returnAfterReplacement_ = false;
-            returnEchoPending_      = false;
             clearWord(true);
             keyEvent.forward();
             return true;
@@ -728,8 +463,8 @@ namespace fcitx {
                     } else if (!canForward) {
                         // Only when the text before the cursor is the word shown (surrounding
                         // text can be stale).
-                        if (appShows(diffPart.deletedPart)) {
-                            replaceSurrounding(diffPart.deletedPart, diffPart.addedPart);
+                        if (surrounding_.appShows(diffPart.deletedPart)) {
+                            surrounding_.replace(diffPart.deletedPart, diffPart.addedPart);
                         }
                         keyEvent.forward();
                     } else if (!engine_.kbSender().connected()) {
@@ -759,11 +494,14 @@ namespace fcitx {
             return;
         }
         const std::u32string keyText(1, static_cast<char32_t>(keyCodePoint));
-        const bool           wasAutoCapitalized = currentSym != keyEvent.rawKey().sym();
+        processUinputTextKey(currentSym, keyEvent.rawKey().states(), keyText, &keyEvent);
+    }
 
+    bool LotusState::processUinputTextKey(
+        KeySym sym, KeyStates states, std::u32string_view keyText, KeyEvent* liveEvent) {
         lotusEngine_->setRewriteAllowed(true);
-        const bool           processed = lotusEngine_->processKey(engineKeyValue(currentSym),
-                      lotus::keyStatesFromBits(static_cast<uint32_t>(keyEvent.rawKey().states())));
+        const bool processed = lotusEngine_->processKey(
+            engineKeyValue(sym), lotus::keyStatesFromBits(static_cast<uint32_t>(states)));
 
         const std::u32string commitStr = lotusEngine_->takeCommit();
         if (!commitStr.empty()) {
@@ -771,59 +509,90 @@ namespace fcitx {
             // DiffPart holds views: the text it splits must outlive it.
             const std::u32string shown    = lotusEngine_->takeRewrittenBefore() + oldPreBuffer_;
             const DiffPart       diffPart = compareAndSplitU32(shown, commitStr);
+            bool                 replacementStarted = false;
             if (!diffPart.deletedPart.empty()) {
-                performReplacement(diffPart);
-                keyEvent.filterAndAccept();
-            } else if (!diffPart.addedPart.empty() &&
-                (keyText != diffPart.addedPart || wasAutoCapitalized)) {
-                lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
-                keyEvent.filterAndAccept();
+                if (liveEvent != nullptr) {
+                    performReplacement(diffPart);
+                    liveEvent->filterAndAccept();
+                } else {
+                    flushCommitBatch();
+                    performReplacement(diffPart);
+                }
+                replacementStarted = true;
+            } else if (liveEvent != nullptr) {
+                const bool wasAutoCapitalized = sym != liveEvent->rawKey().sym();
+                if (!diffPart.addedPart.empty() &&
+                    (keyText != diffPart.addedPart || wasAutoCapitalized)) {
+                    lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
+                    liveEvent->filterAndAccept();
+                } else {
+                    liveEvent->forward();
+                }
             } else {
-                keyEvent.forward();
+                commitBatch_ += diffPart.addedPart;
             }
             clearWord();
-            return;
+            return replacementStarted;
         }
 
         if (!processed) {
-            if (lotusEngine_->preedit().empty()) {
-                clearWord();
-                keyEvent.forward();
+            if (liveEvent != nullptr) {
+                if (lotusEngine_->preedit().empty()) {
+                    clearWord();
+                    liveEvent->forward();
+                }
+            } else {
+                commitBatch_ += keyText;
             }
-            return;
+            return false;
         }
 
         hasHistory_ = true;
-        g_realTextLen.fetch_add(1, std::memory_order_acq_rel);
+        ++realTextLen_;
         const std::u32string preeditStr = lotusEngine_->preedit();
         const DiffPart       diffPart   = compareAndSplitU32(oldPreBuffer_, preeditStr);
         if (diffPart.deletedPart.empty()) {
             if (diffPart.addedPart.empty()) {
-                keyEvent.forward();
-                return;
+                if (liveEvent != nullptr) {
+                    liveEvent->forward();
+                }
+                return false;
             }
             oldPreBuffer_ = preeditStr;
-            if (wasAutoCapitalized || diffPart.addedPart != keyText) {
-                lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
-                keyEvent.filterAndAccept();
+            if (liveEvent != nullptr) {
+                const bool wasAutoCapitalized = sym != liveEvent->rawKey().sym();
+                if (wasAutoCapitalized || diffPart.addedPart != keyText) {
+                    lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
+                    liveEvent->filterAndAccept();
+                } else {
+                    liveEvent->forward();
+                }
             } else {
-                keyEvent.forward();
+                commitBatch_ += diffPart.addedPart;
             }
-            return;
+            return false;
         }
 
         if (!engine_.kbSender().connected()) {
-            LOTUS_ERROR("Cannot connect to uinput server, commit rawkey");
-            const std::string rawKey = keyEvent.key().toString();
-            if (!rawKey.empty()) {
-                ic_.commitString(rawKey);
+            if (liveEvent != nullptr) {
+                LOTUS_ERROR("Cannot connect to uinput server, commit rawkey");
+                const std::string rawKey = liveEvent->key().toString();
+                if (!rawKey.empty()) {
+                    ic_.commitString(rawKey);
+                }
+            } else {
+                commitBatch_ += keyText;
             }
-            return;
+            return false;
         }
-        g_isDeleting.store(false, std::memory_order_release);
-        keyEvent.filterAndAccept();
+        if (liveEvent != nullptr) {
+            liveEvent->filterAndAccept();
+        } else {
+            flushCommitBatch();
+        }
         performReplacement(diffPart);
         oldPreBuffer_ = preeditStr;
+        return true;
     }
 
     bool LotusState::sendReturn() {
@@ -843,10 +612,9 @@ namespace fcitx {
         expectedBackspaces_    = 0;
         pendingCommitString_.clear();
         realSelect_            = false;
-        returnEchoPending_     = true;
         replacementDeadlineMs_ = nowMs() + post + kReplacementAckSlackMs;
         replacementEchoGrace_  = post + kReplacementAckSlackMs;
-        g_isDeleting.store(true, std::memory_order_release);
+        startDeleting(UinputPhase::WaitingReturnEcho);
         if (deferredCommitPending_) {
             returnAfterDeferredCommit_ = true; // the commit goes first, see scheduleDeferredCommit
         } else {
@@ -862,8 +630,7 @@ namespace fcitx {
             return k.sym() == keyEvent.rawKey().sym() &&
                 (keyEvent.rawKey().states() & kRevertMods) == (k.states() & kRevertMods);
         };
-        if (std::ranges::none_of(*engine_.config().revertKey, matches) ||
-            g_isDeleting.load(std::memory_order_acquire)) {
+        if (std::ranges::none_of(*engine_.config().revertKey, matches) || isDeleting()) {
             return false;
         }
         const bool uinput      = isUinputMode(currentMode()) && !shouldUseSurroundingText();
@@ -887,8 +654,8 @@ namespace fcitx {
                 performReplacement(diffPart);
             }
         } else {
-            replaceSurrounding(diffPart.deletedPart, diffPart.addedPart);
-            invalidateSurroundingWord(true);
+            surrounding_.replace(diffPart.deletedPart, diffPart.addedPart);
+            surrounding_.invalidate(true);
         }
         engine_.saveLearned();
         LOTUS_INFO("Revert: " + lotus::utf8::encode(before) + " -> " + lotus::utf8::encode(after));
@@ -896,32 +663,20 @@ namespace fcitx {
         return true;
     }
 
-    void LotusState::invalidateSurroundingWord(bool hard) {
-        if (hard || !surrKnown_) {
-            surrKnown_ = false;
-            surrWord_.clear();
-            surrSoftResetAt_ = 0;
-            return;
-        }
-        // Soft: a reset/focus bounce. Chromium bounces focus on every key in some editors,
-        // so keep the tracked word if typing resumes right away.
-        surrSoftResetAt_ = nowMs();
-    }
-
     void LotusState::switchToUinput(std::u32string_view shown) {
-        surroundingBroken_ = true;
-        if (lotusEngine_->preedit() != surrWord_) {
+        surrounding_.setBroken(true);
+        if (lotusEngine_->preedit() != surrounding_.word()) {
             lotusEngine_->reset();
-            lotusEngine_->rebuildFromText(surrWord_);
+            lotusEngine_->rebuildFromText(surrounding_.word());
         }
-        oldPreBuffer_ = shown; // before the invalidation clears surrWord_
-        invalidateSurroundingWord(true);
+        oldPreBuffer_ = shown; // before the invalidation clears surrounding_.word()
+        surrounding_.invalidate(true);
         hasHistory_ = true;
     }
 
     void LotusState::handleSurroundingText(KeyEvent& keyEvent, KeySym currentSym) {
         if (forwardSpecialKey(keyEvent, currentSym)) {
-            invalidateSurroundingWord(true);
+            surrounding_.invalidate(true);
             return;
         }
         const bool  supported   = ic_.capabilityFlags().test(CapabilityFlag::SurroundingText);
@@ -929,17 +684,17 @@ namespace fcitx {
         if (!supported || !surrounding.isValid()) {
             LOTUS_WARN(
                 (supported ? "Surrounding text is invalid" : "Surrounding text not supported"));
-            invalidateSurroundingWord(true);
+            surrounding_.invalidate(true);
             keyEvent.forward();
             return;
         }
 
         if (isBackspace(keyEvent.rawKey().sym())) {
             lotusEngine_->reset();
-            if (surrKnown_ && !surrWord_.empty()) {
-                surrWord_.pop_back();
+            if (surrounding_.known() && !surrounding_.word().empty()) {
+                surrounding_.popBack();
             } else {
-                invalidateSurroundingWord(true);
+                surrounding_.invalidate(true);
                 lotusEngine_->forgetContext();
             }
             keyEvent.forward();
@@ -948,11 +703,11 @@ namespace fcitx {
 
         std::u32string oldWord;
         bool           keepEngine = false;
-        if (surrKnown_ && (surrSoftResetAt_ == 0 || held_)) {
+        if (surrounding_.known() && (surrounding_.softResetAt() == 0 || surrounding_.held())) {
             // No reset since our last key: our own record of the word is authoritative. The app's
             // surrounding text lags behind when typing fast, and rebuilding from it then deletes
             // or keeps the wrong characters.
-            oldWord = surrWord_;
+            oldWord = surrounding_.word();
             // Keep the engine's own key history when it still matches, so a word break sees the
             // keys actually typed ("more"), not a rebuild of the text ("moer").
             keepEngine = !oldWord.empty() && lotusEngine_->preedit() == oldWord;
@@ -980,22 +735,24 @@ namespace fcitx {
                 }
                 oldWord = lotus::utf8::decode(std::string(startIter, endIter));
             }
-            if (surrKnown_ && oldWord != surrWord_) {
-                LOTUS_DEBUG("Surrounding reseed: tracked '" + lotus::utf8::encode(surrWord_) +
-                    "' app '" + lotus::utf8::encode(oldWord) + "'");
+            if (surrounding_.known() && oldWord != surrounding_.word()) {
+                LOTUS_DEBUG("Surrounding reseed: tracked '" +
+                    lotus::utf8::encode(surrounding_.word()) + "' app '" +
+                    lotus::utf8::encode(oldWord) + "'");
             }
             // The app kept what a deletion should have removed (Apple Notes on the web): use the
             // uinput server for this field, starting from the word it shows, so the next
             // replacement also repairs it.
-            if (surrKnown_ && isUinputMode(currentMode()) && !surrWord_.empty() &&
-                oldWord.size() > surrWord_.size() && oldWord.ends_with(surrWord_)) {
+            if (surrounding_.known() && isUinputMode(currentMode()) &&
+                !surrounding_.word().empty() && oldWord.size() > surrounding_.word().size() &&
+                oldWord.ends_with(surrounding_.word())) {
                 LOTUS_INFO("Surrounding: the app drops deletions, use uinput");
                 switchToUinput(oldWord);
                 handleUinputMode(keyEvent, currentSym);
                 return;
             }
         }
-        surrSoftResetAt_ = 0;
+        surrounding_.clearSoftReset();
 
         if (!keepEngine) {
             lotusEngine_->reset();
@@ -1004,12 +761,7 @@ namespace fcitx {
             }
         }
 
-        // Through GNOME Shell a key that only adds itself reaches the app as the key: some fields
-        // drop the text committed to them. The deletions wait for the app to show it, see
-        // replaceSurrounding(); right after an edit the key joins it so they arrive in order.
-        const bool passKey = ic_.program() == "gnome-shell" && !held_ &&
-            nowMs() - lastSurroundingEditMs_ >= kSurroundingPaceMs &&
-            currentSym == keyEvent.rawKey().sym();
+        const bool           passKey = surrounding_.canPassKey(currentSym, keyEvent.rawKey().sym());
         const std::u32string keyText(1, static_cast<char32_t>(Key::keySymToUnicode(currentSym)));
         lotusEngine_->setRewriteAllowed(true);
         if (currentSym == FcitxKey_Return) {
@@ -1020,28 +772,26 @@ namespace fcitx {
                 // outlives the views of diffPart
                 const std::u32string shown    = lotusEngine_->takeRewrittenBefore() + oldWord;
                 const DiffPart       diffPart = compareAndSplitU32(shown, committed);
-                replaceSurrounding(diffPart.deletedPart, diffPart.addedPart);
+                surrounding_.replace(diffPart.deletedPart, diffPart.addedPart);
             }
-            if (held_ && !heldDeleted_.empty() && ic_.program() == "gnome-shell" &&
-                !appShows(heldDeleted_) && isUinputMode(currentMode()) &&
-                engine_.kbSender().connected()) {
+            std::u32string heldDeleted;
+            std::u32string heldAdded;
+            if (isUinputMode(currentMode()) && engine_.kbSender().connected() &&
+                surrounding_.takeUnsyncedHeldForEnter(heldDeleted, heldAdded)) {
                 // The app has not reported the text this edit deletes (e.g. Messenger, xterm.js):
                 // fall back to uinput and send Enter after the replacement instead of dropping it.
                 LOTUS_INFO("Surrounding: Enter before app sync, use uinput");
-                held_                        = false;
-                const std::u32string deleted = std::exchange(heldDeleted_, {});
-                const std::u32string added   = std::exchange(heldAdded_, {});
-                switchToUinput(surrWord_);
+                switchToUinput(surrounding_.word());
                 returnAfterReplacement_ = true;
-                performReplacement({.deletedPart = deleted, .addedPart = added});
+                performReplacement({.deletedPart = heldDeleted, .addedPart = heldAdded});
                 clearWord(true);
                 keyEvent.filterAndAccept();
                 return;
             }
             lotusEngine_->reset();
             lotusEngine_->forgetContext();
-            invalidateSurroundingWord(true);
-            sendHeldEdit(); // the restore, before the Enter
+            surrounding_.invalidate(true);
+            surrounding_.sendHeldEdit(); // the restore, before the Enter
             return;
         }
         const bool processed = lotusEngine_->processKey(engineKeyValue(currentSym),
@@ -1050,15 +800,14 @@ namespace fcitx {
         if (!processed) {
             // Word break (space, punctuation...) or a key the engine doesn't take.
             lotusEngine_->reset();
-            surrKnown_ = true;
-            surrWord_.clear();
+            surrounding_.clearWord();
             // Elsewhere printable keys go through the same channel as replacements (commit), so a
             // passed key and a following deleteSurroundingText never reach the app out of order.
             const uint32_t cp = keyText[0];
             if (keyEvent.rawKey().states().testAny(KeyStates{KeyState::Ctrl, KeyState::Alt,
                     KeyState::Super, KeyState::Hyper, KeyState::Meta}) ||
                 cp < 0x20 || cp == 0x7F) {
-                invalidateSurroundingWord(true);
+                surrounding_.invalidate(true);
                 keyEvent.forward();
                 return;
             }
@@ -1066,7 +815,7 @@ namespace fcitx {
                 keyEvent.forward();
                 return;
             }
-            replaceSurrounding({}, keyText);
+            surrounding_.replace({}, keyText);
             keyEvent.filterAndAccept();
             return;
         }
@@ -1084,7 +833,7 @@ namespace fcitx {
         const bool     passed =
             passKey && diffPart.deletedPart.empty() && diffPart.addedPart == keyText;
         if (!passed) {
-            replaceSurrounding(diffPart.deletedPart, diffPart.addedPart);
+            surrounding_.replace(diffPart.deletedPart, diffPart.addedPart);
         }
         LOTUS_DEBUG("Surrounding: '" + lotus::utf8::encode(oldWord) + "' -> '" +
             lotus::utf8::encode(newWord) + "' del=" + std::to_string(diffPart.deletedPart.size()));
@@ -1093,14 +842,14 @@ namespace fcitx {
         // the engine's own preedit: the engine also breaks words at characters this tracker keeps
         // ("~/.config/fcitx5/profile", "max_tokens"), and a tracked word longer than the preedit
         // made the next key rebuild the engine from the text, losing the keys typed.
-        surrWord_ = committed.empty() ? newWord : preedit;
-        for (size_t i = surrWord_.size(); i > 0; --i) {
-            if (isWordBreak(static_cast<uint32_t>(surrWord_[i - 1]))) {
-                surrWord_.erase(0, i);
+        std::u32string tracked = committed.empty() ? newWord : preedit;
+        for (size_t i = tracked.size(); i > 0; --i) {
+            if (isWordBreak(static_cast<uint32_t>(tracked[i - 1]))) {
+                tracked.erase(0, i);
                 break;
             }
         }
-        surrKnown_ = true;
+        surrounding_.setWord(std::move(tracked));
         if (!passed) {
             keyEvent.filterAndAccept();
         }
@@ -1149,7 +898,7 @@ namespace fcitx {
                     const bool canDelete =
                         ic_.capabilityFlags().test(CapabilityFlag::SurroundingText) &&
                         ic_.surroundingText().isValid();
-                    replaceSurrounding(canDelete ? oldPreBuffer_ : U"", commitStr);
+                    surrounding_.replace(canDelete ? oldPreBuffer_ : U"", commitStr);
                 }
                 keyEvent.filterAndAccept();
             } else {
@@ -1199,34 +948,13 @@ namespace fcitx {
                 return;
             }
         } else {
-            if (keyEvent.rawKey().isModifier() && !g_isDeleting.load(std::memory_order_acquire)) {
-                // Macro skip: a tap (keydown then consecutive keyup) of the selected modifier.
-                const auto trigger = engine_.config().macroSkipTriggerModifier.value();
-                if (trigger == MacroSkipTriggerModifier::Disabled ||
-                    !*engine_.config().enableMacro) {
-                    return;
-                }
-                // Left and right keysyms of Shift, Ctrl and Alt are adjacent.
-                KeySym left = FcitxKey_Alt_L;
-                if (trigger == MacroSkipTriggerModifier::Shift) {
-                    left = FcitxKey_Shift_L;
-                } else if (trigger == MacroSkipTriggerModifier::Ctrl) {
-                    left = FcitxKey_Control_L;
-                }
-                const bool isTrigger = rawSym == left || rawSym == left + 1;
-                if (!isTrigger) {
-                    trackingModifierTap_ = false;
-                } else if (!keyEvent.isRelease()) {
-                    trackingModifierTap_ = true;
-                } else if (trackingModifierTap_) {
-                    trackingModifierTap_ = false;
-                    macroSkip_           = true;
-                    lotusEngine_->setMacroEnabled(false);
-                    LOTUS_INFO("Macro skip enabled for next word");
-                }
+            if (keyEvent.rawKey().isModifier() && !isDeleting()) {
+                shortcuts_.handleModifierForMacroSkip(keyEvent,
+                    engine_.config().macroSkipTriggerModifier.value(),
+                    *engine_.config().enableMacro, *lotusEngine_);
                 return;
             }
-            trackingModifierTap_ = false;
+            shortcuts_.cancelModifierTap();
         }
         if (keyEvent.isRelease()) {
             return;
@@ -1238,18 +966,10 @@ namespace fcitx {
             keyEvent.filterAndAccept();
             return;
         }
-        if (held_) {
-            // A printable key joins the held edit; any other key would reach the app before it.
-            const uint32_t cp           = Key::keySymToUnicode(rawSym);
-            const bool     surroundPath = currentMode() == LotusMode::SurroundingText ||
+        if (surrounding_.held()) {
+            const bool surroundPath = currentMode() == LotusMode::SurroundingText ||
                 (isUinputMode(currentMode()) && shouldUseSurroundingText());
-            // Enter joins its restore to it first, see handleSurroundingText().
-            const bool enter = rawSym == FcitxKey_Return && surroundPath;
-            if ((cp < 0x20 && !enter) || cp == 0x7F || !surroundPath ||
-                keyEvent.rawKey().states().testAny(KeyStates{KeyState::Ctrl, KeyState::Alt,
-                    KeyState::Super, KeyState::Hyper, KeyState::Meta})) {
-                sendHeldEdit();
-            }
+            surrounding_.flushHeldIfNeeded(rawSym, keyEvent.rawKey().states(), surroundPath);
         }
 
         if (!engine_.kbSender().connected()) {
@@ -1258,11 +978,9 @@ namespace fcitx {
         }
         finishOverdueReplacement();
 
-        if (g_mouseClicked.load(std::memory_order_acquire) &&
-            !g_isDeleting.load(std::memory_order_acquire)) {
-            g_mouseClicked.store(false, std::memory_order_release);
-            invalidateSurroundingWord(true);
-            surroundingBroken_ = false;
+        if (!isDeleting() && engine_.consumeMouseClicked()) {
+            surrounding_.invalidate(true);
+            surrounding_.setBroken(false);
             clearAllBuffers();
         }
 
@@ -1301,50 +1019,20 @@ namespace fcitx {
         // Shortcuts must not change sentence capitalization state. Ignore the side effects of the
         // backspaces of an automated replacement.
         if (*engine_.config().autoCapitalizeAfterPunctuation && currentMode() != LotusMode::Off &&
-            !keyEvent.key().hasModifier() &&
-            !(g_isDeleting.load(std::memory_order_acquire) && isBackspace(currentSym)) &&
+            !keyEvent.key().hasModifier() && !(isDeleting() && isBackspace(currentSym)) &&
             currentSym != FcitxKey_Pause) {
-            if (shouldCapitalize_) {
-                if (currentSym >= FcitxKey_a && currentSym <= FcitxKey_z) {
-                    currentSym = static_cast<KeySym>(currentSym - (FcitxKey_a - FcitxKey_A));
-                    keyEvent.setKey(Key(currentSym, keyEvent.rawKey().states()));
-                    shouldCapitalize_ = false;
-                } else if (currentSym != FcitxKey_space) {
-                    shouldCapitalize_ = false;
-                }
-            }
-            switch (currentSym) {
-                case FcitxKey_period:
-                case FcitxKey_exclam:
-                case FcitxKey_question:
-                    isPrevPunctuation_ = true;
-                    break;
-                case FcitxKey_Return:
-                case FcitxKey_KP_Enter:
-                    shouldCapitalize_  = true;
-                    isPrevPunctuation_ = false;
-                    break;
-                case FcitxKey_space:
-                    if (isPrevPunctuation_) {
-                        shouldCapitalize_  = true;
-                        isPrevPunctuation_ = false;
-                    }
-                    break;
-                default:
-                    isPrevPunctuation_ = false;
-                    break;
-            }
+            shortcuts_.applyAutoCapitalize(keyEvent, currentSym);
         }
 
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        if (isDeleting()) {
             // In Select mode the uinput server emits Shift+Left, so the echoed Left presses are
             // the selection signal. The final one is swallowed so the app only sees the count it
             // should select.
             const bool isPause = currentSym == FcitxKey_Pause;
             if (isBackspace(currentSym) || isPause ||
                 (realSelect_ && currentSym == FcitxKey_Left)) {
-                if (!isPause && g_realTextLen.load(std::memory_order_acquire) > 0) {
-                    g_realTextLen.fetch_sub(1, std::memory_order_acq_rel);
+                if (!isPause && realTextLen_ > 0) {
+                    --realTextLen_;
                 }
                 if (!isPause) {
                     // Re-arm the deadline so a slow burst is never abandoned. The echo reaches the
@@ -1360,16 +1048,17 @@ namespace fcitx {
                 // replay buffered keys.
                 commitBatch_ += pendingCommitString_;
                 pendingCommitString_.clear();
-                returnEchoPending_ = false;
-                deferCommits_      = isDbus();
+                deferCommits_ = isDbus();
                 stopReplacement();
                 keyEvent.filterAndAccept();
                 if (returnAfterReplacement_ && sendReturn()) {
                     return; // the buffered keys follow the Enter's anchor
                 }
                 flushAndReplay();
-            } else if (returnEchoPending_ && currentSym == FcitxKey_Return) {
-                returnEchoPending_ = false; // the Enter the uinput server typed: to the app as is
+            } else if (uinputPhase_ == UinputPhase::WaitingReturnEcho &&
+                currentSym == FcitxKey_Return) {
+                // The Enter the uinput server typed: let it through and wait for its anchor.
+                uinputPhase_ = UinputPhase::WaitingReturnAnchor;
             } else if (realSelect_ && currentSym == FcitxKey_Delete) {
                 keyEvent.forward();
             } else {
@@ -1396,21 +1085,20 @@ namespace fcitx {
         }
 
         if (currentMode() != LotusMode::Off) {
-            if (*engine_.config().doubleSpaceToPeriod &&
-                handleDoubleKey(keyEvent,
-                    currentSym == FcitxKey_space || currentSym == FcitxKey_KP_Space, isPrevSpace_,
-                    {.deletedPart = U" ", .addedPart = U". "}, "Commit: . ")) {
-                if (*engine_.config().autoCapitalizeAfterPunctuation) {
-                    isPrevPunctuation_ = true;
-                    shouldCapitalize_  = true;
+            if (const auto match = shortcuts_.checkDoubleKey(keyEvent, currentSym,
+                    *engine_.config().doubleSpaceToPeriod,
+                    *engine_.config().doubleHyphenToEmDash)) {
+                keyEvent.filterAndAccept();
+                if (currentMode() == LotusMode::SurroundingText) {
+                    surrounding_.replace(
+                        match->replacement.deletedPart, match->replacement.addedPart);
+                } else {
+                    performReplacement(match->replacement);
                 }
-                return;
-            }
-            if (*engine_.config().doubleHyphenToEmDash &&
-                handleDoubleKey(keyEvent,
-                    currentSym == FcitxKey_minus || currentSym == FcitxKey_KP_Subtract,
-                    isPrevHyphen_, {.deletedPart = U"-", .addedPart = U"—"},
-                    "Commit: — (em-dash)")) {
+                LOTUS_INFO(match->logMsg);
+                if (match->endsSentence && *engine_.config().autoCapitalizeAfterPunctuation) {
+                    shortcuts_.markSentenceEnd();
+                }
                 return;
             }
         }
@@ -1442,7 +1130,7 @@ namespace fcitx {
                 handlePreeditMode(keyEvent, currentSym);
                 break;
             case LotusMode::Emoji:
-                handleEmojiMode(keyEvent);
+                emoji_.handleKey(keyEvent);
                 break;
             default: {
                 if (*engine_.config().enableMacroInOffMode && *engine_.config().enableMacro) {
@@ -1453,10 +1141,8 @@ namespace fcitx {
         }
 
         // Re-enable macro when the current word ends (engine preedit empty).
-        if (macroSkip_ && lotusEngine_->preedit().empty()) {
-            macroSkip_ = false;
-            lotusEngine_->setMacroEnabled(*engine_.config().enableMacro);
-        }
+        shortcuts_.syncMacroSkip(
+            lotusEngine_->preedit().empty(), *engine_.config().enableMacro, *lotusEngine_);
     }
 
     void LotusState::finishOverdueReplacement() {
@@ -1464,7 +1150,7 @@ namespace fcitx {
             return;
         }
         replacementDeadlineMs_ = 0;
-        if (!g_isDeleting.load(std::memory_order_acquire)) {
+        if (!isDeleting()) {
             return;
         }
 
@@ -1472,10 +1158,9 @@ namespace fcitx {
         LOTUS_WARN("Replacement ack timed out, finishing without the remaining backspace echoes");
         commitBatch_ += pendingCommitString_;
         pendingCommitString_.clear();
-        if (returnEchoPending_) {
+        if (uinputPhase_ == UinputPhase::WaitingReturnEcho) {
             // The server typed no Enter (an older server without KbOp::Return): forwarding is all
             // that is left, which GTK4 apps drop.
-            returnEchoPending_ = false;
             engine_.setUinputTypesReturn(false);
             LOTUS_WARN("No Return from the uinput server (older than the addon?), forwarding it");
             ic_.forwardKey(Key(FcitxKey_Return), false);
@@ -1492,34 +1177,12 @@ namespace fcitx {
         flushAndReplay();
     }
 
-    bool LotusState::handleDoubleKey(
-        KeyEvent& keyEvent, bool isKey, bool& prev, DiffPart replacement, const char* logMsg) {
-        if (!isKey || keyEvent.key().hasModifier()) {
-            prev = false;
-            return false;
-        }
-        if (!prev) {
-            prev = true;
-            return false;
-        }
-        keyEvent.filterAndAccept();
-        // Both replacements delete exactly one code point.
-        if (currentMode() == LotusMode::SurroundingText) {
-            replaceSurrounding(replacement.deletedPart, replacement.addedPart);
-        } else {
-            performReplacement(replacement);
-        }
-        LOTUS_INFO(logMsg);
-        prev = false;
-        return true;
-    }
-
     bool LotusState::shouldUseSurroundingText() const {
         if (!*engine_.config().autoSurroundingText) {
             return false;
         }
         // Never switch path while an injected replacement is still in flight.
-        if (g_isDeleting.load(std::memory_order_acquire) || surroundingBroken_) {
+        if (isDeleting() || surrounding_.broken()) {
             return false;
         }
         // GNOME Shell / Mutter <= 46 aborts the session (meta-wayland-text-input.c:
@@ -1555,7 +1218,7 @@ namespace fcitx {
 
     void LotusState::reset(bool isFocusOut) {
         if (isFocusOut) {
-            sendHeldEdit();
+            surrounding_.sendHeldEdit();
         }
         if (isFocusOut && isUinputMode(currentMode())) {
             deferredFocusOut_ = true;
@@ -1569,19 +1232,14 @@ namespace fcitx {
     }
 
     void LotusState::resetNow(bool isFocusOut) {
-        g_realTextLen.store(utf8::length(ic_.surroundingText().text()), std::memory_order_release);
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        realTextLen_ = static_cast<unsigned int>(utf8::length(ic_.surroundingText().text()));
+        if (isDeleting()) {
             return;
         }
         deliverPendingCommits();
         resetMacroSkip();
 
-        isPrevSpace_  = false;
-        isPrevHyphen_ = false;
-        if (isFocusOut) {
-            shouldCapitalize_  = false;
-            isPrevPunctuation_ = false;
-        }
+        shortcuts_.reset(!isFocusOut);
         clearWord(true);
         if (!isDbus()) {
             clearAllBuffers(!isFocusOut);
@@ -1648,11 +1306,11 @@ namespace fcitx {
     void LotusState::clearAllBuffers(bool keepSentenceState) {
         deliverPendingCommits();
         LOTUS_DEBUG("Clear all buffers");
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        if (isDeleting()) {
             return;
         }
         resetMacroSkip();
-        invalidateSurroundingWord(false);
+        surrounding_.invalidate(false);
         pendingRevert_.reset();
         oldPreBuffer_.clear();
         hasHistory_         = false;
@@ -1664,15 +1322,9 @@ namespace fcitx {
         currentBackspaceCount_ = 0;
         replacementDeadlineMs_ = 0;
         pendingCommitString_.clear();
-        emojiBuffer_.clear();
-        emojiCandidates_.clear();
+        emoji_.clear();
         bufferedKeys_.clear();
-        if (!keepSentenceState) {
-            shouldCapitalize_  = false;
-            isPrevPunctuation_ = false;
-        }
-        isPrevSpace_  = false;
-        isPrevHyphen_ = false;
+        shortcuts_.reset(keepSentenceState);
         lotusEngine_->reset();
         lotusEngine_->forgetContext();
     }
@@ -1692,7 +1344,7 @@ namespace fcitx {
                 deferCommits_          = false;
                 commitBatch_           = std::move(deferredCommitText_);
                 deferredCommitText_.clear();
-                if (!returnEchoPending_) {
+                if (uinputPhase_ != UinputPhase::WaitingReturnEcho) {
                     replayBufferedKeys(); // else after the Enter the uinput server types
                 }
                 flushCommitBatch();
@@ -1706,7 +1358,7 @@ namespace fcitx {
             return;
         }
         returnAfterDeferredCommit_ = false;
-        if (!returnEchoPending_) {
+        if (uinputPhase_ != UinputPhase::WaitingReturnEcho) {
             return; // the burst was given up meanwhile
         }
         const uint32_t post    = configuredPostDelay();
@@ -1803,50 +1455,8 @@ namespace fcitx {
                 continue;
             }
             const std::u32string keyText(1, static_cast<char32_t>(keyCodePoint));
-            const bool           processed = lotusEngine_->processKey(
-                engineKeyValue(sym), lotus::keyStatesFromBits(state.toInteger()));
-
-            const std::u32string commitStr = lotusEngine_->takeCommit();
-            if (!commitStr.empty()) {
-                // English restore may rewrite the words before ("thí makes" -> "this makes"), as
-                // in handleUinputMode: without them here a fast typist got the earlier word twice.
-                const std::u32string shown    = lotusEngine_->takeRewrittenBefore() + oldPreBuffer_;
-                const DiffPart       diffPart = compareAndSplitU32(shown, commitStr);
-                bool                 replacementStarted = false;
-                if (!diffPart.deletedPart.empty()) {
-                    flushCommitBatch();
-                    // Remaining keys stay queued for the next replay cycle.
-                    performReplacement(diffPart);
-                    replacementStarted = true;
-                } else {
-                    commitBatch_ += diffPart.addedPart;
-                }
-                clearWord();
-                if (replacementStarted) {
-                    return;
-                }
-            } else if (!processed) {
-                commitBatch_ += keyText;
-            } else {
-                hasHistory_ = true;
-                g_realTextLen.fetch_add(1, std::memory_order_acq_rel);
-                const std::u32string preeditStr = lotusEngine_->preedit();
-                const DiffPart       diffPart   = compareAndSplitU32(oldPreBuffer_, preeditStr);
-                if (diffPart.deletedPart.empty()) {
-                    if (!diffPart.addedPart.empty()) {
-                        commitBatch_ += diffPart.addedPart;
-                        oldPreBuffer_ = preeditStr;
-                    }
-                } else if (!engine_.kbSender().connected()) {
-                    commitBatch_ += keyText;
-                } else {
-                    g_isDeleting.store(false, std::memory_order_release);
-                    flushCommitBatch();
-                    // Remaining keys stay queued for the next replay cycle.
-                    performReplacement(diffPart);
-                    oldPreBuffer_ = preeditStr;
-                    return;
-                }
+            if (processUinputTextKey(sym, state, keyText, nullptr)) {
+                return; // remaining keys stay queued for the next replay cycle
             }
         }
         LOTUS_INFO("Replay buffered keys done");
@@ -1857,9 +1467,7 @@ namespace fcitx {
     }
 
     void LotusState::resetMacroSkip() {
-        trackingModifierTap_ = false;
-        macroSkip_           = false;
-        lotusEngine_->setMacroEnabled(*engine_.config().enableMacro);
+        shortcuts_.resetMacroSkip(*engine_.config().enableMacro, *lotusEngine_);
     }
 
 } // namespace fcitx

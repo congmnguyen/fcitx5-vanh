@@ -5,9 +5,10 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
  */
-#include "lotus-utils.h"
+#include "utils.h"
 #include "common-fd-guard.h"
-#include "lotus-log.h"
+#include "log.h"
+#include "utf8.h"
 
 #include <cerrno>
 #include <cstddef>
@@ -29,10 +30,6 @@
 #include <vector>
 
 std::atomic<fcitx::LotusMode> g_realMode{fcitx::LotusMode::Smooth};
-std::atomic<bool>             g_mouseClicked{false};
-std::atomic<bool>             g_isDeleting{false};
-std::atomic<unsigned int>     g_realTextLen{0};
-std::atomic<int>              g_mouseSocketFd{-1};
 
 namespace fcitx {
     FCITX_DEFINE_LOG_CATEGORY(lotusLog, "vanh", fcitx::LogLevel::NoLog);
@@ -214,6 +211,62 @@ DiffPart compareAndSplitU32(std::u32string_view oldText, std::u32string_view new
     auto [itA, itB] = std::ranges::mismatch(oldText, newText);
     size_t offset   = std::distance(oldText.begin(), itA);
     return {.deletedPart = oldText.substr(offset), .addedPart = newText.substr(offset)};
+}
+
+std::string_view utf8SliceBeforeCursor(std::string_view text, size_t cursor, size_t maxCodePoints) {
+    size_t endByte = text.size();
+    size_t cp      = 0;
+    for (size_t i = 0; i < text.size(); ++i) {
+        if ((static_cast<unsigned char>(text[i]) & 0xC0U) != 0x80U) {
+            if (cp == cursor) {
+                endByte = i;
+                break;
+            }
+            ++cp;
+        }
+    }
+    size_t startByte = endByte;
+    size_t taken     = 0;
+    while (startByte > 0 && taken < maxCodePoints) {
+        --startByte;
+        if ((static_cast<unsigned char>(text[startByte]) & 0xC0U) != 0x80U) {
+            ++taken;
+        }
+    }
+    return text.substr(startByte, endByte - startByte);
+}
+
+bool utf8EndsWithBeforeCursor(std::string_view text, size_t cursor, std::u32string_view suffix) {
+    if (suffix.empty()) {
+        return true;
+    }
+    if (cursor < suffix.size()) {
+        return false;
+    }
+    size_t endByte = text.size();
+    size_t cp      = 0;
+    for (size_t i = 0; i < text.size(); ++i) {
+        if ((static_cast<unsigned char>(text[i]) & 0xC0U) != 0x80U) {
+            if (cp == cursor) {
+                endByte = i;
+                break;
+            }
+            ++cp;
+        }
+    }
+    if (cp < cursor) {
+        return false;
+    }
+    size_t startByte = endByte;
+    size_t taken     = 0;
+    while (startByte > 0 && taken < suffix.size()) {
+        --startByte;
+        if ((static_cast<unsigned char>(text[startByte]) & 0xC0U) != 0x80U) {
+            ++taken;
+        }
+    }
+    return taken == suffix.size() &&
+        lotus::utf8::decode(text.substr(startByte, endByte - startByte)) == suffix;
 }
 
 std::string getFrontendName(fcitx::InputContext* ic) {

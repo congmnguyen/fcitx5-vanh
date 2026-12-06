@@ -6,8 +6,8 @@
 // of a listening socket owned by an unexpected uid, and the socket path rules.
 #include "common-fd-guard.h"
 #include "kb-socket-listener.h"
-#include "lotus-kb-sender.h"
-#include "lotus-utils.h"
+#include "kb-sender.h"
+#include "utils.h"
 #include "test-input-context.h"
 
 #include <cstdio>

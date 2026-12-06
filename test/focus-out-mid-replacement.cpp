@@ -4,7 +4,7 @@
 // input context is unfocused, so fcitx never delivers those key events back to the addon. The state
 // must not stay in the deleting state forever - every further key would be queued and dropped.
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
+#include "engine.h"
 #include "test-input-context.h"
 
 #include <chrono>

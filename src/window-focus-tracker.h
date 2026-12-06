@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 /**
- * @file window_focus_tracker.h
+ * @file window-focus-tracker.h
  * @brief Tracks the AT-SPI focus of Chromium based browsers to recognise their address bar.
  */
 

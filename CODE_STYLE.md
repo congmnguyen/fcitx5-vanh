@@ -11,8 +11,8 @@ Tài liệu này là nguồn duy nhất cho quy tắc code của fcitx5-vanh. Kh
 - Bố cục (mọi ngôn ngữ): giới hạn mềm 80 cột, cứng 100 cột; thụt lề 4 space; dòng nối tiếp thụt
   thêm 4 space chứ không căn theo dấu mở ngoặc; không viết thân vòng lặp hay điều kiện trên cùng
   một dòng; chỉ để dòng trống giữa các khối khác mục đích; không kẻ khung comment (`---`, `###`).
-- Code ngắn nhưng không golf: inline hàm chỉ dùng một lần, gộp và đảo điều kiện thay vì lồng nhau,
-  không tách code ra thêm file. Bất biến nội bộ dùng `assert`; dữ liệu từ ngoài tiến trình (socket,
+- Code ngắn nhưng không golf: inline hàm chỉ dùng một lần, gộp và đảo điều kiện thay vì lồng nhau;
+  chỉ tách thêm file khi một thành phần có trách nhiệm và trạng thái độc lập rõ ràng. Bất biến nội bộ dùng `assert`; dữ liệu từ ngoài tiến trình (socket,
   D-Bus, file, biến môi trường, config) giữ nguyên các bước kiểm tra.
 
 ## 2. Chuẩn ngôn ngữ
@@ -42,7 +42,7 @@ Tài liệu này là nguồn duy nhất cho quy tắc code của fcitx5-vanh. Kh
 
 ## 6. Cấu trúc file & header
 
-- Mỗi `.h` phải có `.cpp` cùng tên. Ngoại lệ: header chỉ chứa khai báo kiểu/`constexpr`/accessor một dòng/deleter/type alias/macro log (`common/*.h`, `src/lotus-config.h`, `src/lotus-mode.h`, `src/lotus-log.h`, `src/emoji-entry.h`, `engine-rs/cxx/types.h`, `engine-rs/cxx/ffi_util.h`, `engine-rs/cxx/encoder.h`, `test/*.h`).
+- Mỗi `.h` phải có `.cpp` cùng tên. Ngoại lệ: header chỉ chứa khai báo kiểu/`constexpr`/accessor một dòng/deleter/type alias/macro log (`common/*.h`, `src/config.h`, `src/mode.h`, `src/log.h`, `src/emoji-entry.h`, `engine-rs/cxx/types.h`, `engine-rs/cxx/ffi_util.h`, `engine-rs/cxx/encoder.h`, `test/*.h`).
 - Header chỉ khai báo + doxygen; thân hàm để ở `.cpp`, trừ accessor một dòng, deleter, template, `inline constexpr`.
 - Code dùng chung giữa addon và server đặt ở `common/` với tên `common-xxx.{h,cpp}`.
 

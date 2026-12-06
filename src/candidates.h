@@ -6,12 +6,12 @@
  */
 
 /**
- * @file lotus-candidates.h
+ * @file candidates.h
  * @brief Candidate word classes for Lotus input method UI.
  */
 
-#ifndef _FCITX5_LOTUS_CANDIDATES_H_
-#define _FCITX5_LOTUS_CANDIDATES_H_
+#ifndef _SRC_CANDIDATES_H_
+#define _SRC_CANDIDATES_H_
 
 #include <fcitx/candidatelist.h>
 #include <functional>
@@ -19,7 +19,7 @@
 
 namespace fcitx {
 
-    class LotusState;
+    class EmojiHandler;
 
     /**
      * @brief Candidate word for emoji selection.
@@ -31,10 +31,10 @@ namespace fcitx {
         /**
          * @brief Constructs an emoji candidate.
          * @param text Display text for the candidate.
-         * @param state Pointer to LotusState.
+         * @param handler Pointer to EmojiHandler.
          * @param entry The emoji entry.
          */
-        EmojiCandidateWord(Text text, LotusState* state, EmojiEntry entry);
+        EmojiCandidateWord(Text text, EmojiHandler* handler, EmojiEntry entry);
 
         /**
          * @brief Handles candidate selection.
@@ -43,8 +43,8 @@ namespace fcitx {
         void select(InputContext* inputContext) const override;
 
       private:
-        LotusState& state_;
-        EmojiEntry  entry_;
+        EmojiHandler& handler_;
+        EmojiEntry    entry_;
     };
 
     /**
@@ -73,4 +73,4 @@ namespace fcitx {
 
 } // namespace fcitx
 
-#endif // _FCITX5_LOTUS_CANDIDATES_H_
+#endif // _SRC_CANDIDATES_H_

@@ -3,7 +3,7 @@ install(DIRECTORY icons/ DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/"
     PATTERN *~ EXCLUDE)
 
 # ── Status/tray icon coverage: hicolor status/ ────────────────────────────
-# The engine returns plain icon names (see lotus-engine.cpp subModeIconImpl);
+# The engine returns plain icon names (see engine.cpp subModeIconImpl);
 # the SNI host resolves them through standard XDG icon theme lookup. Install
 # copies of every variant into hicolor status dirs in addition to the
 # breeze/breeze-dark theme dirs installed above.

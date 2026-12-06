@@ -6,14 +6,14 @@
  */
 
 /**
- * @file lotus-mode-menu.h
+ * @file mode-menu.h
  * @brief Mode Order resolution and the mode menu shortcuts.
  */
 
-#ifndef _FCITX5_LOTUS_MODE_MENU_H_
-#define _FCITX5_LOTUS_MODE_MENU_H_
+#ifndef _SRC_MODE_MENU_H_
+#define _SRC_MODE_MENU_H_
 
-#include "lotus-config.h"
+#include "config.h"
 
 #include <string>
 #include <vector>
@@ -55,4 +55,4 @@ namespace fcitx {
 
 } // namespace fcitx
 
-#endif // _FCITX5_LOTUS_MODE_MENU_H_
+#endif // _SRC_MODE_MENU_H_

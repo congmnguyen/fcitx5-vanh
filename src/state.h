@@ -8,21 +8,24 @@
  */
 
 /**
- * @file lotus-state.h
+ * @file state.h
  * @brief Input context state management for fcitx5-vanh.
  */
 
-#ifndef _FCITX5_LOTUS_STATE_H_
-#define _FCITX5_LOTUS_STATE_H_
+#ifndef _SRC_STATE_H_
+#define _SRC_STATE_H_
 
-#include "emoji-entry.h"
+#include "emoji-handler.h"
 #include "key_processor.h"
-#include "lotus-key-buffer.h"
+#include "key-buffer.h"
 #include "common-protocol.h"
-#include "lotus-utils.h"
+#include "surrounding-state.h"
+#include "text-shortcuts.h"
+#include "utils.h"
 
 #include <chrono>
 #include <cstddef>
+#include <cstdint>
 #include <fcitx-utils/event.h>
 #include <fcitx/inputcontext.h>
 #include <memory>
@@ -89,30 +92,26 @@ namespace fcitx {
          * @return True if no history.
          */
         [[nodiscard]] bool isEmptyHistory() const;
-        friend class EmojiCandidateWord;
         friend class LotusEngine;
 
       private:
+        /** @brief Lifecycle phase of an injected uinput burst for this input context. */
+        enum class UinputPhase : std::uint8_t {
+            Idle,                ///< No uinput burst in flight
+            Deleting,            ///< Waiting for BackSpace/Shift+Left echoes and Pause anchor
+            WaitingReturnEcho,   ///< Waiting for synthetic Return echo and Pause anchor
+            WaitingReturnAnchor, ///< Synthetic Return echoed; waiting for its Pause anchor
+        };
+
         LotusEngine&  engine_; // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
         InputContext& ic_;     // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
         std::shared_ptr<lotus::KeyProcessor> lotusEngine_;
         std::u32string                       oldPreBuffer_;
-        /// Word before the cursor as we last wrote it (surrounding path)
-        std::u32string surrWord_;
-        bool           surrKnown_       = false;
-        int64_t        surrSoftResetAt_ = 0;
-        /// Surrounding edit held back for GNOME Shell, see replaceSurrounding()
-        bool                             held_        = false;
-        int64_t                          heldSinceMs_ = 0;
-        std::u32string                   heldDeleted_;
-        std::u32string                   heldAdded_;
-        int64_t                          lastSurroundingEditMs_ = 0;
-        std::unique_ptr<EventSourceTime> heldTimer_;
-        /// The app drops the deletions of the surrounding path: uinput until a click or focus change
-        bool   surroundingBroken_     = false;
-        bool   hasHistory_            = false;
-        size_t expectedBackspaces_    = 0;
-        size_t currentBackspaceCount_ = 0;
+        UinputPhase                          uinputPhase_           = UinputPhase::Idle;
+        unsigned int                         realTextLen_           = 0;
+        bool                                 hasHistory_            = false;
+        size_t                               expectedBackspaces_    = 0;
+        size_t                               currentBackspaceCount_ = 0;
         /// when real shift +left is send
         bool realSelect_ = false;
         /// kind of the most recent burst, for replay
@@ -129,40 +128,31 @@ namespace fcitx {
         /// Route the batch through the deferred timer
         bool deferCommits_ = false;
         /// Per-app rule (mode + delay overrides) pushed by the engine
-        LotusAppRuleSetting     appRuleSetting_;
-        std::u32string          emojiBuffer_;
-        std::vector<EmojiEntry> emojiCandidates_;
+        LotusAppRuleSetting appRuleSetting_;
         /// Keystrokes buffered during replacement
-        KeyBuffer bufferedKeys_;
-        bool      isPrevSpace_        = false;
-        bool      isPrevHyphen_       = false;
-        bool      shouldCapitalize_   = false;
-        bool      isPrevPunctuation_  = false;
-        int64_t   lastDeactivateTime_ = 0;
+        KeyBuffer                             bufferedKeys_;
+        std::chrono::steady_clock::time_point lastCommitTime_;
+        EmojiHandler                          emoji_;
+        SurroundingState                      surrounding_;
+        TextShortcuts                         shortcuts_;
+        int64_t                               lastDeactivateTime_ = 0;
         /// when deactivate() cut an in-flight replacement (0 = none)
         int64_t deletionInterruptedAt_ = 0;
         /// uinput focus-out reset waiting for activate()
         bool deferredFocusOut_ = false;
-        /// Selected modifier held, waiting for consecutive keyup
-        bool trackingModifierTap_ = false;
         /// Live Shift press state tracked from key events
         bool shiftHeld_ = false;
         /// A revert waiting for its modifiers to go up: backspaces sent under a held Shift are
         /// Shift+BackSpace, which some editors (Messenger) ignore.
         std::optional<std::pair<std::u32string, std::u32string>> pendingRevert_; // before, after
-        /// Macro disabled for the current word
-        bool macroSkip_     = false;
-        bool isLibreoffice_ = false;
-        bool isChromium_    = false;
+        bool                                                     isLibreoffice_ = false;
+        bool                                                     isChromium_    = false;
         /// ms by which every injected backspace must be echoed (0 = no replacement in flight)
         int64_t replacementDeadlineMs_ = 0;
         /// deadline grace re-armed on each echo
-        int64_t                               replacementEchoGrace_ = 0;
-        std::chrono::steady_clock::time_point lastCommitTime_;
+        int64_t replacementEchoGrace_ = 0;
         /// Enter held back until the restore of the word before it is on screen
         bool returnAfterReplacement_ = false;
-        /// the uinput server types that Enter: let its echo through
-        bool returnEchoPending_ = false;
         /// ask the server for that Enter once the deferred commit is out
         bool returnAfterDeferredCommit_ = false;
         /// Replacement aborted at focus-out, committed once focus returns
@@ -190,27 +180,22 @@ namespace fcitx {
         /** @brief Resets the engine word and the shown-word state, optionally the context too. */
         void clearWord(bool forgetContext = false);
 
-        /** @brief Ends the in-flight replacement: counters, deadline and g_isDeleting. */
-        void stopReplacement();
+        /** @brief Reports whether a uinput replacement burst is currently in flight. */
+        [[nodiscard]] bool isDeleting() const {
+            return uinputPhase_ != UinputPhase::Idle;
+        }
 
-        /**
-         * @brief Deletes text before the cursor through the input method protocol, then commits.
-         * @param deleted Text to delete before the cursor.
-         * @param added Text to commit.
-         */
-        void replaceSurrounding(std::u32string_view deleted, std::u32string_view added);
+        /** @brief Enters an active uinput phase and registers this context on the engine. */
+        void startDeleting(UinputPhase phase = UinputPhase::Deleting);
+
+        /** @brief Ends the in-flight replacement: counters, deadline and uinput phase. */
+        void stopReplacement();
 
         /**
          * @brief Sends this field through the uinput server until a click or a focus change.
          * @param shown The word the app shows before the cursor.
          */
         void switchToUinput(std::u32string_view shown);
-
-        /** @brief True when the app reports @p deleted right before the cursor (or it is empty). */
-        [[nodiscard]] bool appShows(std::u32string_view deleted) const;
-
-        /** @brief Sends the surrounding edit held back by replaceSurrounding(), if any. */
-        void sendHeldEdit();
 
         /**
          * @brief Sends a keyboard request to the uinput server (reconnect on failure).
@@ -244,32 +229,11 @@ namespace fcitx {
          */
         bool handleRevertKey(KeyEvent& keyEvent);
 
-        /**
-         * @brief Handles a double press (space to period, hyphen to em-dash).
-         * @param keyEvent The key event.
-         * @param isKey Whether the key is the one that doubles.
-         * @param prev Whether the previous key was the same one, updated here.
-         * @param replacement Deleted and added text of the replacement.
-         * @param logMsg Message to log once the replacement is issued.
-         * @return True when the shortcut fired and the event was consumed.
-         */
-        bool handleDoubleKey(
-            KeyEvent& keyEvent, bool isKey, bool& prev, DiffPart replacement, const char* logMsg);
-
         /** @brief Checks if autofill is certain for the surrounding text. */
         bool isAutofillCertain();
 
         /** @brief Handles key events in preedit mode. */
         void handlePreeditMode(KeyEvent& keyEvent, KeySym currentSym);
-
-        /** @brief Updates emoji page status in candidate list. */
-        void updateEmojiPageStatus(CommonCandidateList& commonList);
-
-        /** @brief Handles key events in emoji mode. */
-        void handleEmojiMode(KeyEvent& keyEvent);
-
-        /** @brief Updates preedit display for emoji mode. */
-        void updateEmojiPreedit();
 
         /**
          * @brief Performs text replacement via uinput.
@@ -288,17 +252,22 @@ namespace fcitx {
         /** @brief Handles uinput mode processing. */
         void handleUinputMode(KeyEvent& keyEvent, KeySym currentSym);
 
+        /**
+         * @brief Feeds one printable key through the engine for either live uinput or replay.
+         * @param sym Effective keysym.
+         * @param states Modifier bitmask.
+         * @param keyText Single-codepoint Unicode text of @p sym.
+         * @param liveEvent Live event when called from handleUinputMode(), null during replay.
+         * @return True if an asynchronous uinput replacement burst was started.
+         */
+        bool processUinputTextKey(
+            KeySym sym, KeyStates states, std::u32string_view keyText, KeyEvent* liveEvent);
+
         /** @brief Handles surrounding text mode. */
         void handleSurroundingText(KeyEvent& keyEvent, KeySym currentSym);
 
         /** @brief Whether the surrounding text path is usable for this key (auto mode). */
         [[nodiscard]] bool shouldUseSurroundingText() const;
-
-        /**
-         * @brief Forgets the tracked surrounding word.
-         * @param hard False keeps it for a soft reset (focus bounce).
-         */
-        void invalidateSurroundingWord(bool hard);
 
         /** @brief Handles Off mode with macro shadow processing. */
         void handleOffModeMacro(KeyEvent& keyEvent, KeySym currentSym);
@@ -318,7 +287,7 @@ namespace fcitx {
         /**
          * @brief Replays keystrokes buffered during replacement.
          *
-         * When g_isDeleting is true, non-special keystrokes are buffered
+         * When a uinput burst is in flight, non-special keystrokes are buffered
          * instead of being discarded. This method replays them after the
          * replacement completes.
          */
@@ -333,4 +302,4 @@ namespace fcitx {
 
 } // namespace fcitx
 
-#endif // _FCITX5_LOTUS_STATE_H_
+#endif // _SRC_STATE_H_

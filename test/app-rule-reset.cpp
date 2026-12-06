@@ -15,8 +15,8 @@
  * asserts the resolved mode is still the rule (Off).
  */
 
-#include "lotus-engine.h"
-#include "lotus-utils.h"
+#include "engine.h"
+#include "utils.h"
 #include "test-input-context.h"
 
 #include <filesystem>

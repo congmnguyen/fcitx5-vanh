@@ -9,14 +9,15 @@
  */
 
 /**
- * @file lotus-engine.h
+ * @file engine.h
  * @brief Main engine implementation for fcitx5-vanh Vietnamese input method.
  */
 
-#ifndef _FCITX5_LOTUS_ENGINE_H_
-#define _FCITX5_LOTUS_ENGINE_H_
+#ifndef _SRC_ENGINE_H_
+#define _SRC_ENGINE_H_
 
-#include "lotus-config.h"
+#include "config.h"
+#include <atomic>
 #include <mutex>
 #include <memory>
 #include <vector>
@@ -29,7 +30,8 @@
 #include <fcitx-utils/event.h>
 #include <fcitx-utils/keysym.h>
 #include "common-export.h"
-#include "lotus-kb-sender.h"
+#include "common-fd-guard.h"
+#include "kb-sender.h"
 
 // Owned through shared/unique pointers, so the full types stay in the .cpp files.
 namespace lotus {
@@ -249,6 +251,33 @@ namespace fcitx {
          */
         [[nodiscard]] bool hasUnsafeGnomeSurroundingText() const;
 
+        /**
+         * @brief Atomically consumes the pending mouse-click flag.
+         * @return True if a mouse click occurred since the last consumption.
+         */
+        bool consumeMouseClicked() {
+            return mouseClicked_.exchange(false, std::memory_order_acq_rel);
+        }
+
+        /**
+         * @brief Records the input context currently running a uinput replacement burst.
+         * @param ic Context that owns the in-flight burst.
+         */
+        void setDeletingContext(InputContext* ic) {
+            deletingContext_ =
+                ic != nullptr ? ic->watch() : TrackableObjectReference<InputContext>{};
+        }
+
+        /**
+         * @brief Clears the recorded deleting context if it matches @p ic.
+         * @param ic Context whose burst just finished.
+         */
+        void clearDeletingContext(const InputContext* ic) {
+            if (deletingContext_.get() == ic) {
+                deletingContext_.unwatch();
+            }
+        }
+
       private:
         Instance&                                            instance_;
         lotusConfig                                          config_;
@@ -280,13 +309,16 @@ namespace fcitx {
         std::unique_ptr<EventSourceTime>                     cycleModeNotificationTimer_;
         static constexpr uint64_t kCycleModeNotificationTimeoutUsec = 800000; // 800ms
         FCITX_ADDON_DEPENDENCY_LOADER(emoji, instance_.addonManager());
-        std::unique_ptr<EmojiLoader>          emojiLoader_;
-        std::unique_ptr<WindowFocusTracker>   windowFocusTracker_;
-        bool                                  isGnome_         = false;
-        mutable int                           gnomeShellMajor_ = -1;
-        mutable std::mutex                    appRulesMutex_;
-        std::unordered_map<KeySym, LotusMode> modeMenuMapping_;
-        std::unique_ptr<EventSourceIO>        mouseEventSource_;
+        std::unique_ptr<EmojiLoader>           emojiLoader_;
+        std::unique_ptr<WindowFocusTracker>    windowFocusTracker_;
+        bool                                   isGnome_         = false;
+        mutable int                            gnomeShellMajor_ = -1;
+        mutable std::mutex                     appRulesMutex_;
+        std::unordered_map<KeySym, LotusMode>  modeMenuMapping_;
+        FdGuard                                mouseSocketFd_;
+        std::unique_ptr<EventSourceIO>         mouseEventSource_;
+        std::atomic<bool>                      mouseClicked_{false};
+        TrackableObjectReference<InputContext> deletingContext_;
 
         /** @brief (Re)loads the custom dictionary from disk. */
         void loadDictionary();
@@ -374,4 +406,4 @@ namespace fcitx {
 
 } // namespace fcitx
 
-#endif // _FCITX5_LOTUS_ENGINE_H_
+#endif // _SRC_ENGINE_H_

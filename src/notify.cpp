@@ -5,12 +5,12 @@
  *
  */
 
-#include "lotus-notify.h"
+#include "notify.h"
 
 #include <cstdlib>
 #include <string_view>
-#include "lotus-log.h"
-#include "lotus-utils.h"
+#include "log.h"
+#include "utils.h"
 
 #include <fcitx-utils/i18n.h>
 #include <libnotify/notify.h>

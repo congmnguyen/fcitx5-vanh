@@ -5,7 +5,7 @@
 
 //! Every externally visible name of the server, in one place.
 //!
-//! The C++ addon (src/lotus-utils.cpp, common/common-socket-name.h) must
+//! The C++ addon (src/utils.cpp, common/common-socket-name.h) must
 //! agree with these values. The executable name itself is set in Cargo.toml (`[[bin]] name`) and
 //! in CMakeLists.txt (`LOTUS_SERVER_BINARY_NAME`).
 

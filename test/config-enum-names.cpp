@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The engine stores the output charset and the input method as enums; the strings live in the
-// configuration (FCITX_CONFIG_ENUM_NAME in lotus-config.h). This test pins that the strings users
+// configuration (FCITX_CONFIG_ENUM_NAME in config.h). This test pins that the strings users
 // already have in lotus.conf keep resolving to the same enum values, that the configuration writes
 // those strings back, and that the names are not translated.
-#include "lotus-config.h"
+#include "config.h"
 
 #include <fcitx-config/iniparser.h>
 

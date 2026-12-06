@@ -3,8 +3,8 @@
  * SPDX-FileCopyrightText: 2026 Nguyễn Hoàng Kỳ  <nhktmdzhg@gmail.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
-#include "window_focus_tracker.h"
-#include "lotus-utils.h"
+#include "window-focus-tracker.h"
+#include "utils.h"
 
 #include <algorithm>
 #include <chrono>

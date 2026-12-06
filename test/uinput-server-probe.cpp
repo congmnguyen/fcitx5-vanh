@@ -3,8 +3,8 @@
 // Switching to a uinput mode must know whether the uinput server is running. The probe reuses the
 // keyboard socket: no listener means no server, a listening socket means the server is up.
 #include "kb-socket-listener.h"
-#include "lotus-kb-sender.h"
-#include "lotus-utils.h"
+#include "kb-sender.h"
+#include "utils.h"
 #include "test-input-context.h"
 
 #include <cstdio>

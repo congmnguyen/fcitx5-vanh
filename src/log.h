@@ -7,15 +7,15 @@
  */
 
 /**
- * @file lotus-log.h
+ * @file log.h
  * @brief Log category and message macros of the addon.
  *
  * Macro-only header: only translation units that log include it, so the log
- * header chain stays out of every other consumer of lotus-utils.h.
+ * header chain stays out of every other consumer of utils.h.
  */
 
-#ifndef _FCITX5_LOTUS_LOG_H_
-#define _FCITX5_LOTUS_LOG_H_
+#ifndef _SRC_LOG_H_
+#define _SRC_LOG_H_
 
 #include <fcitx-utils/log.h>
 
@@ -30,4 +30,4 @@ namespace fcitx {
 #define LOTUS_WARN(msg)  FCITX_LOGC(fcitx::lotusLog, Warn) << "[WARN] " << msg
 #define LOTUS_ERROR(msg) FCITX_LOGC(fcitx::lotusLog, Error) << "[ERROR] " << msg
 
-#endif // _FCITX5_LOTUS_LOG_H_
+#endif // _SRC_LOG_H_

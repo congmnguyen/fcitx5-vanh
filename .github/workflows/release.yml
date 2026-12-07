@@ -78,7 +78,7 @@ jobs:
 
       - name: Name the DEB after the distro
         run: |
-          for f in debian/artifacts/*.deb; do
+          for f in debian/artifacts/fcitx5-vanh_*.deb; do
             sudo mv "$f" "${f%.deb}_${{ matrix.codename }}.deb"
           done
 
@@ -86,7 +86,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: deb-${{ matrix.codename }}
-          path: debian/artifacts/*.deb
+          path: debian/artifacts/fcitx5-vanh_*.deb
           retention-days: 3
 
   checks:
@@ -196,8 +196,9 @@ jobs:
           APT_GPG_KEY: ${{ secrets.APT_GPG_KEY }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends apt-utils
-          gh release download $TAG -R "$GITHUB_REPOSITORY" -p '*.deb' -D debs
+          gh release download $TAG -R "$GITHUB_REPOSITORY" -p 'fcitx5-vanh_*.deb' -D debs
           echo "$APT_GPG_KEY" | gpg --batch --import
           mkdir repo && cd repo
           gpg --armor --export > key.asc
@@ -220,22 +221,26 @@ jobs:
           <p>Hướng dẫn và mã nguồn:
           <a href="https://github.com/congmnguyen/fcitx5-vanh">github.com/congmnguyen/fcitx5-vanh</a></p>
           EOF
-          for deb in ../debs/*.deb; do
+          for deb in ../debs/fcitx5-vanh_*.deb; do
             codename=${deb##*_}; codename=${codename%.deb}
+            mkdir -p "pool/$codename"
+            cp "$deb" "pool/$codename/"
+          done
+          for pool_dir in pool/*; do
+            codename=${pool_dir#pool/}
             dist=dists/$codename
-            mkdir -p pool/$codename $dist/main/binary-amd64
-            cp "$deb" pool/$codename/
-            apt-ftparchive packages pool/$codename > $dist/main/binary-amd64/Packages
-            gzip -k $dist/main/binary-amd64/Packages
+            mkdir -p "$dist/main/binary-amd64"
+            apt-ftparchive packages "$pool_dir" > "$dist/main/binary-amd64/Packages"
+            gzip -kf "$dist/main/binary-amd64/Packages"
             apt-ftparchive -o APT::FTPArchive::Release::Origin=Vanh \
               -o APT::FTPArchive::Release::Label=Vanh \
-              -o APT::FTPArchive::Release::Suite=$codename \
-              -o APT::FTPArchive::Release::Codename=$codename \
+              -o APT::FTPArchive::Release::Suite="$codename" \
+              -o APT::FTPArchive::Release::Codename="$codename" \
               -o APT::FTPArchive::Release::Architectures=amd64 \
-              -o APT::FTPArchive::Release::Components=main release $dist > Release
-            mv Release $dist/
-            gpg --batch --clearsign -o $dist/InRelease $dist/Release
-            gpg --batch --armor --detach-sign -o $dist/Release.gpg $dist/Release
+              -o APT::FTPArchive::Release::Components=main release "$dist" > Release
+            mv Release "$dist/"
+            gpg --batch --yes --clearsign -o "$dist/InRelease" "$dist/Release"
+            gpg --batch --yes --armor --detach-sign -o "$dist/Release.gpg" "$dist/Release"
           done
 
       - uses: actions/upload-pages-artifact@v5

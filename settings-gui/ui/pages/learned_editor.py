@@ -4,7 +4,6 @@
 """Learned Words Editor Page. Edits vanh-learned.tsv (LearnFromReverts)."""
 
 import os
-import tempfile
 
 from core.dbus_handler import VanhDBusHandler
 from i18n import _
@@ -25,7 +24,13 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
 )
 
-from ui.helpers import bool_to_str, config_bool, local_learned_path, set_add_button_mode
+from ui.helpers import (
+    atomic_write,
+    bool_to_str,
+    config_bool,
+    local_learned_path,
+    set_add_button_mode,
+)
 from ui.pages.base_editor import BaseEditorPage
 from ui.pages.dynamic_settings import CardWidget
 
@@ -33,8 +38,11 @@ LEARNED_SCORE_LIMIT = 8
 
 
 def is_valid_learned_key(key: str) -> bool:
-    """Matches engine-rs/src/learning.rs: 1..39 lowercase ASCII letters."""
-    return 0 < len(key) < 40 and all("a" <= ch <= "z" for ch in key)
+    """One word or a previous:current pair, as in engine-rs/src/learning.rs."""
+    return all(
+        0 < len(word) < 40 and word.isascii() and word.isalpha() and word.islower()
+        for word in key.split(":", 1)
+    )
 
 
 def parse_learned_text(text: str) -> dict[str, int]:
@@ -117,7 +125,7 @@ class LearnedEditorPage(BaseEditorPage):
 
         input_layout = QHBoxLayout()
         self.input_key = QLineEdit()
-        self.input_key.setPlaceholderText(_("Keys (e.g. host, conf)"))
+        self.input_key.setPlaceholderText(_("Keys (e.g. host, the:host)"))
         self.input_key.setClearButtonEnabled(True)
         self.input_key.returnPressed.connect(self.on_add)
         self.input_key.textChanged.connect(self._update_add_button)
@@ -246,24 +254,9 @@ class LearnedEditorPage(BaseEditorPage):
         if self._load_failed:
             return False
 
-        path = local_learned_path()
-        tmp_name = None
         try:
-            target_dir = os.path.dirname(path)
-            os.makedirs(target_dir, exist_ok=True)
-            with tempfile.NamedTemporaryFile(
-                "w", dir=target_dir, encoding="utf-8", delete=False
-            ) as tf:
-                tf.write(format_learned_text(self.prefs))
-                tmp_name = tf.name
-            os.chmod(tmp_name, 0o600)
-            os.replace(tmp_name, path)
+            atomic_write(local_learned_path(), format_learned_text(self.prefs))
         except OSError as exc:
-            if tmp_name and os.path.exists(tmp_name):
-                try:
-                    os.remove(tmp_name)
-                except OSError:
-                    pass
             QMessageBox.warning(self, _("Error"), _("Failed to save learned words: {}").format(exc))
             return False
 
@@ -286,7 +279,9 @@ class LearnedEditorPage(BaseEditorPage):
         valid = is_valid_learned_key(key)
         if key and not valid:
             self.input_key.setStyleSheet("color: red;")
-            self.input_key.setToolTip(_("Use 1 to 39 lowercase ASCII letters only."))
+            self.input_key.setToolTip(
+                _("Enter a word or previous:word using 1 to 39 lowercase ASCII letters per word.")
+            )
         else:
             self.input_key.setStyleSheet("")
             self.input_key.setToolTip("")

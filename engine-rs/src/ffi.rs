@@ -360,25 +360,6 @@ pub unsafe extern "C" fn lotus_key_processor_set_macro_enabled(
     (*processor).0.set_macro_enabled(enabled);
 }
 
-/// # Safety
-/// Valid handle.
-#[no_mangle]
-pub unsafe extern "C" fn lotus_key_processor_set_should_restore_key_strokes(
-    processor: *mut LotusKeyProcessor,
-    restore: bool,
-) {
-    (*processor).0.set_should_restore_key_strokes(restore);
-}
-
-/// # Safety
-/// Valid handle.
-#[no_mangle]
-pub unsafe extern "C" fn lotus_key_processor_should_restore_key_strokes(
-    processor: *const LotusKeyProcessor,
-) -> bool {
-    (*processor).0.should_restore_key_strokes()
-}
-
 /// Shares a macro table (null disables the lookups); the processor keeps its own reference.
 ///
 /// # Safety

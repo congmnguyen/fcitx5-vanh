@@ -7,8 +7,6 @@
 
 #include "ffi_util.h"
 
-#include <utility>
-
 namespace lotus {
 
     namespace {
@@ -52,23 +50,13 @@ namespace lotus {
         lotus_key_processor_set_macro_enabled(handle_.get(), enabled);
     }
 
-    void KeyProcessor::setShouldRestoreKeyStrokes(bool restore) {
-        lotus_key_processor_set_should_restore_key_strokes(handle_.get(), restore);
-    }
-
-    bool KeyProcessor::shouldRestoreKeyStrokes() const {
-        return lotus_key_processor_should_restore_key_strokes(handle_.get());
-    }
-
-    void KeyProcessor::setMacroTable(std::shared_ptr<const MacroTable> table) {
+    void KeyProcessor::setMacroTable(const std::shared_ptr<const MacroTable>& table) {
         lotus_key_processor_set_macro_table(handle_.get(), table ? table->handle() : nullptr);
-        macroTable_ = std::move(table);
     }
 
-    void KeyProcessor::setDictionary(std::shared_ptr<const Dictionary> dictionary) {
+    void KeyProcessor::setDictionary(const std::shared_ptr<const Dictionary>& dictionary) {
         lotus_key_processor_set_dictionary(
             handle_.get(), dictionary ? dictionary->handle() : nullptr);
-        dictionary_ = std::move(dictionary);
     }
 
     bool KeyProcessor::processKey(uint32_t keyVal, KeyStates states) {
@@ -125,9 +113,8 @@ namespace lotus {
         return lotus_key_processor_revert_last_switch(handle_.get());
     }
 
-    void KeyProcessor::setLearned(std::shared_ptr<Learned> learned) {
+    void KeyProcessor::setLearned(const std::shared_ptr<Learned>& learned) {
         lotus_key_processor_set_learned(handle_.get(), learned ? learned->handle() : nullptr);
-        learned_ = std::move(learned);
     }
 
     Learned::Learned() : handle_(lotus_learned_new(), lotus_learned_free) {}

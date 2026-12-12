@@ -49,6 +49,11 @@ Distro khác (cần thêm `cargo` và `rustc`): `cmake -DCMAKE_INSTALL_PREFIX=/u
 
 - **Chế độ gõ.** Phím `` ` `` mở menu chế độ: Uinput (Smooth), Uinput (Super Smooth), Uinput (Select), Surrounding Text, Preedit, Emoji Picker, OFF. Lần chạy đầu, Vanh tự chọn Uinput (Smooth) nếu server `fcitx5-vanh-server@<user>` đang chạy, và giữ Preedit nếu không có server.
 - **Đảo từ.** `Shift+BackSpace` đổi từ vừa gõ sang cách đọc còn lại (Anh ↔ Việt) khi Vanh đoán sai.
+  Khi bật học từ thao tác đảo, Vanh lưu cặp phím gõ của hai từ liên tiếp vào
+  `~/.config/fcitx5/conf/vanh-learned.tsv` trên máy. Ví dụ, `the:host` chỉ áp dụng
+  sau `the`. Luật một từ vẫn dùng được khi chưa có luật cho cặp đó. Mặc định tắt.
+- **Mật khẩu trong terminal.** Nếu terminal không báo ô nhập ẩn cho Fcitx,
+  hãy chuyển sang bàn phím thường trước khi nhập mật khẩu.
 - **Cài đặt.** `fcitx5-vanh-settings` chỉnh kiểu gõ, bảng mã, phím tắt (gồm nút thiết lập `Super + Space` chuẩn GNOME không mở nhầm Activities), macro, từ đã học, từ điển riêng, keymap riêng, và sao lưu/khôi phục cấu hình.
 - **Luật theo app.** Trong menu chế độ có thể gán một chế độ riêng cho app đang dùng; luật được lưu trong `~/.config/fcitx5/conf/vanh-app-rules.conf`.
 
@@ -56,21 +61,26 @@ Distro khác (cần thêm `cargo` và `rustc`): `cmake -DCMAKE_INSTALL_PREFIX=/u
 
 ## Độ chính xác
 
-Bộ câu công khai [`engine-rs/eval/public.tsv`](engine-rs/eval/public.tsv) gồm 179 câu Việt/Anh xen kẽ (1430 từ), có cả câu chứa lệnh, đường dẫn, URL, tên biến và từ đọc được cả hai cách, được gõ lại bằng Telex qua engine; mỗi lần build, `ctest` kiểm tra số từ sai không đổi.
+[Bộ câu công khai](engine-rs/eval/public.tsv) có 1.319 câu, gồm 15.296 từ và
+đơn vị mã nguồn. Trong đó có 179 câu viết tay và 1.140 câu ghép theo mẫu.
+Kết quả dưới đây đo trên cả hai tập câu với Telex. Các mẫu lặp lại nên kết quả
+chỉ dùng để phát hiện lỗi hồi quy, không dự báo độ chính xác khi gõ hằng ngày.
 
-| Cấu hình | Từ sai | Trên 1000 từ |
+| Cấu hình | Từ sai | Trên 1.000 từ |
 |---|---|---|
 | Vanh (mặc định) | 0 | 0,00 |
-| Chỉ khôi phục từ sai chính tả (kiểu bamboo) | 47 | 32,87 |
-| Telex thuần | 177 | 123,78 |
+| Chỉ khôi phục từ sai chính tả (kiểu bamboo) | 397 | 25,95 |
+| Telex thuần | 1.383 | 90,42 |
 
-Bộ câu này nhỏ, tự soạn cho việc đo và có 45 token code, nên dễ hơn văn bản thật. Chạy lại:
+Để chạy lại, chọn `--config default`, `--config bamboo` hoặc `--config off`.
+Dùng `--split dev` (875 câu) hoặc `--split test` (444 câu) để đo riêng từng tập.
+CTest kiểm tra cả hai tập với Telex, Telex bỏ dấu sau nguyên âm
+(`--tone-after-vowel`) và VNI (`--vni`).
 
 ```bash
-cd engine-rs && cargo run --release --example replay -- run eval/public.tsv --split all --config default
+cd engine-rs
+cargo run --release --example replay -- run eval/public.tsv --split all --config default
 ```
-
-`--config bamboo` và `--config off` cho hai dòng còn lại.
 
 ## Gỡ lỗi
 

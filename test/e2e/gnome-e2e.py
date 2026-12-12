@@ -27,7 +27,6 @@ import signal
 import socket
 import struct
 import subprocess
-import sys
 import threading
 import time
 import urllib.request
@@ -594,10 +593,13 @@ def brave_cases(s, mode, cases, delay, results):
             field_text("input"),
         )
     )
-    # Address bar (Ctrl+L), read back through AT-SPI; never submitted (Escape clears it).
+    # Verify Ctrl+L left the page before typing. Read the omnibox via the clipboard.
     for name, keys, want in cases[:4]:
         s.kb.tap(38, (CTRL,))  # Ctrl+L
         time.sleep(0.5)
+        if cdp.eval("document.hasFocus()"):
+            results.append(("Brave", mode, "address bar", name, delay, want, "<no focus>"))
+            continue
         s.kb.type(keys, delay)
         s.kb.type(" ", 0)
         time.sleep(0.8)
@@ -633,44 +635,6 @@ def brave_cases(s, mode, cases, delay, results):
         )
     brave.terminate()
     time.sleep(1)
-
-
-def omnibox_text():
-    """The text of the focused entry of Brave's window (AT-SPI), None when not found."""
-    try:
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        desktop = Atspi.get_desktop(0)
-        stack = [desktop.get_child_at_index(i) for i in range(desktop.get_child_count())]
-        stack = [
-            a
-            for a in stack
-            if a
-            and "brave" in (a.get_name() or "").lower()
-            or (a and "chrom" in (a.get_name() or "").lower())
-        ]
-        seen = 0
-        while stack and seen < 20000:
-            node = stack.pop()
-            seen += 1
-            if node is None:
-                continue
-            try:
-                states = node.get_state_set()
-                if states.contains(Atspi.StateType.FOCUSED) and states.contains(
-                    Atspi.StateType.EDITABLE
-                ):
-                    t = node.get_text_iface()
-                    if t is not None:
-                        return t.get_text(0, t.get_character_count())
-                for i in range(min(node.get_child_count(), 200)):
-                    stack.append(node.get_child_at_index(i))
-            except Exception:
-                continue
-    except Exception as e:  # no AT-SPI
-        print("atspi:", e, file=sys.stderr)
-    return None
 
 
 def main():

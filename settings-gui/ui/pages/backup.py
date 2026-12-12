@@ -28,7 +28,7 @@ from qtpy.QtWidgets import (
 )
 
 from ui.components import ScrollContent
-from ui.helpers import local_dict_path
+from ui.helpers import atomic_write, local_dict_path
 from ui.pages.dynamic_settings import CardWidget
 
 # Backup component -> (fcitx5 sub-config path, root key)
@@ -43,7 +43,8 @@ class BackupPage(QWidget):
     def __init__(self, dbus_handler: VanhDBusHandler, parent=None):
         super().__init__(parent)
         self.dbus = dbus_handler
-        self.restore_data = None  # Stores data from opened backup for selective restore
+        self.restore_data = None
+        self.restore_checkboxes = {}
         root_layout = QVBoxLayout(self)
         root_layout.setContentsMargins(0, 0, 0, 0)
 
@@ -135,30 +136,34 @@ class BackupPage(QWidget):
             return
 
         try:
-            backup = {
-                "meta": {
-                    "version": 1,
-                    "timestamp": datetime.now().isoformat(),
-                    "components": [k for k, v in selected.items() if v],
-                }
-            }
-
+            backup = {}
             if selected["config"]:
-                config_data = self.dbus.get_config().get("values", {})
-                backup["config"] = config_data
+                config = self.dbus.get_config()
+                if not config:
+                    raise ValueError(_("Main Settings"))
+                backup["config"] = config["values"]
 
             for key, (path_name, root_key) in SUB_CONFIGS.items():
                 if selected[key]:
-                    backup[key] = self.dbus.get_sub_config_list(path_name, root_key)
+                    data = self.dbus.get_sub_config_list(path_name, root_key)
+                    if data is None:
+                        raise ValueError(self.checkboxes[key].text())
+                    backup[key] = data
 
             if selected["dictionary"]:
-                dict_path = local_dict_path()
-                if os.path.exists(dict_path):
-                    with open(dict_path, "r", encoding="utf-8") as f:
+                try:
+                    with open(local_dict_path(), encoding="utf-8") as f:
                         backup["dictionary"] = f.read()
+                except FileNotFoundError:
+                    if not backup:
+                        raise
 
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(backup, f, indent=2, ensure_ascii=False)
+            backup["meta"] = {
+                "version": 1,
+                "timestamp": datetime.now().isoformat(),
+                "components": list(backup),
+            }
+            atomic_write(path, json.dumps(backup, indent=2, ensure_ascii=False))
 
             QMessageBox.information(self, _("Success"), _("Backup exported to:\n") + path)
 
@@ -176,36 +181,35 @@ class BackupPage(QWidget):
         if not path:
             return
 
+        self.restore_data = None
+        self.restore_group.setVisible(False)
+        self.btn_restore.setVisible(False)
         try:
-            # Re-init UI for restore
-            for i in reversed(range(self.restore_group_layout.count())):
-                widget = self.restore_group_layout.itemAt(i).widget()
-                if widget:
-                    widget.deleteLater()
-
-            self.restore_checkboxes = {}
-            self.restore_data = {"json_path": path}
-
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, encoding="utf-8") as f:
                 backup = json.load(f)
+            if not isinstance(backup, dict) or not self.checkboxes.keys() & backup.keys():
+                raise ValueError(_("Invalid backup file: No recognizable components found."))
+            for key in self.checkboxes:
+                if key not in backup:
+                    continue
+                data = backup[key]
+                if key in SUB_CONFIGS:
+                    valid = isinstance(data, list) and all(isinstance(x, dict) for x in data)
+                else:
+                    valid = isinstance(data, dict if key == "config" else str)
+                if not valid:
+                    raise ValueError(self.checkboxes[key].text())
 
-            options = [
-                ("config", _("Main Settings")),
-                ("macros", _("Macros")),
-                ("keymaps", _("Custom Keymaps")),
-                ("rules", _("Application Rules")),
-                ("dictionary", _("Custom Dictionary")),
-            ]
-
-            for key, label in options:
+            for cb in self.restore_checkboxes.values():
+                cb.deleteLater()
+            self.restore_data = backup
+            self.restore_checkboxes = {}
+            for key, option in self.checkboxes.items():
                 if key in backup:
-                    cb = QCheckBox(label)
+                    cb = QCheckBox(option.text())
                     cb.setChecked(True)
                     self.restore_checkboxes[key] = cb
                     self.restore_group_layout.addWidget(cb)
-
-            if not self.restore_checkboxes:
-                raise ValueError(_("Invalid backup file: No recognizable components found."))
 
             self.restore_group.setVisible(True)
             self.btn_restore.setVisible(True)
@@ -235,35 +239,18 @@ class BackupPage(QWidget):
             return
 
         try:
-            with open(self.restore_data["json_path"], "r", encoding="utf-8") as f:
-                backup = json.load(f)
-
+            backup = self.restore_data
             failed_components = []
-
-            if "config" in selected_keys and "config" in backup:
-                if not self.dbus.set_config(backup["config"]):
-                    failed_components.append(_("Main Settings"))
-
-            labels = {
-                "macros": _("Macros"),
-                "keymaps": _("Custom Keymaps"),
-                "rules": _("Application Rules"),
-            }
-            for key, (path_name, root_key) in SUB_CONFIGS.items():
-                if key not in selected_keys or key not in backup:
+            for key in selected_keys:
+                if key == "dictionary":
+                    atomic_write(local_dict_path(), backup[key])
                     continue
-                if not self.dbus.set_sub_config_list(path_name, root_key, backup[key]):
-                    failed_components.append(labels[key])
-
-            if "dictionary" in selected_keys and "dictionary" in backup:
-                try:
-                    dict_path = local_dict_path()
-                    os.makedirs(os.path.dirname(dict_path), exist_ok=True)
-                    with open(dict_path, "w", encoding="utf-8") as f:
-                        f.write(backup["dictionary"])
-                except Exception as e:
-                    print(f"Failed to restore dictionary file: {e}")
-                    failed_components.append(_("Custom Dictionary"))
+                if key == "config":
+                    saved = self.dbus.set_config(backup[key])
+                else:
+                    saved = self.dbus.set_sub_config_list(*SUB_CONFIGS[key], backup[key])
+                if not saved:
+                    failed_components.append(self.checkboxes[key].text())
 
             if failed_components:
                 QMessageBox.critical(

@@ -6,6 +6,8 @@ Helper utilities and shared mappings for the Vanh settings GUI.
 """
 
 import os
+import tempfile
+from pathlib import Path
 
 from i18n import N_, _
 from qtpy.QtGui import QIcon
@@ -123,3 +125,16 @@ def set_add_button_mode(
         button.setText(add_text)
         if add_tip is not None:
             button.setToolTip(add_tip)
+
+
+def atomic_write(path: str, text: str):
+    """Keep the previous file until the whole replacement is on disk."""
+    dest = Path(path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = tempfile.NamedTemporaryFile("w", dir=dest.parent, encoding="utf-8", delete=False)
+    try:
+        with tmp:
+            tmp.write(text)
+        os.replace(tmp.name, dest)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)

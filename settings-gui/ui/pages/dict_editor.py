@@ -7,7 +7,6 @@ Implements UI with row reordering and TSV import/export.
 """
 
 import os
-import tempfile
 
 from core.dbus_handler import VanhDBusHandler
 from i18n import _
@@ -27,7 +26,7 @@ from qtpy.QtWidgets import (
     QVBoxLayout,
 )
 
-from ui.helpers import bool_to_str, config_bool, local_dict_path
+from ui.helpers import atomic_write, bool_to_str, config_bool, local_dict_path
 from ui.pages.base_editor import BaseEditorPage
 
 try:
@@ -266,19 +265,8 @@ class DictEditorPage(BaseEditorPage):
         if not self.dbus.save_values({"EnableDictionary": bool_to_str(self.cb_enable.isChecked())}):
             return False
 
-        local_path = local_dict_path()
         try:
-            target_dir = os.path.dirname(local_path)
-            os.makedirs(target_dir, exist_ok=True)
-
-            with tempfile.NamedTemporaryFile(
-                "w", dir=target_dir, encoding="utf-8", delete=False
-            ) as tf:
-                for word in self.words:
-                    tf.write(f"{word}\n")
-                temp_name = tf.name
-
-            os.replace(temp_name, local_path)
+            atomic_write(local_dict_path(), "".join(f"{word}\n" for word in self.words))
 
             # Trigger engine reload by setting global config (unchanged)
             if self.dbus.iface:
@@ -289,11 +277,6 @@ class DictEditorPage(BaseEditorPage):
             self.initial_state = self._get_current_state()
             return True
         except Exception as e:
-            if "temp_name" in locals() and os.path.exists(temp_name):
-                try:
-                    os.remove(temp_name)
-                except OSError:
-                    pass
             QMessageBox.warning(self, _("Error"), _("Failed to save dictionary: {}").format(e))
             return False
 

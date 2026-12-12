@@ -93,6 +93,7 @@ namespace fcitx {
          */
         [[nodiscard]] bool isEmptyHistory() const;
         friend class LotusEngine;
+        friend class SurroundingState;
 
       private:
         /** @brief Lifecycle phase of an injected uinput burst for this input context. */
@@ -112,11 +113,8 @@ namespace fcitx {
         bool                                 hasHistory_            = false;
         size_t                               expectedBackspaces_    = 0;
         size_t                               currentBackspaceCount_ = 0;
-        /// when real shift +left is send
-        bool realSelect_ = false;
-        /// kind of the most recent burst, for replay
-        bool           lastSelect_ = false;
-        std::u32string pendingCommitString_;
+        bool                                 realSelect_            = false;
+        std::u32string                       pendingCommitString_;
         /// Text of the replacement batch, sent as one commitString
         std::u32string commitBatch_;
         /// Pending dbus commit timer
@@ -140,8 +138,8 @@ namespace fcitx {
         int64_t deletionInterruptedAt_ = 0;
         /// uinput focus-out reset waiting for activate()
         bool deferredFocusOut_ = false;
-        /// Live Shift press state tracked from key events
-        bool shiftHeld_ = false;
+        bool leftShift_        = false;
+        bool rightShift_       = false;
         /// A revert waiting for its modifiers to go up: backspaces sent under a held Shift are
         /// Shift+BackSpace, which some editors (Messenger) ignore.
         std::optional<std::pair<std::u32string, std::u32string>> pendingRevert_; // before, after
@@ -292,9 +290,6 @@ namespace fcitx {
          * replacement completes.
          */
         void replayBufferedKeys();
-
-        /** @brief Forgets the tracked Shift state (a focus-out may have swallowed a release). */
-        void forgetShiftState();
 
         /** @brief Clears the macro-skip state and re-syncs the engine. */
         void resetMacroSkip();

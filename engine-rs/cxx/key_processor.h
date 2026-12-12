@@ -99,17 +99,11 @@ namespace lotus {
         /** @brief Enables or disables macro expansion, like Go's EngineSetMacroEnabled. */
         void setMacroEnabled(bool enabled);
 
-        /** @brief Arms the "restore key strokes" state of the Shift+Space workaround. */
-        void setShouldRestoreKeyStrokes(bool restore);
-
-        /** @brief True when the next key event restores the raw key strokes. */
-        [[nodiscard]] bool shouldRestoreKeyStrokes() const;
-
         /** @brief Shares a macro table with this processor (null disables the lookups). */
-        void setMacroTable(std::shared_ptr<const MacroTable> table);
+        void setMacroTable(const std::shared_ptr<const MacroTable>& table);
 
         /** @brief Shares a custom dictionary with this processor (null disables the lookups). */
-        void setDictionary(std::shared_ptr<const Dictionary> dictionary);
+        void setDictionary(const std::shared_ptr<const Dictionary>& dictionary);
 
         /**
          * @brief Processes one key event, like Go's preeditProcessKeyEvent.
@@ -183,7 +177,7 @@ namespace lotus {
         bool revertLastSwitch();
 
         /** @brief Shares the preferences learned from reverts; null turns learning off. */
-        void setLearned(std::shared_ptr<Learned> learned);
+        void setLearned(const std::shared_ptr<Learned>& learned);
 
         /**
          * @brief Formats the current date or time, like Go's formatTime.
@@ -194,10 +188,6 @@ namespace lotus {
 
       private:
         std::unique_ptr<LotusKeyProcessor, void (*)(LotusKeyProcessor*)> handle_;
-        // The shared pointers keep the C++ owners of the shared tables alive.
-        std::shared_ptr<const MacroTable> macroTable_;
-        std::shared_ptr<const Dictionary> dictionary_;
-        std::shared_ptr<Learned>          learned_;
     };
 
 } // namespace lotus

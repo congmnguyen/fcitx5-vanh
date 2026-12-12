@@ -288,21 +288,12 @@ impl KeyProcessor {
         &mut self.engine
     }
 
-    /// Processes one key event, like Go's preeditProcessKeyEvent; true when the key was handled.
-    pub fn process_key(&mut self, key_val: u32, states: u32) -> bool {
-        self.preedit_process_key_event(key_val, states)
-    }
-
-    /// The key as a character; keysyms beyond Unicode (and surrogates) are no engine key.
-    fn key_char(key_val: u32) -> Option<char> {
-        char::from_u32(key_val)
-    }
-
     fn engine_can_process(&self, key_val: u32) -> bool {
-        Self::key_char(key_val).is_some_and(|c| self.engine.can_process_key(c))
+        char::from_u32(key_val).is_some_and(|c| self.engine.can_process_key(c))
     }
 
-    fn preedit_process_key_event(&mut self, key_val: u32, states: u32) -> bool {
+    /// Process one key event and return whether it was handled.
+    pub fn process_key(&mut self, key_val: u32, states: u32) -> bool {
         self.last_switch = None; // a revert only follows the word break right away
         let has_preedit = !self.preedit.is_empty();
 
@@ -323,7 +314,7 @@ impl KeyProcessor {
             // detection for the rest of the token.
             let passthrough =
                 if Self::is_valid_state(states) && !has_preedit && !self.options.macro_enabled {
-                    Self::key_char(key_val)
+                    char::from_u32(key_val)
                         .filter(|&c| utils::is_word_break_symbol(c) || c.is_ascii_digit())
                 } else {
                     None
@@ -401,7 +392,7 @@ impl KeyProcessor {
         }
         // A keysym beyond Unicode is no engine key, no digit and no word break: it ends up in the
         // last branch below, which does not look at the key.
-        let Some(mut key) = Self::key_char(key_val) else {
+        let Some(mut key) = char::from_u32(key_val) else {
             return (Vec::new(), true);
         };
         let can_process = self.engine.can_process_key(key);
@@ -481,15 +472,21 @@ impl KeyProcessor {
         } else {
             None
         };
+        // Capture the pair before a language switch or punctuation clears the history.
+        let (fixed, learned_key) =
+            info.as_ref().map_or((None, None), |w| self.preference(w, &keys));
         let word;
         let is_english;
         let glued_code = matches!(self.glued(&keys), Glue::Code { .. } | Glue::Path | Glue::Hex);
         // Also for words that show no Vietnamese letter but lost a Telex undo key ("eror").
-        if info.as_ref().is_some_and(|w| self.restore_to_keys(w, &keys)) {
+        if info.as_ref().is_some_and(|w| self.restore_to_keys(w, &keys, fixed)) {
             self.engine.restore_last_word(false);
             word = keys.clone();
             is_english = true;
-        } else if utils::has_any_vietnamese_rune(old_text) && self.invalid_vietnamese() {
+        } else if fixed != Some(false)
+            && utils::has_any_vietnamese_rune(old_text)
+            && self.invalid_vietnamese()
+        {
             // (the English restore was just asked: only the invalid word check is left)
             self.engine.restore_last_word(false);
             word = self.get_processed_string(Mode::ENGLISH | Mode::FULL_TEXT);
@@ -512,6 +509,7 @@ impl KeyProcessor {
                 // Ambiguous words just before follow the switch to English ("thí error" ->
                 // "this error").
                 while back < self.history.len()
+                    && !self.history[back].fixed
                     && !self.history[back].english
                     && english::lookback_ok(&self.history[back].word)
                 {
@@ -524,6 +522,7 @@ impl KeyProcessor {
                 // Back to Vietnamese: a word kept English may read Vietnamese before this one
                 // ("lát nữa").
                 while back < self.history.len()
+                    && !self.history[back].fixed
                     && english::flip_back_before(&self.history[back], w, back == 0)
                 {
                     back += 1;
@@ -557,6 +556,7 @@ impl KeyProcessor {
                         shown: word.clone(),
                         english: is_english,
                         restored: is_english && !was_english,
+                        fixed: fixed.is_some(),
                     },
                 );
                 self.history.truncate(2);
@@ -574,7 +574,7 @@ impl KeyProcessor {
                     shown: word.clone(),
                     other,
                     tail: key.into_iter().collect(),
-                    keys: w.raw,
+                    keys: learned_key.unwrap_or(w.raw),
                     english: is_english,
                 });
             }
@@ -700,7 +700,7 @@ impl KeyProcessor {
     }
 
     /// The English restore decision for the word ending now (`w`, analysed from `keys`).
-    fn restore_to_keys(&self, w: &english::Word, keys: &[char]) -> bool {
+    fn restore_to_keys(&self, w: &english::Word, keys: &[char], fixed: Option<bool>) -> bool {
         match self.glued(keys) {
             Glue::Hex | Glue::Path => return true, // "…0727aa95", "~/.config/fcitx5/conf/vanh.conf"
             // Part of an identifier, path or flag ("max_tokens", "docs/", "--host"): the keys,
@@ -709,10 +709,8 @@ impl KeyProcessor {
             Glue::Vietnamese => {}
             Glue::None => {}
         }
-        match self.learned_preference(&w.raw) {
-            p if p >= learning::DECIDES => return true,
-            p if p <= -learning::DECIDES => return false,
-            _ => {}
+        if let Some(english) = fixed {
+            return english;
         }
         let prev = english::context_prev(&self.history, self.english_mode);
         if !self.english_mode && english::restore_in_run(w, self.en_run) {
@@ -814,8 +812,24 @@ impl KeyProcessor {
         self.learned = learned;
     }
 
-    fn learned_preference(&self, keys_lower: &str) -> i32 {
-        self.learned.as_ref().map_or(0, |l| l.read().unwrap().preference(keys_lower))
+    /// A learned pair wins over a single-word preference. Keep the pair for a possible revert.
+    fn preference(&self, w: &english::Word, keys: &[char]) -> (Option<bool>, Option<String>) {
+        let previous = self.history.first();
+        let mut pair = None;
+        if let Some(learned) = &self.learned {
+            pair = previous.map(|p| format!("{}:{}", p.word.raw, w.raw));
+            let table = learned.read().unwrap();
+            let mut score = pair.as_ref().map_or(0, |key| table.preference(key));
+            if score == 0 {
+                score = table.preference(&w.raw);
+            }
+            if score.abs() >= learning::DECIDES {
+                return (Some(score > 0), pair);
+            }
+        }
+        let name = previous.is_some_and(|p| english::technical_context(p, keys))
+            && english::technical_name(w);
+        (name.then_some(true), pair)
     }
 
     /// One-key correction of the word just finished (the cursor still right after its word
@@ -867,10 +881,12 @@ impl KeyProcessor {
         if self.options.english_restore {
             let vn = self.get_processed_string(Mode::VIETNAMESE | Mode::LOWER_CASE);
             let keys = self.current_keys();
-            let restore =
-                english::analyze(&keys, &vn).is_some_and(|w| self.restore_to_keys(&w, &keys));
-            if restore {
-                return true;
+            if let Some(w) = english::analyze(&keys, &vn) {
+                let (fixed, _) = self.preference(&w, &keys);
+                let restore = self.restore_to_keys(&w, &keys, fixed);
+                if restore || fixed == Some(false) {
+                    return restore;
+                }
             }
         }
         self.invalid_vietnamese()
@@ -884,12 +900,6 @@ impl KeyProcessor {
         let vn_seq = self.get_processed_string(Mode::VIETNAMESE | Mode::LOWER_CASE);
         if vn_seq.is_empty() {
             return false;
-        }
-        if self.options.english_restore && self.learned.is_some() {
-            let keys: String = self.current_keys().iter().map(|c| c.to_ascii_lowercase()).collect();
-            if self.learned_preference(&keys) <= -learning::DECIDES {
-                return false; // the user reverted these keys to Vietnamese before
-            }
         }
         // dd is allowed even in a non-Vietnamese sequence because it is a common abbreviation.
         if self.options.dd_free_style && vn_seq.contains(&'đ') {
@@ -926,6 +936,17 @@ impl KeyProcessor {
         if check_vn_rune && !utils::has_any_vietnamese_rune(&vn_seq) {
             return false;
         }
+        // A focus change can end the composition before a space. Show a confirmed
+        // technical name immediately, keeping the underlying Vietnamese composition.
+        if check_vn_rune
+            && self.options.english_restore
+            && self.typed_keys_known
+            && self.history.first().is_some_and(|p| english::technical_context(p, &self.typed_keys))
+            && english::analyze(&self.typed_keys, &vn_seq)
+                .is_some_and(|w| self.preference(&w, &self.typed_keys).0 == Some(true))
+        {
+            return true;
+        }
         // A dictionary word (or the beginning of one) must not go back to the raw key strokes
         // while it is still being typed; an incomplete word is still rejected at the word break
         // by must_fallback_to_english.
@@ -944,7 +965,7 @@ impl KeyProcessor {
     pub fn can_process_key(&self, key_val: u32) -> bool {
         if key_val == KEY_SPACE
             || key_val == KEY_BACKSPACE
-            || Self::key_char(key_val).is_some_and(utils::is_word_break_symbol)
+            || char::from_u32(key_val).is_some_and(utils::is_word_break_symbol)
         {
             return true;
         }

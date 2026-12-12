@@ -10,7 +10,6 @@
 #include "emoji.h"
 #include "engine.h"
 #include "fcitx-text.h"
-#include "log.h"
 #include "utf8.h"
 #include "utils.h"
 
@@ -34,7 +33,6 @@ namespace fcitx {
 
     void EmojiHandler::selectEntry(const EmojiEntry& entry) {
         ic_.commitString(entry.output);
-        LOTUS_INFO("Emoji committed: " + entry.output);
 
         engine_.emojiLoader().recordHistory(entry);
 

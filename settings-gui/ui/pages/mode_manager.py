@@ -271,32 +271,31 @@ class ModeManagerPage(QWidget):
 
     def load_data(self):
         """Loads rules from config and global mode from DBus."""
-        self.app_rules = {}
-        try:
-            data = self.dbus.get_sub_config_list("app_rules", "Rules")
-            for item in data:
-                try:
-                    app = item.get("App", "")
-                    mode = int(item.get("Mode", 0))
-                    commit = int(item.get("CommitInterval", 0) or 0)
-                    backspace = int(item.get("BackspaceInterval", 0) or 0)
-                    post = int(item.get("PostDelay", 0) or 0)
-                except (ValueError, TypeError, AttributeError):
-                    print(f"Skipping malformed app rule: {item!r}")
-                    continue
-                if app:
-                    self.app_rules[app] = {
-                        "mode": mode,
-                        "commit": commit,
-                        "backspace": backspace,
-                        "post": post,
-                    }
-        except Exception as e:
-            print(f"Error loading app rules via DBus: {e}")
-
-        # Sync Global Mode
+        data = self.dbus.get_sub_config_list("app_rules", "Rules")
         config = self.dbus.get_config()
-        values = config.get("values", {}) if config else {}
+        self._load_failed = data is None or not config
+        if self._load_failed:
+            return
+
+        self.app_rules = {}
+        for item in data:
+            try:
+                app = item.get("App", "")
+                mode = int(item.get("Mode", 0))
+                commit = int(item.get("CommitInterval", 0) or 0)
+                backspace = int(item.get("BackspaceInterval", 0) or 0)
+                post = int(item.get("PostDelay", 0) or 0)
+            except (ValueError, TypeError, AttributeError):
+                continue
+            if app:
+                self.app_rules[app] = {
+                    "mode": mode,
+                    "commit": commit,
+                    "backspace": backspace,
+                    "post": post,
+                }
+
+        values = config["values"]
         mode_str = values.get("Mode", "Uinput (Smooth)")
         self.combo_global_mode.blockSignals(True)
         idx = self.combo_global_mode.findData(mode_str)
@@ -545,40 +544,38 @@ class ModeManagerPage(QWidget):
         )
 
     def save_data(self) -> bool:
-        try:
-            mode_changed = self.combo_global_mode.currentData() != self.original_global_mode
-            if mode_changed or self.modified_default_delays:
-                updates = dict(self.modified_default_delays)
-                if mode_changed:
-                    updates["Mode"] = self.combo_global_mode.currentData()
-                if not self.dbus.save_values(updates):
-                    return False
+        if self._load_failed:
+            return False
 
-            data = [
-                {
-                    "App": app,
-                    "Mode": str(rule["mode"]),
-                    "CommitInterval": str(rule.get("commit", 0)),
-                    "BackspaceInterval": str(rule.get("backspace", 0)),
-                    "PostDelay": str(rule.get("post", 0)),
-                }
-                for app, rule in sorted(self.app_rules.items())
-            ]
-
-            if not self.dbus.set_sub_config_list("app_rules", "Rules", data):
+        mode_changed = self.combo_global_mode.currentData() != self.original_global_mode
+        if mode_changed or self.modified_default_delays:
+            updates = dict(self.modified_default_delays)
+            if mode_changed:
+                updates["Mode"] = self.combo_global_mode.currentData()
+            if not self.dbus.save_values(updates):
                 return False
 
-            self.original_app_rules = copy.deepcopy(self.app_rules)
-            self.original_global_mode = self.combo_global_mode.currentData()
-            self.original_default_delays = {
-                key: str(spin.value()) for key, spin in self.default_delay_spins.items()
+        data = [
+            {
+                "App": app,
+                "Mode": str(rule["mode"]),
+                "CommitInterval": str(rule.get("commit", 0)),
+                "BackspaceInterval": str(rule.get("backspace", 0)),
+                "PostDelay": str(rule.get("post", 0)),
             }
-            self.modified_default_delays = {}
-            return True
+            for app, rule in sorted(self.app_rules.items())
+        ]
 
-        except Exception as e:
-            print(f"Error saving app rules via DBus: {e}")
+        if not self.dbus.set_sub_config_list("app_rules", "Rules", data):
             return False
+
+        self.original_app_rules = copy.deepcopy(self.app_rules)
+        self.original_global_mode = self.combo_global_mode.currentData()
+        self.original_default_delays = {
+            key: str(spin.value()) for key, spin in self.default_delay_spins.items()
+        }
+        self.modified_default_delays = {}
+        return True
 
     def restore_defaults(self):
         self.load_data()

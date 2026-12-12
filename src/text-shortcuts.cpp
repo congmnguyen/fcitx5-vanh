@@ -39,9 +39,8 @@ namespace fcitx {
         }
     }
 
-    void TextShortcuts::syncMacroSkip(
-        bool preeditEmpty, bool enableMacro, lotus::KeyProcessor& processor) {
-        if (macroSkip_ && preeditEmpty) {
+    void TextShortcuts::syncMacroSkip(bool enableMacro, lotus::KeyProcessor& processor) {
+        if (macroSkip_ && processor.preedit().empty()) {
             macroSkip_ = false;
             processor.setMacroEnabled(enableMacro);
         }
@@ -106,7 +105,6 @@ namespace fcitx {
                 isPrevSpace_)) {
             return DoubleKeyMatch{
                 .replacement  = {.deletedPart = U" ", .addedPart = U". "},
-                .logMsg       = "Commit: . ",
                 .endsSentence = true,
             };
         }
@@ -116,7 +114,6 @@ namespace fcitx {
                 isPrevHyphen_)) {
             return DoubleKeyMatch{
                 .replacement  = {.deletedPart = U"-", .addedPart = U"—"},
-                .logMsg       = "Commit: — (em-dash)",
                 .endsSentence = false,
             };
         }

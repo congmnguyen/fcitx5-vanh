@@ -69,6 +69,14 @@ int main() {
     engine.activate(entry, focus);
     context->resetPreeditUpdateCount();
 
+    // Marked password fields must see raw keys, including Telex sequences.
+    context->setCapabilityFlags(fcitx::CapabilityFlag::Password);
+    if (!send(engine, entry, *context, FcitxKey_a, false) ||
+        !send(engine, entry, *context, FcitxKey_s, false) || !context->commits().empty()) {
+        return 1;
+    }
+    context->setCapabilityFlags(fcitx::CapabilityFlags{});
+
     // Telex a, s changes the real Bamboo preedit a -> á. Smooth mode replaces
     // the old character through the kbSocket transport.
     if (!send(engine, entry, *context, FcitxKey_a, false) ||
@@ -113,6 +121,21 @@ int main() {
                              "first-backspaces=" +
             std::to_string(backspaces) + ", replay-backspaces=" + std::to_string(replayBackspaces);
         reportFailure("verify final replay commits", "commits=['á']['ã']", actual, meaning);
+        return 1;
+    }
+    // A cursor motion must follow the replacement and precede the next typed word.
+    if (!send(engine, entry, *context, FcitxKey_s, true) ||
+        !receiveBackspaceRequest(listener, backspaces, "missing third replacement") ||
+        !send(engine, entry, *context, FcitxKey_Left, true) ||
+        !send(engine, entry, *context, FcitxKey_b, true) ||
+        !send(engine, entry, *context, FcitxKey_BackSpace, false) ||
+        !send(engine, entry, *context, FcitxKey_Pause, true)) {
+        return 1;
+    }
+    if (!context->order().ends_with("cffc") || context->commits().back() != "b" ||
+        context->forwarded().back().rawKey().sym() != FcitxKey_Left ||
+        !context->forwarded().back().isRelease()) {
+        std::fprintf(stderr, "Wrong navigation order: %s\n", context->order().c_str());
         return 1;
     }
     return 0;

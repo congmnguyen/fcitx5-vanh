@@ -119,7 +119,7 @@ class TestInputContext final : public fcitx::InputContext {
     // prior characters during composition or word replacement).
     void deleteSurroundingTextImpl(int offset, unsigned int size) override {
         deletes_.emplace_back(offset, size);
-        edits_.push_back({.kind = 'd', .size = size});
+        edits_.push_back({.kind = 'd', .text = {}, .size = size});
     }
 
     // Called when a key event is not consumed by the engine and forwarded
@@ -259,6 +259,8 @@ struct TestInstance {
     TestInstance() : instance(2, argv.data()) {
         instance.addonManager().registerDefaultLoader(nullptr);
         instance.initialize();
+        // A later Instance in the same process must also parse --disable=all.
+        optind = 0;
     }
     std::array<char, 64> program{"vanh-headless-test"};
     std::array<char, 16> disableAll{"--disable=all"};

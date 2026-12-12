@@ -44,6 +44,15 @@ cmake --build build-asan -j$(nproc) && ctest --test-dir build-asan -j$(nproc)
 
 The code rules are in [`CODE_STYLE.en.md`](CODE_STYLE.en.md) ([tiếng Việt](CODE_STYLE.md)).
 
+## Typing regression tests
+
+Keep related templates together in either `dev` or `test` in
+[`public.tsv`](engine-rs/eval/public.tsv). Use `dev` when adjusting the engine.
+Each space-delimited token needs one label (`v`, `e`, `c` or `o`). When adding cases,
+update the sentence and word counts in [test/CMakeLists.txt](test/CMakeLists.txt).
+Run `ctest --test-dir build -L eval --output-on-failure` to check both splits
+with both Telex tone positions and VNI. Skipped rows fail the check.
+
 ## End-to-end tests
 
 `test/e2e/gnome-e2e.py` types fixed sentences into Ghostty and Brave on a private headless GNOME

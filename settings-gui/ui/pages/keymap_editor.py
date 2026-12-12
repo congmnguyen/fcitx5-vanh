@@ -310,12 +310,14 @@ class KeymapEditorPage(BaseEditorPage):
         self.blockSignals(True)
         try:
             config_data = self.dbus.get_config()
-            if config_data:
-                values = config_data.get("values", {})
-                self.cb_enable.setChecked(config_bool(values, "EnableCustomKeymap", "False"))
+            data = self.dbus.get_sub_config_list("custom_keymap", "CustomKeymap")
+            self._load_failed = data is None or not config_data
+            if self._load_failed:
+                return
+            values = config_data.get("values", {})
+            self.cb_enable.setChecked(config_bool(values, "EnableCustomKeymap", "False"))
 
             self.table.setRowCount(0)
-            data = self.dbus.get_sub_config_list("custom_keymap", "CustomKeymap")
             for item in data:
                 self._add_row(item.get("Key", ""), item.get("Value", ""))
             self.initial_state = self._get_current_state()
@@ -351,6 +353,8 @@ class KeymapEditorPage(BaseEditorPage):
 
     def save_data(self) -> bool:
         """Saves current table via DBus to C++ Engine."""
+        if self._load_failed:
+            return False
         # Save toggle
         if not self.dbus.save_values(
             {"EnableCustomKeymap": bool_to_str(self.cb_enable.isChecked())}

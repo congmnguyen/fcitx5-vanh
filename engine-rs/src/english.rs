@@ -60,6 +60,8 @@ pub struct Prev {
     pub english: bool,
     /// Put back to English by the auto switch itself.
     pub restored: bool,
+    /// Explicit preference or technical name confirmed by the preceding word.
+    pub fixed: bool,
 }
 
 // Vikey's AS_* constants.
@@ -393,6 +395,24 @@ fn en_vote(w: &Word) -> i32 {
         return MISSING;
     }
     w.en_general.max(w.en - TECH_VOTE_CAP).min(w.en)
+}
+
+/// A capital helps with weaker cues, but never decides a sentence-initial "Rút tiền".
+pub fn technical_context(prev: &Prev, keys: &[char]) -> bool {
+    let cue = prev.word.reading.as_slice();
+    matches!(
+        cue,
+        ['h', 'ọ', 'c']
+            | ['d', 'ù', 'n', 'g']
+            | ['b', 'ằ', 'n', 'g']
+            | ['c', 'à', 'i']
+            | ['t', 'r', 'ì', 'n', 'h']
+    ) || keys.first().is_some_and(char::is_ascii_uppercase)
+        && matches!(cue, ['n', 'g', 'ữ'] | ['s', 'a', 'n', 'g'] | ['v', 'ớ', 'i'])
+}
+
+pub fn technical_name(w: &Word) -> bool {
+    !w.same && w.vn != MISSING && w.en >= w.vn + PREFER && tech_lookup(&w.raw) >= VN_FLOOR
 }
 
 /// Vietnamese mode: should the word go back to its keys?

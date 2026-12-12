@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // In Select mode the uinput server holds a synthetic Shift for its Shift+Left selection, so a key
-// typed during the replacement carries a Shift bit nobody pressed. The modifier must be decided when
-// the key is replayed: strip a Shift that is no longer physically held, keep one the user still holds.
+// typed during the replacement carries a Shift bit nobody pressed. Sample the physical keys
+// at key-down.
 #include "kb-socket-listener.h"
 #include "engine.h"
 #include "test-input-context.h"
@@ -47,7 +47,7 @@ namespace {
     // physical Shift while the replacement is in flight, which must keep the capital.
     bool runCase(fcitx::Instance* instance, fcitx::LotusEngine& engine,
         const fcitx::InputMethodEntry& entry, KbSocketListener& listener, bool holdShift,
-        const std::string& expected) {
+        const std::string& expected, bool release = false, bool both = false) {
         auto context = std::make_unique<TestInputContext>(instance);
         context->focusIn();
         fcitx::InputContextEvent focus(context.get(), fcitx::EventType::InputContextFocusIn);
@@ -67,6 +67,9 @@ namespace {
                 "the Select replacement did not start as expected");
             return false;
         }
+        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), true)) {
+            return false;
+        }
         if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Left),
                 false)) { // counted echo, still deleting
             return false;
@@ -76,9 +79,22 @@ namespace {
                 true)) { // modifier is swallowed while deleting
             return false;
         }
+        auto releaseShift = [&](fcitx::KeySym sym) {
+            fcitx::KeyEvent up(context.get(), fcitx::Key(sym, fcitx::KeyState::Shift), true);
+            engine.keyEvent(entry, up);
+        };
+        if (both) {
+            if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Shift_R), true)) {
+                return false;
+            }
+            releaseShift(FcitxKey_Shift_L);
+        }
         if (!send(engine, entry, *context, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift),
                 true)) { // buffered while deleting
             return false;
+        }
+        if (release) {
+            releaseShift(both ? FcitxKey_Shift_R : FcitxKey_Shift_L);
         }
         if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Delete), false)) {
             return false;
@@ -123,6 +139,11 @@ int main() {
     // Case 2: the user really holds Shift -> the capital must survive the replay.
     if (!runCase(&testInstance.instance, engine, entry, listener, true, "áN"))
         return 1;
+
+    if (!runCase(&testInstance.instance, engine, entry, listener, true, "áN", true) ||
+        !runCase(&testInstance.instance, engine, entry, listener, true, "áN", true, true)) {
+        return 1;
+    }
 
     std::printf("vanh select modifier replay: all checks passed\n");
     return 0;

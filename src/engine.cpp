@@ -63,9 +63,9 @@ namespace fcitx {
     constexpr int         kSafeGnomeShellMajor = 47;
     constexpr int         kDbusProbeTimeoutMs  = 150;
 
-    static int parseMajorVersion(std::string_view version) {
+    static int            parseMajorVersion(std::string_view version) {
         int        major = 0;
-        const auto res   = std::from_chars(version.data(), version.data() + version.size(), major);
+        const auto res = std::from_chars(version.data(), version.data() + version.size(), major);
         if (res.ec != std::errc{} || major <= 0 ||
             (res.ptr != version.data() + version.size() && *res.ptr != '.')) {
             return 0;
@@ -771,6 +771,15 @@ namespace fcitx {
         auto*      ic         = event.inputContext();
         auto*      state      = ic->propertyFor(&factory_);
         const bool uinputMode = isUinputMode(currentMode());
+        const bool focusOut   = event.type() == EventType::InputContextFocusOut;
+        if (state->surrounding_.enterPending()) {
+            state->surrounding_.sendHeldEdit();
+            state->bufferedKeys_.clear();
+        }
+        if (focusOut) {
+            state->leftShift_  = false;
+            state->rightShift_ = false;
+        }
 
         if (uinputMode && state->isDeleting() && state->expectedBackspaces_ > 0) {
             state->lastDeactivateTime_    = nowMs();
@@ -785,11 +794,7 @@ namespace fcitx {
 
         const bool surrvalid       = ic->surroundingText().isValid();
         const bool isDbus          = getFrontendName(ic) == "dbus";
-        const bool focusOut        = event.type() == EventType::InputContextFocusOut;
         state->lastDeactivateTime_ = nowMs();
-        if (focusOut) {
-            state->forgetShiftState();
-        }
         if (currentMode() == LotusMode::Preedit && !focusOut) {
             state->commitBuffer();
             return;
@@ -1215,7 +1220,7 @@ namespace fcitx {
                 mouseClicked_.store(true, std::memory_order_release);
                 instance_.inputContextManager().foreachFocused([this](InputContext* ic) {
                     auto* state = ic->propertyFor(&factory_);
-                    state->surrounding_.onMouseClick();
+                    state->surrounding_.sendHeldEdit();
                     if (currentMode() == LotusMode::Preedit &&
                         !ic->capabilityFlags().test(CapabilityFlag::ClientSideInputPanel)) {
                         state->commitBuffer();

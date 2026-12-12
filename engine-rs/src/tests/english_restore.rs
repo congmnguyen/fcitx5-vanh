@@ -242,7 +242,9 @@ fn learning_from_reverts() {
     let mut p = processor();
     p.set_learned(Some(learned.clone()));
     assert_eq!(typed_with_revert(&mut p, "dduwowcj host ", ""), "được hót ");
-    assert_eq!(learned.read().unwrap().preference("host"), -1);
+    assert_eq!(learned.read().unwrap().preference("dduwowcj:host"), -1);
+    assert_eq!(learned.read().unwrap().preference("host"), 0);
+    assert_eq!(typed_with_revert(&mut p, "", "the host"), "the host");
     // Next time the keys read Vietnamese without a revert...
     assert_eq!(typed_with_revert(&mut p, "", "dduwowcj host rieeng"), "được hót riêng");
     // ...and a kept Vietnamese word reverted to its keys stays English.
@@ -428,4 +430,23 @@ fn fuzz_backspace_revert_enter() {
             }
         }
     }
+}
+
+#[test]
+fn technical_context_preserves_names() {
+    let mut p = processor();
+    for c in "minhf dungf Rust".chars() {
+        p.process_key(c as u32, 0);
+    }
+    assert_eq!(p.preedit().iter().collect::<String>(), "Rust");
+    check(&[
+        ("minhf ddang hocj Rust", "mình đang học Rust"),
+        ("vieets code bawngf rust", "viết code bằng rust"),
+        ("caif rust treen ubuntu", "cài rust trên ubuntu"),
+        ("minhf dungf Rust ddeer vieets server", "mình dùng Rust để viết server"),
+        ("ngoon nguwx Rust", "ngôn ngữ Rust"),
+        ("Rust gonj max nguoonf", "Rút gọn mã nguồn"),
+        ("tooi caanf rust tieenf", "tôi cần rút tiền"),
+        ("rust tieenf", "rút tiền"),
+    ]);
 }

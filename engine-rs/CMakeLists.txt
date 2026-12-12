@@ -72,6 +72,6 @@ set(LOTUS_RUST_TEST_COMMAND
 set(LOTUS_RUST_EVAL_COMMAND
     ${CMAKE_COMMAND} -E env ${LOTUS_CARGO_ENV}
     "${CARGO_EXECUTABLE}" run --offline --locked --manifest-path "${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml"
-    --example replay -- run "${CMAKE_CURRENT_SOURCE_DIR}/eval/public.tsv" --split all --worst 20
+    --example replay -- run "${CMAKE_CURRENT_SOURCE_DIR}/eval/public.tsv" --worst 20
     PARENT_SCOPE
 )

@@ -5,6 +5,8 @@
 D-Bus handler to communicate with Fcitx5 Controller.
 """
 
+from __future__ import annotations
+
 import dbus
 
 
@@ -57,10 +59,10 @@ class VanhDBusHandler:
         values.update(updates)
         return self.set_config(values)
 
-    def get_sub_config_list(self, path: str, root_key: str) -> list:
-        """Get sub config list from Fcitx5 and convert to Python list."""
+    def get_sub_config_list(self, path: str, root_key: str) -> list | None:
+        """Return None on read failure. An empty list is valid data."""
         if not self.iface:
-            return []
+            return None
         try:
             full_path = f"{self.addon_name}/{path}"
             values, metadata = self.iface.GetConfig(full_path)
@@ -75,10 +77,10 @@ class VanhDBusHandler:
                 return [array_dict[k] for k in sorted_keys]
             elif isinstance(array_dict, list):
                 return array_dict
-            return []
+            return None
         except Exception as e:
             print(f"Failed to fetch sub config ({path}): {e}")
-            return []
+            return None
 
     def set_sub_config_list(self, path: str, root_key: str, data_list: list) -> bool:
         """Set sub config list and send to Fcitx5. Returns True on success, False otherwise."""

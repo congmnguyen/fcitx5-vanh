@@ -95,8 +95,6 @@ LotusKeyProcessor* lotus_key_processor_new(
 void lotus_key_processor_free(LotusKeyProcessor* processor);
 void lotus_key_processor_set_options(LotusKeyProcessor* processor, const LotusOptions* options);
 void lotus_key_processor_set_macro_enabled(LotusKeyProcessor* processor, bool enabled);
-void lotus_key_processor_set_should_restore_key_strokes(LotusKeyProcessor* processor, bool restore);
-bool lotus_key_processor_should_restore_key_strokes(const LotusKeyProcessor* processor);
 void lotus_key_processor_set_macro_table(
     LotusKeyProcessor* processor, const LotusMacroTable* table);
 void lotus_key_processor_set_dictionary(

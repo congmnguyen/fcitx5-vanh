@@ -49,6 +49,11 @@ Other distros (`cargo` and `rustc` are needed too): `cmake -DCMAKE_INSTALL_PREFI
 
 - **Typing modes.** The `` ` `` key opens the mode menu: Uinput (Smooth), Uinput (Super Smooth), Uinput (Select), Surrounding Text, Preedit, Emoji Picker, OFF. On the first start, Vanh selects Uinput (Smooth) automatically when the `fcitx5-vanh-server@<user>` server is running, and falls back to Preedit otherwise.
 - **Revert.** `Shift+BackSpace` turns the last word to its other reading (English ↔ Vietnamese) when Vanh guessed wrong.
+  With learning enabled, Vanh saves the previous and current keystrokes locally in
+  `~/.config/fcitx5/conf/vanh-learned.tsv`. For example, `the:host` only applies after
+  `the`. Single-word preferences still apply when no pair matches. Learning defaults to off.
+- **Terminal passwords.** If your terminal does not flag hidden prompts for Fcitx,
+  switch to the plain keyboard before entering a password.
 - **Settings.** `fcitx5-vanh-settings` edits the input method, charset, hotkeys (including one-click `Super + Space` setup on GNOME so Activities Overview is never triggered accidentally), macros, learned words, the user dictionary, a custom keymap, and backs up or restores the configuration.
 - **App rules.** The mode menu can assign a mode to the app in use; the rules are kept in `~/.config/fcitx5/conf/vanh-app-rules.conf`.
 
@@ -56,21 +61,26 @@ Other distros (`cargo` and `rustc` are needed too): `cmake -DCMAKE_INSTALL_PREFI
 
 ## Accuracy
 
-The public corpus [`engine-rs/eval/public.tsv`](engine-rs/eval/public.tsv) has 179 mixed Vietnamese/English sentences (1430 words), including commands, paths, URLs, identifiers and words that read both ways, typed back as Telex through the engine; on every build `ctest` checks that the number of wrong words has not changed.
+The [public corpus](engine-rs/eval/public.tsv) contains 15,296 words and code tokens
+across 1,319 sentences. It includes 179 handwritten sentences and 1,140 combinations
+of sentence fragments. These results cover the full corpus with Telex. Repeated
+templates make this a regression check, so the scores do not predict everyday accuracy.
 
-| Configuration | Wrong words | Per 1000 words |
+| Configuration | Wrong words | Per 1,000 words |
 |---|---|---|
 | Vanh (default) | 0 | 0.00 |
-| Restore of misspelled words only (bamboo style) | 47 | 32.87 |
-| Plain Telex | 177 | 123.78 |
+| Restore of misspelled words only (bamboo style) | 397 | 25.95 |
+| Plain Telex | 1,383 | 90.42 |
 
-The corpus is small, written for this measurement and has 45 code tokens, so it is easier than real text. To run it again:
+To reproduce the results, choose `--config default`, `--config bamboo` or `--config off`.
+Use `--split dev` (875 sentences) or `--split test` (444 sentences) to score each set.
+CTest checks both sets with Telex, Telex with early tone marks (`--tone-after-vowel`)
+and VNI (`--vni`).
 
 ```bash
-cd engine-rs && cargo run --release --example replay -- run eval/public.tsv --split all --config default
+cd engine-rs
+cargo run --release --example replay -- run eval/public.tsv --split all --config default
 ```
-
-`--config bamboo` and `--config off` give the other two rows.
 
 ## Troubleshooting
 

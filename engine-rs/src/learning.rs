@@ -4,8 +4,8 @@
 //! of that word lean one step toward the reading the user picked. The table lives in memory and
 //! in a small text file the addon keeps in the user's data directory; nothing leaves the machine.
 //!
-//! File format, one word per line: `keys<TAB>score`, score > 0 = the keys (English), < 0 = the
-//! Vietnamese reading. Lines that do not parse are skipped.
+//! Each row stores `[previous:]keys<TAB>score`. Positive scores favor English and negative
+//! scores favor Vietnamese. Skip malformed rows.
 
 use std::collections::HashMap;
 
@@ -39,8 +39,10 @@ impl Learned {
             let Some((keys, score)) = line.split_once('\t') else {
                 continue;
             };
+            let word =
+                |s: &str| (1..40).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_lowercase());
             let valid =
-                !keys.is_empty() && keys.len() < 40 && keys.bytes().all(|b| b.is_ascii_lowercase());
+                keys.split_once(':').map_or_else(|| word(keys), |(a, b)| word(a) && word(b));
             if let (true, Ok(score)) = (valid, score.trim().parse::<i32>()) {
                 if score != 0 {
                     self.prefs.insert(keys.to_owned(), score.clamp(-LIMIT, LIMIT));
@@ -85,5 +87,7 @@ mod tests {
         assert_eq!(m.preference("host"), 2);
         assert_eq!(m.preference("bar"), -LIMIT);
         assert_eq!(m.len(), 2);
+        m.load_from_text("host\t1\nthe:host\t-1\n:host\t1\na:b:c\t2\n");
+        assert_eq!(m.to_text(), "host\t1\nthe:host\t-1\n");
     }
 }

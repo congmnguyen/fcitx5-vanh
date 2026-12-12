@@ -29,9 +29,8 @@ namespace fcitx {
      * @brief Replacement triggered by a double-key shortcut (double space or double hyphen).
      */
     struct DoubleKeyMatch {
-        DiffPart    replacement;
-        const char* logMsg       = nullptr;
-        bool        endsSentence = false;
+        DiffPart replacement;
+        bool     endsSentence = false;
     };
 
     /**
@@ -58,11 +57,10 @@ namespace fcitx {
 
         /**
          * @brief Re-enables macros once the current word ends.
-         * @param preeditEmpty Whether the engine preedit is now empty.
          * @param enableMacro Configured macro enabled flag.
          * @param processor Engine key processor.
          */
-        void syncMacroSkip(bool preeditEmpty, bool enableMacro, lotus::KeyProcessor& processor);
+        void syncMacroSkip(bool enableMacro, lotus::KeyProcessor& processor);
 
         /**
          * @brief Clears macro-skip state and re-syncs the engine macro setting.

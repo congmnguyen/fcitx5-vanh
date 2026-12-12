@@ -536,7 +536,7 @@ msgid "Keys"
 msgstr ""
 
 #: settings-gui/ui/pages/learned_editor.py:119
-msgid "Keys (e.g. host, conf)"
+msgid "Keys (e.g. host, the:host)"
 msgstr ""
 
 #: settings-gui/ui/pages/learned_editor.py:131
@@ -979,7 +979,7 @@ msgid "Update Keymap"
 msgstr ""
 
 #: settings-gui/ui/pages/learned_editor.py:288
-msgid "Use 1 to 39 lowercase ASCII letters only."
+msgid "Enter a word or previous:word using 1 to 39 lowercase ASCII letters per word."
 msgstr ""
 
 #: src/lotus-config.h:231

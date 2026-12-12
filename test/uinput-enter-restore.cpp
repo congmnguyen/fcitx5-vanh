@@ -389,6 +389,66 @@ int main() {
         }
     }
 
+    // GNOME Shell must pace the second edit without sleeping in the Enter handler.
+    // No event loop turn yet: Enter and the next letter must both still be queued.
+    for (bool loseFocus : {false, true}) {
+        auto ctx = std::make_unique<TestInputContext>(&testInstance.instance, "gnome-shell");
+        ctx->setFrontendName("dbus");
+        ctx->setCapabilityFlags(fcitx::CapabilityFlag::SurroundingText);
+        ctx->focusIn();
+        fcitx::InputContextEvent focus(ctx.get(), fcitx::EventType::InputContextFocusIn);
+        engine.activate(entry, focus);
+        const auto press = [&](fcitx::KeySym sym) {
+            fcitx::KeyEvent event(ctx.get(), fcitx::Key(sym), false);
+            engine.keyEvent(entry, event);
+            return event.accepted();
+        };
+        ctx->surroundingText().setText("", 0, 0);
+        ctx->updateSurroundingText();
+        press(FcitxKey_a);
+        ctx->surroundingText().setText("a", 1, 1);
+        ctx->updateSurroundingText();
+        press(FcitxKey_s);
+        ctx->surroundingText().setText("á", 1, 1);
+        ctx->updateSurroundingText();
+        press(FcitxKey_n);
+        if (!press(FcitxKey_Return) || !press(FcitxKey_b) ||
+            ctx->commits() != std::vector<std::string>{"á"}) {
+            std::fprintf(stderr, "GNOME Enter did not wait for the paced edit\n");
+            return 1;
+        }
+        if (loseFocus) {
+            fcitx::InputContextEvent out(ctx.get(), fcitx::EventType::InputContextFocusOut);
+            engine.deactivate(entry, out);
+        }
+        auto* loop = static_cast<sd_event*>(testInstance.instance.eventLoop().nativeHandle());
+        KbMsg msg{};
+        bool  received = false;
+        for (int i = 0; i < 150 && !received; ++i) {
+            sd_event_run(loop, 1000);
+            received = listener.tryReceive(msg);
+        }
+        if (loseFocus) {
+            if (received) {
+                std::fprintf(stderr, "Late Enter on focus change\n");
+                return 1;
+            }
+            continue;
+        }
+        if (!received || msg.op != KbOp::Return ||
+            ctx->commits() != std::vector<std::string>{"á", "n"} || press(FcitxKey_Return) ||
+            !press(FcitxKey_Pause)) {
+            std::fprintf(stderr, "GNOME Enter reached the client out of order\n");
+            return 1;
+        }
+        while (sd_event_run(loop, 0) > 0) {
+        }
+        if (ctx->commits() != std::vector<std::string>{"á", "n", "b"}) {
+            std::fprintf(stderr, "Lost or duplicated key after Enter\n");
+            return 1;
+        }
+    }
+
     // Messenger on facebook.com through GNOME Shell keeps reporting an empty field, so GNOME Shell
     // drops every deletion (here: none is applied): once the app has shown none of the edits for
     // a while, the field goes through the uinput server. Keys 60 ms apart.

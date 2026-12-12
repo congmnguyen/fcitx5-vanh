@@ -118,11 +118,24 @@ set_target_properties(lotus_unit_tests PROPERTIES UNITY_BUILD OFF)
 add_test(NAME lotus_engine_rust_tests COMMAND ${LOTUS_RUST_TEST_COMMAND})
 set_tests_properties(lotus_engine_rust_tests PROPERTIES LABELS "unit;lotus;engine" TIMEOUT 900)
 
-# The public corpus (179 sentences, 1430 words) checks that every word comes out right; the report
-# names any word that comes out wrong. Update the count here and in the READMEs when it changes.
-add_test(NAME lotus_engine_public_corpus COMMAND ${LOTUS_RUST_EVAL_COMMAND})
-set_tests_properties(lotus_engine_public_corpus PROPERTIES LABELS "unit;lotus;engine;eval" TIMEOUT 900
-    PASS_REGULAR_EXPRESSION "TOTAL +0 +0\\.00")
+# The replay process fails on skipped or missing sentences, bad labels and wrong words.
+foreach(split IN ITEMS dev test)
+    if(split STREQUAL "dev")
+        set(expected 875,9338,0)
+    else()
+        set(expected 444,5958,0)
+    endif()
+    foreach(style IN ITEMS telex tone-after-vowel vni)
+        set(flags)
+        if(NOT style STREQUAL "telex")
+            set(flags --${style})
+        endif()
+        set(name lotus_engine_public_corpus_${split}_${style})
+        add_test(NAME ${name} COMMAND ${LOTUS_RUST_EVAL_COMMAND}
+            --split ${split} --expect ${expected} ${flags})
+        set_tests_properties(${name} PROPERTIES LABELS "unit;lotus;engine;eval" TIMEOUT 900)
+    endforeach()
+endforeach()
 
 add_lotus_unit_test(lotus_utf8 utf8 lotus-utf8-test.cpp "unit;lotus")
 add_lotus_unit_test(lotus_engine_api engine_api lotus-engine-api-test.cpp "unit;lotus")

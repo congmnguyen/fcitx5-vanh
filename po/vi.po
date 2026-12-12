@@ -565,8 +565,8 @@ msgid "Keys"
 msgstr "Chuỗi phím"
 
 #: settings-gui/ui/pages/learned_editor.py:119
-msgid "Keys (e.g. host, conf)"
-msgstr "Chuỗi phím (vd: host, conf)"
+msgid "Keys (e.g. host, the:host)"
+msgstr "Chuỗi phím (vd: host, the:host)"
 
 #: settings-gui/ui/pages/learned_editor.py:131
 msgid "Keys:"
@@ -1027,8 +1027,8 @@ msgid "Update Keymap"
 msgstr "Cập Nhật Keymap"
 
 #: settings-gui/ui/pages/learned_editor.py:288
-msgid "Use 1 to 39 lowercase ASCII letters only."
-msgstr "Chỉ dùng từ 1 đến 39 chữ cái thường ASCII."
+msgid "Enter a word or previous:word using 1 to 39 lowercase ASCII letters per word."
+msgstr "Nhập một từ hoặc cặp từ trước:từ sau, mỗi từ gồm 1 đến 39 chữ cái thường ASCII."
 
 #: src/lotus-config.h:231
 msgid "Use Vanh Status Icons"

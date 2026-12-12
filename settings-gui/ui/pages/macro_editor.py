@@ -235,46 +235,46 @@ class MacroEditorPage(BaseEditorPage):
         try:
             # Load global macro settings via DBus
             config_data = self.dbus.get_config()
-            if config_data:
-                values = config_data.get("values", {})
-                self.cb_enable.setChecked(config_bool(values, "EnableMacro", "True"))
-                self.cb_capitalize.setChecked(config_bool(values, "CapitalizeMacro", "True"))
-                self.cb_enable_off_mode.setChecked(
-                    config_bool(values, "EnableMacroInOffMode", "False")
-                )
+            data = self.dbus.get_sub_config_list("vanh-macro", "Macro")
+            self._load_failed = data is None or not config_data
+            if self._load_failed:
+                return
+            values = config_data.get("values", {})
+            self.cb_enable.setChecked(config_bool(values, "EnableMacro", "True"))
+            self.cb_capitalize.setChecked(config_bool(values, "CapitalizeMacro", "True"))
+            self.cb_enable_off_mode.setChecked(config_bool(values, "EnableMacroInOffMode", "False"))
 
-                # Populate macro skip modifier trigger
-                skip_choices = [
-                    ("Disabled", _("Disabled")),
-                    ("Shift", _("Shift")),
-                    ("Ctrl", _("Ctrl")),
-                    ("Alt", _("Alt")),
-                ]
-                self.cb_skip_modifier.clear()
-                for data_val, display in skip_choices:
-                    self.cb_skip_modifier.addItem(display, data_val)
-                skip_val = values.get("MacroSkipTriggerModifier", "Disabled")
-                skip_idx = self.cb_skip_modifier.findData(skip_val)
-                if skip_idx >= 0:
-                    self.cb_skip_modifier.setCurrentIndex(skip_idx)
+            # Populate macro skip modifier trigger
+            skip_choices = [
+                ("Disabled", _("Disabled")),
+                ("Shift", _("Shift")),
+                ("Ctrl", _("Ctrl")),
+                ("Alt", _("Alt")),
+            ]
+            self.cb_skip_modifier.clear()
+            for data_val, display in skip_choices:
+                self.cb_skip_modifier.addItem(display, data_val)
+            skip_val = values.get("MacroSkipTriggerModifier", "Disabled")
+            skip_idx = self.cb_skip_modifier.findData(skip_val)
+            if skip_idx >= 0:
+                self.cb_skip_modifier.setCurrentIndex(skip_idx)
 
-                # Set time format (default %H:%M)
-                time_fmt = values.get("TimeFormat", "%H:%M")
-                index = self.input_time_format.findData(time_fmt)
-                if index < 0:
-                    # Fallback to default if not in list (since it's not editable anymore)
-                    index = self.input_time_format.findData("%H:%M")
-                self.input_time_format.setCurrentIndex(index)
+            # Set time format (default %H:%M)
+            time_fmt = values.get("TimeFormat", "%H:%M")
+            index = self.input_time_format.findData(time_fmt)
+            if index < 0:
+                # Fallback to default if not in list (since it's not editable anymore)
+                index = self.input_time_format.findData("%H:%M")
+            self.input_time_format.setCurrentIndex(index)
 
-                # Set date format
-                date_fmt = values.get("DateFormat", "%d/%m/%Y")
-                index = self.input_date_format.findData(date_fmt)
-                if index < 0:
-                    index = self.input_date_format.findData("%d/%m/%Y")
-                self.input_date_format.setCurrentIndex(index)
+            # Set date format
+            date_fmt = values.get("DateFormat", "%d/%m/%Y")
+            index = self.input_date_format.findData(date_fmt)
+            if index < 0:
+                index = self.input_date_format.findData("%d/%m/%Y")
+            self.input_date_format.setCurrentIndex(index)
 
             self.table.setRowCount(0)
-            data = self.dbus.get_sub_config_list("vanh-macro", "Macro")
             for item in data:
                 self.upsert_row(item.get("Key", ""), item.get("Value", ""), sort=False)
             self.on_search_changed()
@@ -335,6 +335,8 @@ class MacroEditorPage(BaseEditorPage):
         }
 
     def save_data(self) -> bool:
+        if self._load_failed:
+            return False
         # Save global macro settings via DBus
         updates = {
             "EnableMacro": bool_to_str(self.cb_enable.isChecked()),

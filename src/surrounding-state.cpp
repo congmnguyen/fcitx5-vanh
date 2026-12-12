@@ -9,6 +9,7 @@
 #include "engine.h"
 #include "fcitx-text.h"
 #include "log.h"
+#include "state.h"
 
 #include <algorithm>
 #include <fcitx-utils/keysym.h>
@@ -25,10 +26,16 @@ namespace fcitx {
         constexpr int64_t kSurroundingPollMs = 5;
     } // namespace
 
-    SurroundingState::SurroundingState(LotusEngine& engine, InputContext& ic,
-        std::chrono::steady_clock::time_point& lastCommitTime, FallbackCallback onFallback) :
-        engine_(engine), ic_(ic), lastCommitTime_(lastCommitTime),
-        onFallback_(std::move(onFallback)) {}
+    SurroundingState::SurroundingState(LotusState& state) : state_(state), ic_(state.ic_) {}
+
+    void SurroundingState::apply(std::u32string_view deleted, std::u32string_view added) {
+        if (!deleted.empty()) {
+            const int n = static_cast<int>(deleted.size());
+            ic_.deleteSurroundingText(-n, n);
+        }
+        lotus::fcitx_text::commit(&ic_, added, state_.lastCommitTime_);
+        lastEditMs_ = nowMs();
+    }
 
     void SurroundingState::replace(std::u32string_view deleted, std::u32string_view added) {
         // GNOME Shell relays text-input-v3 apps (native Wayland Brave, GTK4) and turns the
@@ -41,12 +48,7 @@ namespace fcitx {
         if (!held_ &&
             (ic_.program() != "gnome-shell" ||
                 (nowAt - lastEditMs_ >= kSurroundingPaceMs && appShows(deleted)))) {
-            if (!deleted.empty()) {
-                const int n = static_cast<int>(deleted.size());
-                ic_.deleteSurroundingText(-n, n);
-            }
-            lotus::fcitx_text::commit(&ic_, added, lastCommitTime_);
-            lastEditMs_ = nowAt;
+            apply(deleted, added);
             return;
         }
         const size_t eaten = std::min(deleted.size(), heldAdded_.size());
@@ -66,24 +68,25 @@ namespace fcitx {
             heldTimer_->setOneShot();
             return;
         }
-        heldTimer_ = engine_.instance()->eventLoop().addTimeEvent(
+        heldTimer_ = state_.engine_.instance()->eventLoop().addTimeEvent(
             CLOCK_MONOTONIC, at, 1000, [this](EventSourceTime* source, uint64_t) {
-                const bool shown = !held_ || appShows(heldDeleted_);
-                if (!shown && nowMs() - heldSinceMs_ < kSurroundingSyncMs) {
+                if (!held_) {
+                    return true;
+                }
+                if (appShows(heldDeleted_)) {
+                    const bool enter = enterPending_;
+                    sendHeldEdit();
+                    if (enter && ic_.hasFocus() && !state_.sendReturn()) {
+                        state_.flushAndReplay();
+                    }
+                } else if (nowMs() - heldSinceMs_ < kSurroundingSyncMs) {
                     source->setTime(now(CLOCK_MONOTONIC) + kSurroundingPollMs * 1000);
                     source->setOneShot();
-                } else if (shown || !isUinputMode(currentMode()) ||
-                    !engine_.kbSender().connected()) {
-                    sendHeldEdit();
+                } else if (ic_.hasFocus() && isUinputMode(currentMode()) &&
+                    state_.engine_.kbSender().connected()) {
+                    fallback();
                 } else {
-                    // The app does not show what the edit deletes (Messenger on facebook.com
-                    // keeps reporting an empty field): GNOME Shell would drop the deletion. The
-                    // field goes through the uinput server, starting with this edit.
-                    LOTUS_INFO("Surrounding: the app does not show its text, use uinput");
-                    held_                        = false;
-                    const std::u32string deleted = std::exchange(heldDeleted_, {});
-                    const std::u32string added   = std::exchange(heldAdded_, {});
-                    onFallback_(word_, {.deletedPart = deleted, .addedPart = added});
+                    sendHeldEdit();
                 }
                 return true;
             });
@@ -100,6 +103,7 @@ namespace fcitx {
         if (!held_) {
             return;
         }
+        enterPending_                = false;
         held_                        = false;
         const std::u32string deleted = std::exchange(heldDeleted_, {});
         const std::u32string added   = std::exchange(heldAdded_, {});
@@ -117,53 +121,49 @@ namespace fcitx {
         if (wait > 0) {
             std::this_thread::sleep_for(std::chrono::milliseconds(wait));
         }
-        if (!deleted.empty()) {
-            const int n = static_cast<int>(deleted.size());
-            ic_.deleteSurroundingText(-n, n);
-        }
-        lotus::fcitx_text::commit(&ic_, added, lastCommitTime_);
-        lastEditMs_ = nowMs();
+        LOTUS_DEBUG("Surrounding: edit held for " << nowMs() - heldSinceMs_ << " ms");
+        apply(deleted, added);
     }
 
-    bool SurroundingState::takeUnsyncedHeldForEnter(
-        std::u32string& deleted, std::u32string& added) {
-        if (!held_ || heldDeleted_.empty() || ic_.program() != "gnome-shell" ||
-            appShows(heldDeleted_)) {
+    void SurroundingState::fallback() {
+        held_                        = false;
+        const std::u32string deleted = std::exchange(heldDeleted_, {});
+        const std::u32string added   = std::exchange(heldAdded_, {});
+        state_.switchToUinput(word_);
+        state_.performReplacement({.deletedPart = deleted, .addedPart = added});
+    }
+
+    bool SurroundingState::deferEnter() {
+        if (!held_ || !isUinputMode(currentMode()) || !state_.engine_.kbSender().connected()) {
             return false;
         }
-        held_   = false;
-        deleted = std::exchange(heldDeleted_, {});
-        added   = std::exchange(heldAdded_, {});
+        if (!appShows(heldDeleted_)) {
+            // An unsynced deletion would be dropped by Mutter. Type Enter after its replacement.
+            state_.returnAfterReplacement_ = true;
+            fallback();
+            return true;
+        }
+        // A pure insertion cannot go stale while waiting for the pace timer. The server
+        // types Return after that commit. Keep synchronous ordering for other frontends.
+        if (!heldDeleted_.empty() || !state_.engine_.uinputTypesReturn() ||
+            (!state_.isDbus() && getFrontendName(&ic_) != "ibus")) {
+            return false;
+        }
+        enterPending_ = true;
         return true;
     }
 
     void SurroundingState::flushHeldIfNeeded(KeySym rawSym, KeyStates states, bool surroundPath) {
-        if (!held_) {
-            return;
-        }
         // A printable key joins the held edit; any other key would reach the app before it.
         const uint32_t cp = Key::keySymToUnicode(rawSym);
         // Enter joins its restore to it first, see handleSurroundingText().
-        const bool enter = rawSym == FcitxKey_Return && surroundPath;
+        const bool enter =
+            surroundPath && (rawSym == FcitxKey_Return || rawSym == FcitxKey_KP_Enter);
         if ((cp < 0x20 && !enter) || cp == 0x7F || !surroundPath ||
             states.testAny(KeyStates{
                 KeyState::Ctrl, KeyState::Alt, KeyState::Super, KeyState::Hyper, KeyState::Meta})) {
             sendHeldEdit();
         }
-    }
-
-    void SurroundingState::onMouseClick() {
-        // The click may move the cursor, so a held surrounding edit cannot wait for the app nor
-        // fall back to uinput backspaces, which would delete at the new cursor. It goes now if
-        // the app shows what it deletes; else GNOME Shell would drop the deletion ("nao" became
-        // "naoào "), so the edit is dropped.
-        if (!appShows(heldDeleted_)) {
-            LOTUS_INFO("Click: drop the held surrounding edit");
-            held_ = false;
-            heldDeleted_.clear();
-            heldAdded_.clear();
-        }
-        sendHeldEdit();
     }
 
     void SurroundingState::invalidate(bool hard) {

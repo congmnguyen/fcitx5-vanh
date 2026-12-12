@@ -3,7 +3,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Unit tests for core.dbus_handler.VanhDBusHandler."""
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import _stubs
@@ -77,7 +80,7 @@ class VanhDBusHandlerInitTests(unittest.TestCase):
         self.assertEqual(handler.get_config(), {})
         self.assertFalse(handler.set_config({"A": "1"}))
         self.assertFalse(handler.save_values({"A": "1"}))
-        self.assertEqual(handler.get_sub_config_list("modes", "ModeList"), [])
+        self.assertIsNone(handler.get_sub_config_list("modes", "ModeList"))
         self.assertFalse(handler.set_sub_config_list("modes", "ModeList", [{"X": "1"}]))
 
 
@@ -309,18 +312,18 @@ class GetSubConfigListTests(unittest.TestCase):
         handler = _handler(iface)
         self.assertEqual(handler.get_sub_config_list("modes", "ModeList"), [])
 
-    def test_scalar_root_returns_empty(self):
+    def test_scalar_root_returns_none(self):
         iface = FakeController(values={"ModeList": "nope"})
         handler = _handler(iface)
-        self.assertEqual(handler.get_sub_config_list("modes", "ModeList"), [])
+        self.assertIsNone(handler.get_sub_config_list("modes", "ModeList"))
 
-    def test_error_returns_empty(self):
+    def test_error_returns_none(self):
         handler = _handler(FakeController(error=RuntimeError("boom")))
-        self.assertEqual(handler.get_sub_config_list("modes", "ModeList"), [])
+        self.assertIsNone(handler.get_sub_config_list("modes", "ModeList"))
 
-    def test_without_interface_returns_empty(self):
+    def test_without_interface_returns_none(self):
         handler = _handler(None)
-        self.assertEqual(handler.get_sub_config_list("modes", "ModeList"), [])
+        self.assertIsNone(handler.get_sub_config_list("modes", "ModeList"))
 
 
 class SetSubConfigListTests(unittest.TestCase):
@@ -349,6 +352,103 @@ class SetSubConfigListTests(unittest.TestCase):
     def test_without_interface_returns_false(self):
         handler = _handler(None)
         self.assertFalse(handler.set_sub_config_list("modes", "ModeList", [{"K": "1"}]))
+
+
+class PageLoadTests(unittest.TestCase):
+    def test_reconnect_cannot_overwrite_unread_tables(self):
+        from ui.pages.keymap_editor import KeymapEditorPage
+        from ui.pages.macro_editor import MacroEditorPage
+        from ui.pages.mode_manager import ModeManagerPage
+
+        for cls in (KeymapEditorPage, MacroEditorPage, ModeManagerPage):
+            with self.subTest(page=cls.__name__):
+                page = mock.Mock()
+                page.dbus.get_config.return_value = {"values": {}}
+                page.dbus.get_sub_config_list.return_value = None
+                cls.load_data(page)
+                page.table.setRowCount.assert_not_called()
+                self.assertFalse(cls.save_data(page))
+                page.dbus.save_values.assert_not_called()
+                page.dbus.set_sub_config_list.assert_not_called()
+
+
+class BackupTests(unittest.TestCase):
+    def setUp(self):
+        from ui.pages import backup
+
+        self.backup = backup
+        self.page = mock.Mock()
+        self.page.restore_checkboxes = {}
+        self.page.checkboxes = {
+            key: mock.Mock() for key in ("config", *backup.SUB_CONFIGS, "dictionary")
+        }
+        for key, box in self.page.checkboxes.items():
+            box.isChecked.return_value = key != "dictionary"
+            box.text.return_value = key
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "backup.json"
+        self.path.write_text("previous")
+        for attr in ("QFileDialog", "QMessageBox"):
+            patcher = mock.patch.object(backup, attr)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        backup.QFileDialog.getSaveFileName.return_value = (str(self.path), "")
+        backup.QFileDialog.getOpenFileName.return_value = (str(self.path), "")
+
+    def test_read_failure_preserves_backup(self):
+        for path in ("vanh", "vanh-macro", "custom_keymap", "app_rules"):
+            iface = mock.Mock()
+
+            def read(name):
+                if name.endswith("/" + path):
+                    raise RuntimeError("disconnected")
+                return {}, {}
+
+            iface.GetConfig.side_effect = read
+            self.page.dbus = _handler(iface)
+            self.backup.BackupPage.do_export(self.page)
+            self.assertEqual(self.path.read_text(), "previous")
+        self.assertEqual(self.backup.QMessageBox.critical.call_count, 4)
+        self.backup.QMessageBox.information.assert_not_called()
+
+    def test_empty_list_and_unicode(self):
+        self.page.dbus = _handler(FakeController(values={"A": "Tiếng Việt"}))
+        self.backup.BackupPage.do_export(self.page)
+        data = json.loads(self.path.read_text())
+        self.assertEqual(data["config"], {"A": "Tiếng Việt"})
+        self.assertEqual(data["macros"], [])
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+
+    def test_restore_uses_the_validated_snapshot(self):
+        iface = FakeController(values={"A": "Tiếng Việt"})
+        self.page.dbus = _handler(iface)
+        self.backup.BackupPage.do_export(self.page)
+        self.backup.BackupPage.on_select_import_file(self.page)
+        self.path.write_text('{"config": {}}')
+        box = self.backup.QMessageBox
+        box.warning.return_value = box.Yes
+        self.backup.BackupPage.on_restore_selected(self.page)
+        box.critical.assert_not_called()
+        self.assertEqual(len(iface.set_calls), 4)
+        self.assertEqual(iface.set_calls[0][1], {"A": "Tiếng Việt"})
+        self.assertEqual(iface.set_calls[1][1], {"Macro": {}})
+
+    def test_failed_replace_leaves_no_temp_file(self):
+        self.page.dbus = _handler(FakeController())
+        with mock.patch("os.replace", side_effect=OSError("full")):
+            self.backup.BackupPage.do_export(self.page)
+        self.assertEqual(self.path.read_text(), "previous")
+        self.assertEqual(list(self.path.parent.iterdir()), [self.path])
+        self.backup.QMessageBox.critical.assert_called_once()
+
+    def test_malformed_dictionary_rejected_before_restore(self):
+        self.page.restore_data = {"config": {}}
+        self.path.write_text('{"dictionary": null, "config": {}}')
+        self.backup.BackupPage.on_select_import_file(self.page)
+        self.backup.QMessageBox.critical.assert_called_once()
+        self.assertIsNone(self.page.restore_data)
+        self.page.dbus.set_config.assert_not_called()
 
 
 if __name__ == "__main__":

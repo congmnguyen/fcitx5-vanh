@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Replay harness: types a labelled corpus (engine-rs/eval/label_corpus.py) as Telex keystrokes
+//! Replay harness: types a labelled corpus (engine-rs/eval/label_corpus.py) as Telex or VNI keys
 //! through the key processor, the way the uinput modes of the addon apply its output (commits
 //! replace the shown word, a rewrite deletes the earlier words first, Enter keeps what is shown),
 //! and counts the words that come out wrong.
 //!
 //!   replay run   CORPUS [--config default|user|bamboo|off] [--split test|dev|all]
-//!                       [--tier typed|doc|all] [--worst N] [--errors FILE] [--learn FILE]
+//!                       [--tier typed|doc|all] [--worst N] [--errors FILE] [--vni]
+//!                       [--tone-after-vowel] [--expect segments,words,max-errors]
 //!   replay keys  CORPUS OUT        writes the keystrokes of every segment (one line each, for
 //!                                  other engines)
 //!   replay score CORPUS OUTPUTS [--split ..] [--tier ..] [--worst N] [--name NAME]
 //!                                  scores the text another engine produced for those keystrokes
 //!   replay bench CORPUS            latency of process_key over the corpus keystrokes
 //!
-//! Every Vietnamese word is typed with the first Telex spelling (tone key last, then other orders)
+//! Every Vietnamese word is typed with the first spelling (tone key last, then other orders)
 //! that the plain engine renders back to the word; words with no such spelling are left out and
 //! counted as "untypeable".
 
@@ -89,8 +90,8 @@ fn canon(word: &[char]) -> String {
     base
 }
 
-/// Telex spellings of one Vietnamese word, most common typing style first.
-fn telex_candidates(word: &[char]) -> Vec<Vec<char>> {
+/// Try tone-last and tone-after-vowel spellings in the requested order.
+fn candidates(word: &[char], vni: bool, after_vowel: bool) -> Vec<Vec<char>> {
     let letters: Vec<char> = word.iter().map(|&c| lower(c)).collect();
     let all_caps = word.len() > 1 && word.iter().all(|&c| !c.is_alphabetic() || c.is_uppercase());
     // Keys for each letter and the tone.
@@ -102,12 +103,26 @@ fn telex_candidates(word: &[char]) -> Vec<Vec<char>> {
                 if t != 0 {
                     tone = t;
                 }
+                let keys = if vni {
+                    match keys {
+                        "dd" => "d9",
+                        "aw" => "a8",
+                        "aa" => "a6",
+                        "ee" => "e6",
+                        "oo" => "o6",
+                        "ow" => "o7",
+                        "uw" => "u7",
+                        _ => keys,
+                    }
+                } else {
+                    keys
+                };
                 per_letter.push((keys.chars().collect(), l != 'đ'));
             }
             None => per_letter.push((vec![l], false)),
         }
     }
-    let cased = |keys: Vec<Vec<char>>, tone_key: Option<(usize, char)>| -> Vec<char> {
+    let cased = |keys: &[Vec<char>], tone_key: Option<(usize, char)>| -> Vec<char> {
         // keys[i] are the keys of letter i; the tone key goes after letter tone_key.0.
         let mut out = Vec::new();
         for (i, k) in keys.iter().enumerate() {
@@ -126,23 +141,25 @@ fn telex_candidates(word: &[char]) -> Vec<Vec<char>> {
     let keys: Vec<Vec<char>> = per_letter.iter().map(|(k, _)| k.clone()).collect();
     let last = keys.len() - 1;
     let last_vowel = per_letter.iter().rposition(|(_, v)| *v).unwrap_or(last);
-    let tone_char = TONE_KEYS[tone];
+    let tone_char = if vni { char::from(b'0' + tone as u8) } else { TONE_KEYS[tone] };
     let mut out = Vec::new();
     let with_tone = |at: usize| if tone == 0 { None } else { Some((at, tone_char)) };
-    if TONE_AFTER_VOWEL.load(Ordering::Relaxed) {
-        out.push(cased(keys.clone(), with_tone(last_vowel)));
+    let mut positions = [last, last_vowel];
+    if after_vowel {
+        positions.reverse();
     }
-    out.push(cased(keys.clone(), with_tone(last)));
-    out.push(cased(keys.clone(), with_tone(last_vowel)));
-    // "uow" for ươ.
     let mut short = keys.clone();
+    let horn = if vni { '7' } else { 'w' };
     for i in 0..short.len().saturating_sub(1) {
-        if short[i] == ['u', 'w'] && short[i + 1] == ['o', 'w'] {
-            short[i] = vec!['u'];
+        if short[i] == ['u', horn] && short[i + 1] == ['o', horn] {
+            short[i].pop();
         }
     }
-    out.push(cased(short.clone(), with_tone(last)));
-    out.push(cased(short, with_tone(last_vowel)));
+    for spelling in [&keys, &short] {
+        for pos in positions {
+            out.push(cased(spelling, with_tone(pos)));
+        }
+    }
     out.dedup();
     out
 }
@@ -215,14 +232,6 @@ fn dictionary() -> Shared<Dictionary> {
     Arc::new(RwLock::new(d))
 }
 
-fn processor(config: Config, dict: &Shared<Dictionary>) -> KeyProcessor {
-    let mut p = KeyProcessor::new(cached_input_method(InputMethodId::Telex).clone(), true);
-    p.set_options(options(config));
-    p.set_dictionary(Some(dict.clone()));
-    p.set_rewrite_allowed(true);
-    p
-}
-
 fn key_event(c: char) -> (u32, u32) {
     let shifted = c.is_ascii_uppercase() || "~!@#$%^&*()_+{}|:\"<>?".contains(c);
     (c as u32, if shifted { key_state::SHIFT } else { 0 })
@@ -231,7 +240,6 @@ fn key_event(c: char) -> (u32, u32) {
 /// What the uinput modes leave on screen for a run of keys, ended by Enter.
 /// The addon runs the restore at Enter (`--no-enter-fix` models the addon before it did).
 /// `--tone-after-vowel`: type the tone key right after the vowels ("Vieejt"), not last ("Vieetj").
-static TONE_AFTER_VOWEL: AtomicBool = AtomicBool::new(false);
 static ENTER_FIX: AtomicBool = AtomicBool::new(true);
 
 #[derive(Default)]
@@ -308,30 +316,40 @@ fn read_corpus(path: &str) -> Vec<Row> {
         .expect("corpus")
         .lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
-        .filter_map(|l| {
+        .map(|l| {
             let f: Vec<&str> = l.splitn(6, '\t').collect();
-            (f.len() == 6).then(|| Row {
+            assert_eq!(f.len(), 6, "bad corpus row: {l}");
+            assert!(matches!(f[0], "dev" | "test") && !f[5].is_empty(), "bad row: {l}");
+            assert!(f[4].chars().all(|c| "veco".contains(c)), "bad labels: {l}");
+            assert_eq!(f[4].len(), f[5].split(' ').count(), "label count: {l}");
+            Row {
                 split: f[0].into(),
                 source: f[1].into(),
                 tier: f[2].into(),
                 id: f[3].into(),
                 labels: f[4].chars().collect(),
                 text: f[5].into(),
-            })
+            }
         })
         .collect()
 }
 
-/// Keystrokes for the corpus, with a cache of verified Telex spellings.
+/// Keystrokes for the corpus, with a cache of verified spellings.
 struct Typist {
+    method: InputMethodId,
+    after_vowel: bool,
     dict: Shared<Dictionary>,
     cache: HashMap<Vec<char>, Option<Vec<char>>>,
     untypeable: HashMap<String, usize>,
 }
 
 impl Typist {
-    fn new(dict: &Shared<Dictionary>) -> Typist {
-        Typist { dict: dict.clone(), cache: HashMap::new(), untypeable: HashMap::new() }
+    fn processor(&self, config: Config) -> KeyProcessor {
+        let mut p = KeyProcessor::new(cached_input_method(self.method).clone(), true);
+        p.set_options(options(config));
+        p.set_dictionary(Some(self.dict.clone()));
+        p.set_rewrite_allowed(true);
+        p
     }
 
     fn word_keys(&mut self, word: &[char]) -> Option<Vec<char>> {
@@ -339,8 +357,8 @@ impl Typist {
             return k.clone();
         }
         let mut found = None;
-        for cand in telex_candidates(word) {
-            let mut p = processor(Config::Off, &self.dict);
+        for cand in candidates(word, self.method == InputMethodId::Vni, self.after_vowel) {
+            let mut p = self.processor(Config::Off);
             let mut s = Screen::default();
             for &c in &cand {
                 s.key(&mut p, c);
@@ -427,7 +445,6 @@ struct Tally {
     errors: Vec<Err>,
     segments: usize,
     skipped_segments: usize,
-    skipped_words: usize,
 }
 
 fn score_row(t: &mut Tally, row: &Row, out: &str) {
@@ -470,6 +487,7 @@ fn score_row(t: &mut Tally, row: &Row, out: &str) {
 fn report(name: &str, t: &Tally, worst: usize, errors_file: Option<&str>) {
     let n = |l: char| *t.words.get(&l).unwrap_or(&0);
     let total = n('v') + n('e') + n('c');
+    assert!(total > 0, "no words scored");
     let count = |k: &str| t.errors.iter().filter(|e| e.kind == k).count();
     let per_k = |c: usize, d: usize| if d == 0 { 0.0 } else { 1000.0 * c as f64 / d as f64 };
     println!("== {name}");
@@ -545,16 +563,25 @@ fn selected<'a>(rows: &'a [Row], args: &[String]) -> Vec<(usize, &'a Row)> {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("");
-    let dict = dictionary();
-    let mut typist = Typist::new(&dict);
+    let mut typist = Typist {
+        method: if args.iter().any(|a| a == "--vni") {
+            InputMethodId::Vni
+        } else {
+            InputMethodId::Telex
+        },
+        after_vowel: args.iter().any(|a| a == "--tone-after-vowel"),
+        dict: dictionary(),
+        cache: HashMap::new(),
+        untypeable: HashMap::new(),
+    };
     if cmd == "type" {
         // replay type [--config X] [--raw] TEXT...: the output for each text (Telex keys unless
         // --raw).
         let raw = args.iter().any(|a| a == "--raw");
-        let mut p = processor(config_of(&args), &dict);
+        let mut p = typist.processor(config_of(&args));
         let mut skip = false;
         for a in &args[2..] {
-            if skip || a == "--raw" {
+            if skip || matches!(a.as_str(), "--raw" | "--vni" | "--tone-after-vowel") {
                 skip = false;
                 continue;
             }
@@ -571,9 +598,6 @@ fn main() {
         return;
     }
     let rows = read_corpus(args.get(2).expect("corpus path"));
-    if args.iter().any(|a| a == "--tone-after-vowel") {
-        TONE_AFTER_VOWEL.store(true, Ordering::Relaxed);
-    }
     if args.iter().any(|a| a == "--no-enter-fix") {
         ENTER_FIX.store(false, Ordering::Relaxed);
     }
@@ -591,12 +615,11 @@ fn main() {
             std::fs::write(&args[3], s).unwrap();
         }
         "run" => {
-            let mut p = processor(config_of(&args), &dict);
+            let mut p = typist.processor(config_of(&args));
             let mut t = Tally::default();
             for (_, r) in selected(&rows, &args) {
                 let Some(keys) = typist.segment_keys(&r.text) else {
                     t.skipped_segments += 1;
-                    t.skipped_words += r.labels.iter().filter(|&&l| l != 'o').count();
                     continue;
                 };
                 t.segments += 1;
@@ -607,9 +630,17 @@ fn main() {
             });
             report(&name, &t, worst, arg(&args, "--errors").as_deref());
             let mut u: Vec<_> = typist.untypeable.iter().collect();
-            u.sort_by(|a, b| b.1.cmp(a.1));
+            u.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
             let top: Vec<String> = u.iter().take(10).map(|(w, c)| format!("{w}:{c}")).collect();
             println!("untypeable words: {} ({})", u.len(), top.join(" "));
+            if let Some(expected) = arg(&args, "--expect") {
+                let counts: Vec<usize> = expected.split(',').map(|s| s.parse().unwrap()).collect();
+                assert_eq!(counts.len(), 3, "expected segments,words,max-errors");
+                assert_eq!(t.skipped_segments, 0, "skipped sentences");
+                assert_eq!(t.segments, counts[0], "sentence count");
+                assert_eq!(t.words.values().sum::<usize>(), counts[1], "word count");
+                assert!(t.errors.len() <= counts[2], "error budget exceeded");
+            }
         }
         "score" => {
             let outputs = std::fs::read_to_string(&args[3]).unwrap();
@@ -630,7 +661,7 @@ fn main() {
         "bench" => {
             let all: Vec<Vec<char>> =
                 rows.iter().filter_map(|r| typist.segment_keys(&r.text)).collect();
-            let mut p = processor(config_of(&args), &dict);
+            let mut p = typist.processor(config_of(&args));
             let mut lat: Vec<u64> = Vec::new();
             let (mut letter_ns, mut letter_n, mut other_ns, mut other_n) = (0u64, 0u64, 0u64, 0u64);
             for _ in 0..2 {

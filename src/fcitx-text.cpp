@@ -33,9 +33,8 @@ namespace lotus::fcitx_text {
         if (ic == nullptr || text.empty()) {
             return;
         }
-        const std::string utf8Text = utf8::encode(text);
-        ic->commitString(utf8Text);
-        LOTUS_INFO("Commit: " + utf8Text);
+        ic->commitString(utf8::encode(text));
+        LOTUS_INFO("Commit length: " << text.size());
         lastCommitTime = std::chrono::steady_clock::now();
     }
 

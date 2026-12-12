@@ -1,180 +1,1320 @@
 # split	source	tier	id	labels	text
-test	public	typed	public#0	vvvveve	tôi đang sửa lỗi build cho server
-test	public	typed	public#1	eeveveve	fix typo trong README rồi push lên main
-test	public	typed	public#2	veevevvv	chạy git status rồi commit lại giúp mình
-test	public	typed	public#3	eeeevvv	the poller is stuck khi mất mạng
-test	public	typed	public#4	vveevve	kiểm tra file config trước khi deploy
-test	public	typed	public#5	vveevv	được rồi, merge PR này đi
-test	public	typed	public#6	vvvvvvvvv	hôm nay trời đẹp quá, đi cà phê không
-test	public	typed	public#7	vvevvvev	mình vừa review xong, có vài comment nhỏ
-test	public	typed	public#8	eeeeeee	please update the docs before the release
-test	public	typed	public#9	vevvev	cái bug này khó reproduce lắm
-test	public	typed	public#10	vvvvvvevvv	anh ơi cho em hỏi cái deadline là thứ mấy
-test	public	typed	public#11	vveevevv	em gửi link meeting vào group rồi nhé
-test	public	typed	public#12	eeeeeeeee	The quick brown fox jumps over the lazy dog
-test	public	typed	public#13	vvvvvvvv	Việt Nam là một đất nước xinh đẹp
-test	public	typed	public#14	vvvvvvvvv	không sao đâu, để mai làm tiếp cũng được
-test	public	typed	public#15	eeeeeeeeee	this function returns an error when the input is empty
-test	public	typed	public#16	vvevvvev	cần thêm test cho trường hợp input rỗng
-test	public	typed	public#17	evevvvv	server bị crash lúc ba giờ sáng
-test	public	typed	public#18	eevvevvvv	restart service rồi xem log có gì lạ không
-test	public	typed	public#19	vvvvvvvvv	chị ấy đang họp, lát nữa gọi lại sau
-test	public	typed	public#20	eeeeeeee	I think we should refactor this module first
-test	public	typed	public#21	vvvveevv	theo mình thì nên refactor module này trước
-test	public	typed	public#22	vevvvvev	dùng cache để giảm thời gian load trang
-test	public	typed	public#23	eveveve	database bị lock nên request bị timeout
-test	public	typed	public#24	vveevevv	bạn thử clear cache rồi reload lại xem
-test	public	typed	public#25	vvvvvvv	cảm ơn bạn nhiều, mình hiểu rồi
-test	public	typed	public#26	eeeeeeeee	let me check and get back to you tomorrow
-test	public	typed	public#27	vvevvvevv	tuần sau team mình có buổi demo sản phẩm
-test	public	typed	public#28	vevvvvev	nhớ backup dữ liệu trước khi update nhé
-test	public	typed	public#29	vvvvvevve	ứng dụng chạy chậm vì query chưa có index
-test	public	typed	public#30	eeeeeeee	can you send me the report by Friday
-test	public	typed	public#31	vvvvvvvvv	gửi báo cáo cho sếp trước thứ sáu nha
-test	public	typed	public#32	vvvvvvvvv	mật khẩu phải có ít nhất tám ký tự
-test	public	typed	public#33	evvvvvvve	user không đăng nhập được sau khi đổi password
-test	public	typed	public#34	vevvvvvvv	thêm button đăng xuất ở góc trên bên phải
-test	public	typed	public#35	eeeeeee	the new design looks great on mobile
-test	public	typed	public#36	vvvvvvvve	giao diện mới nhìn đẹp hơn nhiều trên mobile
-test	public	typed	public#37	vvvvvvvvv	tối nay ăn gì nhỉ, phở hay bún chả
-test	public	typed	public#38	vvvvvvvv	cuối tuần này về quê thăm ông bà
-test	public	typed	public#39	vvvvvvvv	mẹ dặn mua thêm ít rau với trứng
-test	public	typed	public#40	vvvvvvv	đường hôm nay kẹt xe kinh khủng
-test	public	typed	public#41	eeeeeeee	we need more time to finish this feature
-test	public	typed	public#42	vvvvvvvev	cần thêm thời gian để hoàn thành feature này
-test	public	typed	public#43	vevveevvev	đã fix xong, bạn pull code mới về test thử
-test	public	typed	public#44	evevevevv	branch này conflict với main rồi, rebase lại đi
-test	public	typed	public#45	eeeeeeee	sorry for the late reply, I was busy
-test	public	typed	public#46	vvvvvvvvvvv	xin lỗi vì trả lời muộn, hôm qua mình bận quá
-test	public	typed	public#47	vvvvvvvv	học tiếng Anh mỗi ngày ba mươi phút
-test	public	typed	public#48	vvvvvvvvv	cuốn sách này hay lắm, bạn nên đọc thử
-test	public	typed	public#49	vvvvvvvv	máy tính của tôi hết pin giữa chừng
-test	public	typed	public#50	evvvvvvv	laptop mới mua mà quạt kêu to quá
-test	public	typed	public#51	vevvvvvvv	cài Ubuntu xong thì gõ tiếng Việt bằng gì
-test	public	typed	public#52	vvvvvvvvvv	bộ gõ này không bị mất chữ khi gõ nhanh
-test	public	typed	public#53	eeeeeeee	open the terminal and run the install script
-test	public	typed	public#54	vevvevv	mở terminal rồi chạy script cài đặt
-test	public	typed	public#55	vvvvvvev	lỗi này chỉ xảy ra trên production thôi
-test	public	typed	public#56	evvvvvv	staging vẫn chạy bình thường, lạ thật
-test	public	typed	public#57	vvvvvevvvv	ai đó đã xoá nhầm file trong thư mục chung
-test	public	typed	public#58	eeeeeeeee	it works on my machine but fails on CI
-test	public	typed	public#59	vvvvvveve	trên máy mình chạy được mà CI lại fail
-test	public	typed	public#60	vvevvvvv	thử tăng timeout lên mười giây xem sao
-test	public	typed	public#61	eevvvvvvv	memory leak ở đâu đó trong vòng lặp này
-test	public	typed	public#62	vvevvvvvvv	số lượng user tăng gấp đôi so với tháng trước
-test	public	typed	public#63	vvvvvvvvvv	doanh thu quý này vượt kế hoạch mười phần trăm
-test	public	typed	public#64	vvvvvvvvvv	khách hàng phản hồi rất tích cực về bản mới
-test	public	typed	public#65	eeeeeeeee	please review my pull request when you have time
-test	public	typed	public#66	vvevvveev	rảnh thì review giúp mình cái pull request nhé
-test	public	typed	public#67	vvvvvvvv	họp lúc hai giờ chiều ở phòng lớn
-test	public	typed	public#68	vvvvvvee	tài liệu thiết kế nằm trong folder shared
-test	public	typed	public#69	vvvvvvv	đổi tên biến cho dễ hiểu hơn
-test	public	typed	public#70	vvvvvvvvvv	hàm này dài quá, tách ra thành hai hàm nhỏ
-test	public	typed	public#71	eeeeeeee	the test suite takes ten minutes to run
-test	public	typed	public#72	vevvvvvv	bộ test chạy mất mười phút, lâu quá
-test	public	typed	public#73	vevevv	thêm log để debug cho dễ
-test	public	typed	public#74	vvvvvvvve	chưa hiểu tại sao nó lại trả về null
-test	public	typed	public#75	vvvvvvv	kết quả không đúng với mong đợi
-test	public	typed	public#76	eeeeeeeee	is there a better way to handle this case
-test	public	typed	public#77	vvvvvvvvvvv	có cách nào xử lý trường hợp này tốt hơn không
-test	public	typed	public#78	vvvvvvv	đừng quên tắt máy trước khi về
-test	public	typed	public#79	vvvvvvvvv	sáng mai chín giờ mình có lịch phỏng vấn
-test	public	typed	public#80	vvvvvvvvv	chúc mừng sinh nhật, chúc bạn luôn vui vẻ
-test	public	typed	public#81	vvvvvvvv	thời tiết Hà Nội dạo này lạnh lắm
-test	public	typed	public#82	vvvvvvv	Sài Gòn mưa suốt cả tuần nay
-test	public	typed	public#83	vvvvvvvv	giá xăng lại tăng thêm một nghìn đồng
-test	public	typed	public#84	eeeeeeee	I will be out of office next week
-test	public	typed	public#85	vvvvvvvvve	tuần sau mình nghỉ phép, có gì nhắn qua email
-test	public	typed	public#86	eevvevvv	copy file này sang server mới giúp anh
-test	public	typed	public#87	vvvvvvvvve	quyền truy cập bị từ chối, kiểm tra lại token
-test	public	typed	public#88	evvvvev	token hết hạn rồi, phải login lại
-test	public	typed	public#89	vvvvvvvvvv	thư viện này đã ngừng hỗ trợ từ năm ngoái
-test	public	typed	public#90	vevvvvv	nâng version lên bản mới nhất đi
-test	public	typed	public#91	eeeeeeeee	the build is green again after the last commit
-test	public	typed	public#92	evvvvevv	build xanh lại rồi sau commit vừa nãy
-test	public	typed	public#93	vveevvvv	viết thêm unit test cho phần thanh toán
-test	public	typed	public#94	vvvvvevvv	đơn hàng bị trùng do user bấm hai lần
-test	public	typed	public#95	vevevvvv	thêm loading để user biết đang xử lý
-test	public	typed	public#96	vvevvvv	trang chủ load mất gần năm giây
-test	public	typed	public#97	vvvvvvve	ảnh nặng quá, nén lại trước khi upload
-test	public	typed	public#98	eeeeeee	thanks for your help, really appreciate it
-test	public	typed	public#99	vvvvvvvvvvv	cảm ơn anh đã hỗ trợ, em làm được rồi ạ
-test	public	typed	public#100	vvvvvvvvv	để em hỏi lại khách rồi báo anh sau
-test	public	typed	public#101	vvvvvvvvv	dự án này bắt đầu từ đầu năm ngoái
-test	public	typed	public#102	vvvvvevv	chúng ta cần thống nhất format trước đã
-test	public	typed	public#103	vvvvvvvvvv	mọi người cho ý kiến về đề xuất này nhé
-test	public	typed	public#104	eeeeeee	which approach do you prefer and why
-test	public	typed	public#105	vvvvvvvvv	bạn thích cách nào hơn, giải thích giúp mình
-test	public	typed	public#106	vvvvvvvvvv	nói chung là ổn, chỉ cần sửa vài chỗ nhỏ
-test	public	typed	public#107	vvvvvvvv	gõ nhanh quá nên sai chính tả hoài
-test	public	typed	public#108	vvvvvvvv	từ này viết thế nào cho đúng nhỉ
-test	public	typed	public#109	vvvvvvevvvv	tên miền mới sẽ trỏ về server cũ trong một tuần
-test	public	typed	public#110	vvevvvvv	dọn dẹp code cũ không còn dùng nữa
-test	public	typed	public#111	vvvevvvv	xoá mấy dòng comment thừa đi cho gọn
-test	public	typed	public#112	eeeeeee	the error message is not clear enough
-test	public	typed	public#113	vvvvvvv	thông báo lỗi chưa đủ rõ ràng
-test	public	typed	public#114	vvvvvvvv	khi nào xong thì báo mình một tiếng
-test	public	typed	public#115	evvvvvevvvv	ok để mình xem lại rồi fix luôn trong hôm nay
-test	public	typed	hard#0	veeveee	chạy npm install rồi npm run dev
-test	public	typed	hard#1	vvcvec	sửa hàm getUserById trong file user_service.py
-test	public	typed	hard#2	vecvv	mở file ~/.config/fcitx5/conf/vanh.conf lên xem
-test	public	typed	hard#3	eecevveve	git commit -m "fix: sửa lỗi timeout khi upload"
-test	public	typed	hard#4	vcooveoo	đặt max_tokens = 4096 và temperature = 0.7
-test	public	typed	hard#5	vcvvevvev	biến isLoading phải là false sau khi fetch xong
-test	public	typed	hard#6	vcvvee	thêm --no-cache vào lệnh docker build
-test	public	typed	hard#7	vecvvvo	gọi API /api/v1/users/42 thì trả về 404
-test	public	typed	hard#8	ecveevvv	set DEBUG=true trong file .env rồi chạy lại
-test	public	typed	hard#9	veeeevvve	dùng sudo systemctl restart nginx sau khi sửa config
-test	public	typed	hard#10	vceeeee	lỗi TypeError: cannot read properties of undefined
-test	public	typed	hard#11	eeeevvc	import numpy as np rồi gọi np.zeros
-test	public	typed	hard#12	vcvvevvc	hàm parse_args trả về None khi thiếu --input
-test	public	typed	hard#13	ecoec	cd ~/code/fcitx5-vanh && make -j8
-test	public	typed	hard#14	vvcvcvvec	kiểm tra README.md và CHANGELOG.md trước khi tag v1.2.0
-test	public	typed	hard#15	eeccvve	pip install -r requirements.txt bị lỗi version
-test	public	typed	hard#16	veevvc	thêm type hint cho hàm load_config
-test	public	typed	hard#17	vcvcvev	dùng useState và useEffect trong component này
-test	public	typed	hard#18	evecvece	ssh vào server staging-01 rồi tail -f log
-test	public	typed	hard#19	vevovovc	đổi port từ 8080 sang 3000 trong docker-compose.yml
-test	public	typed	hard#20	evvvvvv	bus số mấy thì tới bến xe
-test	public	typed	hard#21	eeeeeee	the bus was late again this morning
-test	public	typed	hard#22	vvvvvvv	cho con bú xong rồi ru ngủ
-test	public	typed	hard#23	vvvevvv	mua vé xe bus ở đâu vậy
-test	public	typed	hard#24	vvvvvvv	cái ban công nhà mình hơi nhỏ
-test	public	typed	hard#25	eeeeeee	they ban smoking in all public places
-test	public	typed	hard#26	vvvevvvvv	anh ấy là fan của đội tuyển Việt Nam
-test	public	typed	hard#27	vvvvvvevv	quạt trần hỏng rồi, mua cái fan mới đi
-test	public	typed	hard#28	vvvvvvv	tôi cần một cái cốc to hơn
-test	public	typed	hard#29	eeeeeee	I need to go to the store
-test	public	typed	hard#30	vvvvve	con mèo nằm trên ghế sofa
-test	public	typed	hard#31	vvvvvv	màn hình bị vỡ góc trên
-test	public	typed	hard#32	eeeeeeee	the man at the door is my uncle
-test	public	typed	hard#33	vevvvvvvv	gửi mail cho anh Nam hỏi về hợp đồng
-test	public	typed	hard#34	eeveevee	team backend đang fix bug ở module payment
-test	public	typed	hard#35	vveevecvv	em đã push code lên branch feature/login rồi ạ
-test	public	typed	hard#36	vevvvecv	chị check giúp em cái ticket JIRA-1234 với
-test	public	typed	hard#37	veevvvvvvev	anh merge request này giúp em nhé, em cần deploy gấp
-test	public	typed	hard#38	vveevvv	mai họp sprint planning lúc mười giờ
-test	public	typed	hard#39	vecvevv	đo latency p99 của endpoint này xem
-test	public	typed	hard#40	evevvvvve	model này train mất ba ngày trên một GPU
-test	public	typed	hard#41	evvvveev	loss giảm chậm, thử tăng learning rate lên
-test	public	typed	hard#42	evvvve	dataset có khoảng hai triệu sample
-test	public	typed	hard#43	eevvvveee	batch size lớn quá nên bị out of memory
-test	public	typed	hard#44	vevec	viết docstring cho class DataLoader
-test	public	typed	hard#45	evvvvvve	case này hiếm gặp nhưng vẫn phải handle
-test	public	typed	hard#46	vvvvvvv	tôi sẽ tới lúc sáu giờ tối
-test	public	typed	hard#47	vvvvvvv	tới giờ ăn trưa rồi, đi thôi
-test	public	typed	hard#48	vvveeeee	anh ta nói is this real or fake
-test	public	typed	hard#49	vecveve	sửa file /etc/nginx/conf.d/app.conf rồi reload nginx
-test	public	typed	hard#50	vcvvv	mở https://github.com/congmnguyen/fcitx5-vanh/releases xem bản mới
-test	public	typed	hard#51	vcvvvv	xem ./src/conf/main.rs có bị lỗi không
-test	public	typed	hard#52	vcvcvvvv	gõ /clear hoặc /compact để dọn lịch sử
-test	public	typed	hard#53	veevcvve	chạy cargo clippy với --all-targets trước khi push
-test	public	typed	hard#54	veeccvvv	bật systemctl enable --now fcitx5-vanh-server rồi kiểm tra
-test	public	typed	hard#55	vvvvvcv	nhớ cập nhật đường dẫn /usr/share/fcitx5/vanh/dict nhé
-test	public	typed	hard#56	vvvvvv	ngày/tháng/năm phải đúng định dạng chuẩn
-test	public	typed	hard#57	vvcvvve	đặt biến RUST_LOG=debug trước khi chạy binary
-test	public	typed	hard#58	vevcvve	xem log ở /var/log/syslog hoặc dùng journalctl
-test	public	typed	hard#59	vvecvvvv	cài thêm package python3-pyqt5 để chạy giao diện
-test	public	typed	hard#60	vcvvvc	dùng dbus-send gửi lệnh tới org.fcitx.Fcitx5
-test	public	typed	hard#61	vevecvv	tách logic sang file utils/path_helper.rs cho gọn
-test	public	typed	hard#62	vvvvvve	có/không/có gì thì nhắn lại trên Slack
+dev	public	typed	public#0	vvvveve	tôi đang sửa lỗi build cho server
+dev	public	typed	public#1	eeveveve	fix typo trong README rồi push lên main
+dev	public	typed	public#2	veevevvv	chạy git status rồi commit lại giúp mình
+dev	public	typed	public#3	eeeevvv	the poller is stuck khi mất mạng
+dev	public	typed	public#4	vveevve	kiểm tra file config trước khi deploy
+dev	public	typed	public#5	vveevv	được rồi, merge PR này đi
+dev	public	typed	public#6	vvvvvvvvv	hôm nay trời đẹp quá, đi cà phê không
+dev	public	typed	public#7	vvevvvev	mình vừa review xong, có vài comment nhỏ
+dev	public	typed	public#8	eeeeeee	please update the docs before the release
+dev	public	typed	public#9	vevvev	cái bug này khó reproduce lắm
+dev	public	typed	public#10	vvvvvvevvv	anh ơi cho em hỏi cái deadline là thứ mấy
+dev	public	typed	public#11	vveevevv	em gửi link meeting vào group rồi nhé
+dev	public	typed	public#12	eeeeeeeee	The quick brown fox jumps over the lazy dog
+dev	public	typed	public#13	vvvvvvvv	Việt Nam là một đất nước xinh đẹp
+dev	public	typed	public#14	vvvvvvvvv	không sao đâu, để mai làm tiếp cũng được
+dev	public	typed	public#15	eeeeeeeeee	this function returns an error when the input is empty
+dev	public	typed	public#16	vvevvvev	cần thêm test cho trường hợp input rỗng
+dev	public	typed	public#17	evevvvv	server bị crash lúc ba giờ sáng
+dev	public	typed	public#18	eevvevvvv	restart service rồi xem log có gì lạ không
+dev	public	typed	public#19	vvvvvvvvv	chị ấy đang họp, lát nữa gọi lại sau
+dev	public	typed	public#20	eeeeeeee	I think we should refactor this module first
+dev	public	typed	public#21	vvvveevv	theo mình thì nên refactor module này trước
+dev	public	typed	public#22	vevvvvev	dùng cache để giảm thời gian load trang
+dev	public	typed	public#23	eveveve	database bị lock nên request bị timeout
+dev	public	typed	public#24	vveevevv	bạn thử clear cache rồi reload lại xem
+dev	public	typed	public#25	vvvvvvv	cảm ơn bạn nhiều, mình hiểu rồi
+dev	public	typed	public#26	eeeeeeeee	let me check and get back to you tomorrow
+dev	public	typed	public#27	vvevvvevv	tuần sau team mình có buổi demo sản phẩm
+dev	public	typed	public#28	vevvvvev	nhớ backup dữ liệu trước khi update nhé
+dev	public	typed	public#29	vvvvvevve	ứng dụng chạy chậm vì query chưa có index
+dev	public	typed	public#30	eeeeeeee	can you send me the report by Friday
+dev	public	typed	public#31	vvvvvvvvv	gửi báo cáo cho sếp trước thứ sáu nha
+dev	public	typed	public#32	vvvvvvvvv	mật khẩu phải có ít nhất tám ký tự
+dev	public	typed	public#33	evvvvvvve	user không đăng nhập được sau khi đổi password
+dev	public	typed	public#34	vevvvvvvv	thêm button đăng xuất ở góc trên bên phải
+dev	public	typed	public#35	eeeeeee	the new design looks great on mobile
+dev	public	typed	public#36	vvvvvvvve	giao diện mới nhìn đẹp hơn nhiều trên mobile
+dev	public	typed	public#37	vvvvvvvvv	tối nay ăn gì nhỉ, phở hay bún chả
+dev	public	typed	public#38	vvvvvvvv	cuối tuần này về quê thăm ông bà
+dev	public	typed	public#39	vvvvvvvv	mẹ dặn mua thêm ít rau với trứng
+dev	public	typed	public#40	vvvvvvv	đường hôm nay kẹt xe kinh khủng
+dev	public	typed	public#41	eeeeeeee	we need more time to finish this feature
+dev	public	typed	public#42	vvvvvvvev	cần thêm thời gian để hoàn thành feature này
+dev	public	typed	public#43	vevveevvev	đã fix xong, bạn pull code mới về test thử
+dev	public	typed	public#44	evevevevv	branch này conflict với main rồi, rebase lại đi
+dev	public	typed	public#45	eeeeeeee	sorry for the late reply, I was busy
+dev	public	typed	public#46	vvvvvvvvvvv	xin lỗi vì trả lời muộn, hôm qua mình bận quá
+dev	public	typed	public#47	vvvvvvvv	học tiếng Anh mỗi ngày ba mươi phút
+dev	public	typed	public#48	vvvvvvvvv	cuốn sách này hay lắm, bạn nên đọc thử
+dev	public	typed	public#49	vvvvvvvv	máy tính của tôi hết pin giữa chừng
+dev	public	typed	public#50	evvvvvvv	laptop mới mua mà quạt kêu to quá
+dev	public	typed	public#51	vevvvvvvv	cài Ubuntu xong thì gõ tiếng Việt bằng gì
+dev	public	typed	public#52	vvvvvvvvvv	bộ gõ này không bị mất chữ khi gõ nhanh
+dev	public	typed	public#53	eeeeeeee	open the terminal and run the install script
+dev	public	typed	public#54	vevvevv	mở terminal rồi chạy script cài đặt
+dev	public	typed	public#55	vvvvvvev	lỗi này chỉ xảy ra trên production thôi
+dev	public	typed	public#56	evvvvvv	staging vẫn chạy bình thường, lạ thật
+dev	public	typed	public#57	vvvvvevvvv	ai đó đã xoá nhầm file trong thư mục chung
+dev	public	typed	public#58	eeeeeeeee	it works on my machine but fails on CI
+dev	public	typed	public#59	vvvvvveve	trên máy mình chạy được mà CI lại fail
+dev	public	typed	public#60	vvevvvvv	thử tăng timeout lên mười giây xem sao
+dev	public	typed	public#61	eevvvvvvv	memory leak ở đâu đó trong vòng lặp này
+dev	public	typed	public#62	vvevvvvvvv	số lượng user tăng gấp đôi so với tháng trước
+dev	public	typed	public#63	vvvvvvvvvv	doanh thu quý này vượt kế hoạch mười phần trăm
+dev	public	typed	public#64	vvvvvvvvvv	khách hàng phản hồi rất tích cực về bản mới
+dev	public	typed	public#65	eeeeeeeee	please review my pull request when you have time
+dev	public	typed	public#66	vvevvveev	rảnh thì review giúp mình cái pull request nhé
+dev	public	typed	public#67	vvvvvvvv	họp lúc hai giờ chiều ở phòng lớn
+dev	public	typed	public#68	vvvvvvee	tài liệu thiết kế nằm trong folder shared
+dev	public	typed	public#69	vvvvvvv	đổi tên biến cho dễ hiểu hơn
+dev	public	typed	public#70	vvvvvvvvvv	hàm này dài quá, tách ra thành hai hàm nhỏ
+dev	public	typed	public#71	eeeeeeee	the test suite takes ten minutes to run
+dev	public	typed	public#72	vevvvvvv	bộ test chạy mất mười phút, lâu quá
+dev	public	typed	public#73	vevevv	thêm log để debug cho dễ
+dev	public	typed	public#74	vvvvvvvve	chưa hiểu tại sao nó lại trả về null
+dev	public	typed	public#75	vvvvvvv	kết quả không đúng với mong đợi
+dev	public	typed	public#76	eeeeeeeee	is there a better way to handle this case
+dev	public	typed	public#77	vvvvvvvvvvv	có cách nào xử lý trường hợp này tốt hơn không
+dev	public	typed	public#78	vvvvvvv	đừng quên tắt máy trước khi về
+dev	public	typed	public#79	vvvvvvvvv	sáng mai chín giờ mình có lịch phỏng vấn
+dev	public	typed	public#80	vvvvvvvvv	chúc mừng sinh nhật, chúc bạn luôn vui vẻ
+dev	public	typed	public#81	vvvvvvvv	thời tiết Hà Nội dạo này lạnh lắm
+dev	public	typed	public#82	vvvvvvv	Sài Gòn mưa suốt cả tuần nay
+dev	public	typed	public#83	vvvvvvvv	giá xăng lại tăng thêm một nghìn đồng
+dev	public	typed	public#84	eeeeeeee	I will be out of office next week
+dev	public	typed	public#85	vvvvvvvvve	tuần sau mình nghỉ phép, có gì nhắn qua email
+dev	public	typed	public#86	eevvevvv	copy file này sang server mới giúp anh
+dev	public	typed	public#87	vvvvvvvvve	quyền truy cập bị từ chối, kiểm tra lại token
+dev	public	typed	public#88	evvvvev	token hết hạn rồi, phải login lại
+dev	public	typed	public#89	vvvvvvvvvv	thư viện này đã ngừng hỗ trợ từ năm ngoái
+dev	public	typed	public#90	vevvvvv	nâng version lên bản mới nhất đi
+dev	public	typed	public#91	eeeeeeeee	the build is green again after the last commit
+dev	public	typed	public#92	evvvvevv	build xanh lại rồi sau commit vừa nãy
+dev	public	typed	public#93	vveevvvv	viết thêm unit test cho phần thanh toán
+dev	public	typed	public#94	vvvvvevvv	đơn hàng bị trùng do user bấm hai lần
+dev	public	typed	public#95	vevevvvv	thêm loading để user biết đang xử lý
+dev	public	typed	public#96	vvevvvv	trang chủ load mất gần năm giây
+dev	public	typed	public#97	vvvvvvve	ảnh nặng quá, nén lại trước khi upload
+dev	public	typed	public#98	eeeeeee	thanks for your help, really appreciate it
+dev	public	typed	public#99	vvvvvvvvvvv	cảm ơn anh đã hỗ trợ, em làm được rồi ạ
+dev	public	typed	public#100	vvvvvvvvv	để em hỏi lại khách rồi báo anh sau
+dev	public	typed	public#101	vvvvvvvvv	dự án này bắt đầu từ đầu năm ngoái
+dev	public	typed	public#102	vvvvvevv	chúng ta cần thống nhất format trước đã
+dev	public	typed	public#103	vvvvvvvvvv	mọi người cho ý kiến về đề xuất này nhé
+dev	public	typed	public#104	eeeeeee	which approach do you prefer and why
+dev	public	typed	public#105	vvvvvvvvv	bạn thích cách nào hơn, giải thích giúp mình
+dev	public	typed	public#106	vvvvvvvvvv	nói chung là ổn, chỉ cần sửa vài chỗ nhỏ
+dev	public	typed	public#107	vvvvvvvv	gõ nhanh quá nên sai chính tả hoài
+dev	public	typed	public#108	vvvvvvvv	từ này viết thế nào cho đúng nhỉ
+dev	public	typed	public#109	vvvvvvevvvv	tên miền mới sẽ trỏ về server cũ trong một tuần
+dev	public	typed	public#110	vvevvvvv	dọn dẹp code cũ không còn dùng nữa
+dev	public	typed	public#111	vvvevvvv	xoá mấy dòng comment thừa đi cho gọn
+dev	public	typed	public#112	eeeeeee	the error message is not clear enough
+dev	public	typed	public#113	vvvvvvv	thông báo lỗi chưa đủ rõ ràng
+dev	public	typed	public#114	vvvvvvvv	khi nào xong thì báo mình một tiếng
+dev	public	typed	public#115	evvvvvevvvv	ok để mình xem lại rồi fix luôn trong hôm nay
+dev	public	typed	hard#0	veeveee	chạy npm install rồi npm run dev
+dev	public	typed	hard#1	vvcvec	sửa hàm getUserById trong file user_service.py
+dev	public	typed	hard#2	vecvv	mở file ~/.config/fcitx5/conf/vanh.conf lên xem
+dev	public	typed	hard#3	eecevveve	git commit -m "fix: sửa lỗi timeout khi upload"
+dev	public	typed	hard#4	vcooveoo	đặt max_tokens = 4096 và temperature = 0.7
+dev	public	typed	hard#5	vcvvevvev	biến isLoading phải là false sau khi fetch xong
+dev	public	typed	hard#6	vcvvee	thêm --no-cache vào lệnh docker build
+dev	public	typed	hard#7	vecvvvo	gọi API /api/v1/users/42 thì trả về 404
+dev	public	typed	hard#8	ecveevvv	set DEBUG=true trong file .env rồi chạy lại
+dev	public	typed	hard#9	veeeevvve	dùng sudo systemctl restart nginx sau khi sửa config
+dev	public	typed	hard#10	vceeeee	lỗi TypeError: cannot read properties of undefined
+dev	public	typed	hard#11	eeeevvc	import numpy as np rồi gọi np.zeros
+dev	public	typed	hard#12	vcvvevvc	hàm parse_args trả về None khi thiếu --input
+dev	public	typed	hard#13	ecoec	cd ~/code/fcitx5-vanh && make -j8
+dev	public	typed	hard#14	vvcvcvvec	kiểm tra README.md và CHANGELOG.md trước khi tag v1.2.0
+dev	public	typed	hard#15	eeccvve	pip install -r requirements.txt bị lỗi version
+dev	public	typed	hard#16	veevvc	thêm type hint cho hàm load_config
+dev	public	typed	hard#17	vcvcvev	dùng useState và useEffect trong component này
+dev	public	typed	hard#18	evecvece	ssh vào server staging-01 rồi tail -f log
+dev	public	typed	hard#19	vevovovc	đổi port từ 8080 sang 3000 trong docker-compose.yml
+dev	public	typed	hard#20	evvvvvv	bus số mấy thì tới bến xe
+dev	public	typed	hard#21	eeeeeee	the bus was late again this morning
+dev	public	typed	hard#22	vvvvvvv	cho con bú xong rồi ru ngủ
+dev	public	typed	hard#23	vvvevvv	mua vé xe bus ở đâu vậy
+dev	public	typed	hard#24	vvvvvvv	cái ban công nhà mình hơi nhỏ
+dev	public	typed	hard#25	eeeeeee	they ban smoking in all public places
+dev	public	typed	hard#26	vvvevvvvv	anh ấy là fan của đội tuyển Việt Nam
+dev	public	typed	hard#27	vvvvvvevv	quạt trần hỏng rồi, mua cái fan mới đi
+dev	public	typed	hard#28	vvvvvvv	tôi cần một cái cốc to hơn
+dev	public	typed	hard#29	eeeeeee	I need to go to the store
+dev	public	typed	hard#30	vvvvve	con mèo nằm trên ghế sofa
+dev	public	typed	hard#31	vvvvvv	màn hình bị vỡ góc trên
+dev	public	typed	hard#32	eeeeeeee	the man at the door is my uncle
+dev	public	typed	hard#33	vevvvvvvv	gửi mail cho anh Nam hỏi về hợp đồng
+dev	public	typed	hard#34	eeveevee	team backend đang fix bug ở module payment
+dev	public	typed	hard#35	vveevecvv	em đã push code lên branch feature/login rồi ạ
+dev	public	typed	hard#36	vevvvecv	chị check giúp em cái ticket JIRA-1234 với
+dev	public	typed	hard#37	veevvvvvvev	anh merge request này giúp em nhé, em cần deploy gấp
+dev	public	typed	hard#38	vveevvv	mai họp sprint planning lúc mười giờ
+dev	public	typed	hard#39	vecvevv	đo latency p99 của endpoint này xem
+dev	public	typed	hard#40	evevvvvve	model này train mất ba ngày trên một GPU
+dev	public	typed	hard#41	evvvveev	loss giảm chậm, thử tăng learning rate lên
+dev	public	typed	hard#42	evvvve	dataset có khoảng hai triệu sample
+dev	public	typed	hard#43	eevvvveee	batch size lớn quá nên bị out of memory
+dev	public	typed	hard#44	vevec	viết docstring cho class DataLoader
+dev	public	typed	hard#45	evvvvvve	case này hiếm gặp nhưng vẫn phải handle
+dev	public	typed	hard#46	vvvvvvv	tôi sẽ tới lúc sáu giờ tối
+dev	public	typed	hard#47	vvvvvvv	tới giờ ăn trưa rồi, đi thôi
+dev	public	typed	hard#48	vvveeeee	anh ta nói is this real or fake
+dev	public	typed	hard#49	vecvee	sửa file /etc/nginx/conf.d/app.conf rồi reload nginx
+dev	public	typed	hard#50	vcvvv	mở https://github.com/congmnguyen/fcitx5-vanh/releases xem bản mới
+dev	public	typed	hard#51	vcvvvv	xem ./src/conf/main.rs có bị lỗi không
+dev	public	typed	hard#52	vcvcvvvv	gõ /clear hoặc /compact để dọn lịch sử
+dev	public	typed	hard#53	veevcvve	chạy cargo clippy với --all-targets trước khi push
+dev	public	typed	hard#54	veeccvvv	bật systemctl enable --now fcitx5-vanh-server rồi kiểm tra
+dev	public	typed	hard#55	vvvvvcv	nhớ cập nhật đường dẫn /usr/share/fcitx5/vanh/dict nhé
+dev	public	typed	hard#56	vvvvvv	ngày/tháng/năm phải đúng định dạng chuẩn
+dev	public	typed	hard#57	vvcvvve	đặt biến RUST_LOG=debug trước khi chạy binary
+dev	public	typed	hard#58	vevcvve	xem log ở /var/log/syslog hoặc dùng journalctl
+dev	public	typed	hard#59	vvecvvvv	cài thêm package python3-pyqt5 để chạy giao diện
+dev	public	typed	hard#60	vcvvvc	dùng dbus-send gửi lệnh tới org.fcitx.Fcitx5
+dev	public	typed	hard#61	vevecvv	tách logic sang file utils/path_helper.rs cho gọn
+dev	public	typed	hard#62	vvvvvve	có/không/có gì thì nhắn lại trên Slack
+dev	languages	doc	languages#180	vvvevve	mình đang học Rust để viết server
+dev	languages	doc	languages#181	vvveve	mình đang học Rust trên Linux
+dev	languages	doc	languages#182	vvvevvvv	mình đang học Rust được bao lâu rồi
+dev	languages	doc	languages#183	vvvevve	mình đang học rust để viết server
+dev	languages	doc	languages#184	vvveve	mình đang học rust trên Linux
+dev	languages	doc	languages#185	vvvevvvv	mình đang học rust được bao lâu rồi
+dev	languages	doc	languages#186	vvvevve	mình đang học Python để viết server
+dev	languages	doc	languages#187	vvveve	mình đang học Python trên Linux
+dev	languages	doc	languages#188	vvvevvvv	mình đang học Python được bao lâu rồi
+dev	languages	doc	languages#189	vvvevve	mình đang học Go để viết server
+dev	languages	doc	languages#190	vvveve	mình đang học Go trên Linux
+dev	languages	doc	languages#191	vvvevvvv	mình đang học Go được bao lâu rồi
+dev	languages	doc	languages#192	vvvevve	mình đang học Swift để viết server
+dev	languages	doc	languages#193	vvveve	mình đang học Swift trên Linux
+dev	languages	doc	languages#194	vvvevvvv	mình đang học Swift được bao lâu rồi
+dev	languages	doc	languages#195	vvvevve	mình đang học TypeScript để viết server
+dev	languages	doc	languages#196	vvveve	mình đang học TypeScript trên Linux
+dev	languages	doc	languages#197	vvvevvvv	mình đang học TypeScript được bao lâu rồi
+dev	languages	doc	languages#198	vvvevve	đội mình dùng Rust để viết server
+dev	languages	doc	languages#199	vvveve	đội mình dùng Rust trên Linux
+dev	languages	doc	languages#200	vvvevvvv	đội mình dùng Rust được bao lâu rồi
+dev	languages	doc	languages#201	vvvevve	đội mình dùng rust để viết server
+dev	languages	doc	languages#202	vvveve	đội mình dùng rust trên Linux
+dev	languages	doc	languages#203	vvvevvvv	đội mình dùng rust được bao lâu rồi
+dev	languages	doc	languages#204	vvvevve	đội mình dùng Python để viết server
+dev	languages	doc	languages#205	vvveve	đội mình dùng Python trên Linux
+dev	languages	doc	languages#206	vvvevvvv	đội mình dùng Python được bao lâu rồi
+dev	languages	doc	languages#207	vvvevve	đội mình dùng Go để viết server
+dev	languages	doc	languages#208	vvveve	đội mình dùng Go trên Linux
+dev	languages	doc	languages#209	vvvevvvv	đội mình dùng Go được bao lâu rồi
+dev	languages	doc	languages#210	vvvevve	đội mình dùng Swift để viết server
+dev	languages	doc	languages#211	vvveve	đội mình dùng Swift trên Linux
+dev	languages	doc	languages#212	vvvevvvv	đội mình dùng Swift được bao lâu rồi
+dev	languages	doc	languages#213	vvvevve	đội mình dùng TypeScript để viết server
+dev	languages	doc	languages#214	vvveve	đội mình dùng TypeScript trên Linux
+dev	languages	doc	languages#215	vvvevvvv	đội mình dùng TypeScript được bao lâu rồi
+dev	languages	doc	languages#216	vvvvevve	phần này viết bằng Rust để viết server
+dev	languages	doc	languages#217	vvvveve	phần này viết bằng Rust trên Linux
+dev	languages	doc	languages#218	vvvvevvvv	phần này viết bằng Rust được bao lâu rồi
+dev	languages	doc	languages#219	vvvvevve	phần này viết bằng rust để viết server
+dev	languages	doc	languages#220	vvvveve	phần này viết bằng rust trên Linux
+dev	languages	doc	languages#221	vvvvevvvv	phần này viết bằng rust được bao lâu rồi
+dev	languages	doc	languages#222	vvvvevve	phần này viết bằng Python để viết server
+dev	languages	doc	languages#223	vvvveve	phần này viết bằng Python trên Linux
+dev	languages	doc	languages#224	vvvvevvvv	phần này viết bằng Python được bao lâu rồi
+dev	languages	doc	languages#225	vvvvevve	phần này viết bằng Go để viết server
+dev	languages	doc	languages#226	vvvveve	phần này viết bằng Go trên Linux
+dev	languages	doc	languages#227	vvvvevvvv	phần này viết bằng Go được bao lâu rồi
+dev	languages	doc	languages#228	vvvvevve	phần này viết bằng Swift để viết server
+dev	languages	doc	languages#229	vvvveve	phần này viết bằng Swift trên Linux
+dev	languages	doc	languages#230	vvvvevvvv	phần này viết bằng Swift được bao lâu rồi
+dev	languages	doc	languages#231	vvvvevve	phần này viết bằng TypeScript để viết server
+dev	languages	doc	languages#232	vvvveve	phần này viết bằng TypeScript trên Linux
+dev	languages	doc	languages#233	vvvvevvvv	phần này viết bằng TypeScript được bao lâu rồi
+dev	languages	doc	languages#234	vvevve	bạn cài Rust để viết server
+dev	languages	doc	languages#235	vveve	bạn cài Rust trên Linux
+dev	languages	doc	languages#236	vvevvvv	bạn cài Rust được bao lâu rồi
+dev	languages	doc	languages#237	vvevve	bạn cài rust để viết server
+dev	languages	doc	languages#238	vveve	bạn cài rust trên Linux
+dev	languages	doc	languages#239	vvevvvv	bạn cài rust được bao lâu rồi
+dev	languages	doc	languages#240	vvevve	bạn cài Python để viết server
+dev	languages	doc	languages#241	vveve	bạn cài Python trên Linux
+dev	languages	doc	languages#242	vvevvvv	bạn cài Python được bao lâu rồi
+dev	languages	doc	languages#243	vvevve	bạn cài Go để viết server
+dev	languages	doc	languages#244	vveve	bạn cài Go trên Linux
+dev	languages	doc	languages#245	vvevvvv	bạn cài Go được bao lâu rồi
+dev	languages	doc	languages#246	vvevve	bạn cài Swift để viết server
+dev	languages	doc	languages#247	vveve	bạn cài Swift trên Linux
+dev	languages	doc	languages#248	vvevvvv	bạn cài Swift được bao lâu rồi
+dev	languages	doc	languages#249	vvevve	bạn cài TypeScript để viết server
+dev	languages	doc	languages#250	vveve	bạn cài TypeScript trên Linux
+dev	languages	doc	languages#251	vvevvvv	bạn cài TypeScript được bao lâu rồi
+dev	daily	doc	daily#252	vvvvvvvvcvvvv	sáng mai mình phải rút tiền ở cây ATM trước giờ ăn trưa
+dev	daily	doc	daily#253	vvvvvvvvcvvvv	sáng mai mình phải rút tiền ở cây ATM sau khi tan làm
+dev	daily	doc	daily#254	vvvvvvvvcvvvv	sáng mai mình phải rút tiền ở cây ATM trên đường về nhà
+dev	daily	doc	daily#255	vvvvvvvvvvvvv	sáng mai mình phải rút gọn đoạn văn này trước giờ ăn trưa
+dev	daily	doc	daily#256	vvvvvvvvvvvvv	sáng mai mình phải rút gọn đoạn văn này sau khi tan làm
+dev	daily	doc	daily#257	vvvvvvvvvvvvv	sáng mai mình phải rút gọn đoạn văn này trên đường về nhà
+dev	daily	doc	daily#258	vvvvvvvvvvvv	sáng mai mình phải đón con ở trường trước giờ ăn trưa
+dev	daily	doc	daily#259	vvvvvvvvvvvv	sáng mai mình phải đón con ở trường sau khi tan làm
+dev	daily	doc	daily#260	vvvvvvvvvvvv	sáng mai mình phải đón con ở trường trên đường về nhà
+dev	daily	doc	daily#261	vvvvvvvvvvvv	sáng mai mình phải ghé qua nhà thuốc trước giờ ăn trưa
+dev	daily	doc	daily#262	vvvvvvvvvvvv	sáng mai mình phải ghé qua nhà thuốc sau khi tan làm
+dev	daily	doc	daily#263	vvvvvvvvvvvv	sáng mai mình phải ghé qua nhà thuốc trên đường về nhà
+dev	daily	doc	daily#264	vvvvvvvvvvvvv	sáng mai mình phải gọi cho bên giao hàng trước giờ ăn trưa
+dev	daily	doc	daily#265	vvvvvvvvvvvvv	sáng mai mình phải gọi cho bên giao hàng sau khi tan làm
+dev	daily	doc	daily#266	vvvvvvvvvvvvv	sáng mai mình phải gọi cho bên giao hàng trên đường về nhà
+dev	daily	doc	daily#267	vvvvvvvcvvvv	chị ấy sẽ rút tiền ở cây ATM trước giờ ăn trưa
+dev	daily	doc	daily#268	vvvvvvvcvvvv	chị ấy sẽ rút tiền ở cây ATM sau khi tan làm
+dev	daily	doc	daily#269	vvvvvvvcvvvv	chị ấy sẽ rút tiền ở cây ATM trên đường về nhà
+dev	daily	doc	daily#270	vvvvvvvvvvvv	chị ấy sẽ rút gọn đoạn văn này trước giờ ăn trưa
+dev	daily	doc	daily#271	vvvvvvvvvvvv	chị ấy sẽ rút gọn đoạn văn này sau khi tan làm
+dev	daily	doc	daily#272	vvvvvvvvvvvv	chị ấy sẽ rút gọn đoạn văn này trên đường về nhà
+dev	daily	doc	daily#273	vvvvvvvvvvv	chị ấy sẽ đón con ở trường trước giờ ăn trưa
+dev	daily	doc	daily#274	vvvvvvvvvvv	chị ấy sẽ đón con ở trường sau khi tan làm
+dev	daily	doc	daily#275	vvvvvvvvvvv	chị ấy sẽ đón con ở trường trên đường về nhà
+dev	daily	doc	daily#276	vvvvvvvvvvv	chị ấy sẽ ghé qua nhà thuốc trước giờ ăn trưa
+dev	daily	doc	daily#277	vvvvvvvvvvv	chị ấy sẽ ghé qua nhà thuốc sau khi tan làm
+dev	daily	doc	daily#278	vvvvvvvvvvv	chị ấy sẽ ghé qua nhà thuốc trên đường về nhà
+dev	daily	doc	daily#279	vvvvvvvvvvvv	chị ấy sẽ gọi cho bên giao hàng trước giờ ăn trưa
+dev	daily	doc	daily#280	vvvvvvvvvvvv	chị ấy sẽ gọi cho bên giao hàng sau khi tan làm
+dev	daily	doc	daily#281	vvvvvvvvvvvv	chị ấy sẽ gọi cho bên giao hàng trên đường về nhà
+dev	daily	doc	daily#282	vvvvvvvvcvvvv	hôm qua anh đã rút tiền ở cây ATM trước giờ ăn trưa
+dev	daily	doc	daily#283	vvvvvvvvcvvvv	hôm qua anh đã rút tiền ở cây ATM sau khi tan làm
+dev	daily	doc	daily#284	vvvvvvvvcvvvv	hôm qua anh đã rút tiền ở cây ATM trên đường về nhà
+dev	daily	doc	daily#285	vvvvvvvvvvvvv	hôm qua anh đã rút gọn đoạn văn này trước giờ ăn trưa
+dev	daily	doc	daily#286	vvvvvvvvvvvvv	hôm qua anh đã rút gọn đoạn văn này sau khi tan làm
+dev	daily	doc	daily#287	vvvvvvvvvvvvv	hôm qua anh đã rút gọn đoạn văn này trên đường về nhà
+dev	daily	doc	daily#288	vvvvvvvvvvvv	hôm qua anh đã đón con ở trường trước giờ ăn trưa
+dev	daily	doc	daily#289	vvvvvvvvvvvv	hôm qua anh đã đón con ở trường sau khi tan làm
+dev	daily	doc	daily#290	vvvvvvvvvvvv	hôm qua anh đã đón con ở trường trên đường về nhà
+dev	daily	doc	daily#291	vvvvvvvvvvvv	hôm qua anh đã ghé qua nhà thuốc trước giờ ăn trưa
+dev	daily	doc	daily#292	vvvvvvvvvvvv	hôm qua anh đã ghé qua nhà thuốc sau khi tan làm
+dev	daily	doc	daily#293	vvvvvvvvvvvv	hôm qua anh đã ghé qua nhà thuốc trên đường về nhà
+dev	daily	doc	daily#294	vvvvvvvvvvvvv	hôm qua anh đã gọi cho bên giao hàng trước giờ ăn trưa
+dev	daily	doc	daily#295	vvvvvvvvvvvvv	hôm qua anh đã gọi cho bên giao hàng sau khi tan làm
+dev	daily	doc	daily#296	vvvvvvvvvvvvv	hôm qua anh đã gọi cho bên giao hàng trên đường về nhà
+dev	daily	doc	daily#297	vvvvvvvcvvvv	bạn có thể rút tiền ở cây ATM trước giờ ăn trưa
+dev	daily	doc	daily#298	vvvvvvvcvvvv	bạn có thể rút tiền ở cây ATM sau khi tan làm
+dev	daily	doc	daily#299	vvvvvvvcvvvv	bạn có thể rút tiền ở cây ATM trên đường về nhà
+dev	daily	doc	daily#300	vvvvvvvvvvvv	bạn có thể rút gọn đoạn văn này trước giờ ăn trưa
+dev	daily	doc	daily#301	vvvvvvvvvvvv	bạn có thể rút gọn đoạn văn này sau khi tan làm
+dev	daily	doc	daily#302	vvvvvvvvvvvv	bạn có thể rút gọn đoạn văn này trên đường về nhà
+dev	daily	doc	daily#303	vvvvvvvvvvv	bạn có thể đón con ở trường trước giờ ăn trưa
+dev	daily	doc	daily#304	vvvvvvvvvvv	bạn có thể đón con ở trường sau khi tan làm
+dev	daily	doc	daily#305	vvvvvvvvvvv	bạn có thể đón con ở trường trên đường về nhà
+dev	daily	doc	daily#306	vvvvvvvvvvv	bạn có thể ghé qua nhà thuốc trước giờ ăn trưa
+dev	daily	doc	daily#307	vvvvvvvvvvv	bạn có thể ghé qua nhà thuốc sau khi tan làm
+dev	daily	doc	daily#308	vvvvvvvvvvv	bạn có thể ghé qua nhà thuốc trên đường về nhà
+dev	daily	doc	daily#309	vvvvvvvvvvvv	bạn có thể gọi cho bên giao hàng trước giờ ăn trưa
+dev	daily	doc	daily#310	vvvvvvvvvvvv	bạn có thể gọi cho bên giao hàng sau khi tan làm
+dev	daily	doc	daily#311	vvvvvvvvvvvv	bạn có thể gọi cho bên giao hàng trên đường về nhà
+dev	code	doc	code#312	vvvvvcvec	nhờ bạn kiểm tra hàm getUserById trong file main.py
+dev	code	doc	code#313	vvvvvcvveve	nhờ bạn kiểm tra hàm getUserById trước khi merge vào main
+dev	code	doc	code#314	vvvvvcvvevv	nhờ bạn kiểm tra hàm getUserById ở bản release tiếp theo
+dev	code	doc	code#315	vvvvvcvec	nhờ bạn kiểm tra biến max_tokens trong file main.py
+dev	code	doc	code#316	vvvvvcvveve	nhờ bạn kiểm tra biến max_tokens trước khi merge vào main
+dev	code	doc	code#317	vvvvvcvvevv	nhờ bạn kiểm tra biến max_tokens ở bản release tiếp theo
+dev	code	doc	code#318	vvvvvcvec	nhờ bạn kiểm tra lớp SessionManager trong file main.py
+dev	code	doc	code#319	vvvvvcvveve	nhờ bạn kiểm tra lớp SessionManager trước khi merge vào main
+dev	code	doc	code#320	vvvvvcvvevv	nhờ bạn kiểm tra lớp SessionManager ở bản release tiếp theo
+dev	code	doc	code#321	vvvvvcvec	nhờ bạn kiểm tra hàm parse_url trong file main.py
+dev	code	doc	code#322	vvvvvcvveve	nhờ bạn kiểm tra hàm parse_url trước khi merge vào main
+dev	code	doc	code#323	vvvvvcvvevv	nhờ bạn kiểm tra hàm parse_url ở bản release tiếp theo
+dev	code	doc	code#324	vvvvvcvec	nhờ bạn kiểm tra biến cacheKey trong file main.py
+dev	code	doc	code#325	vvvvvcvveve	nhờ bạn kiểm tra biến cacheKey trước khi merge vào main
+dev	code	doc	code#326	vvvvvcvvevv	nhờ bạn kiểm tra biến cacheKey ở bản release tiếp theo
+dev	code	doc	code#327	vvvvvcvec	em vừa đổi tên hàm getUserById trong file main.py
+dev	code	doc	code#328	vvvvvcvveve	em vừa đổi tên hàm getUserById trước khi merge vào main
+dev	code	doc	code#329	vvvvvcvvevv	em vừa đổi tên hàm getUserById ở bản release tiếp theo
+dev	code	doc	code#330	vvvvvcvec	em vừa đổi tên biến max_tokens trong file main.py
+dev	code	doc	code#331	vvvvvcvveve	em vừa đổi tên biến max_tokens trước khi merge vào main
+dev	code	doc	code#332	vvvvvcvvevv	em vừa đổi tên biến max_tokens ở bản release tiếp theo
+dev	code	doc	code#333	vvvvvcvec	em vừa đổi tên lớp SessionManager trong file main.py
+dev	code	doc	code#334	vvvvvcvveve	em vừa đổi tên lớp SessionManager trước khi merge vào main
+dev	code	doc	code#335	vvvvvcvvevv	em vừa đổi tên lớp SessionManager ở bản release tiếp theo
+dev	code	doc	code#336	vvvvvcvec	em vừa đổi tên hàm parse_url trong file main.py
+dev	code	doc	code#337	vvvvvcvveve	em vừa đổi tên hàm parse_url trước khi merge vào main
+dev	code	doc	code#338	vvvvvcvvevv	em vừa đổi tên hàm parse_url ở bản release tiếp theo
+dev	code	doc	code#339	vvvvvcvec	em vừa đổi tên biến cacheKey trong file main.py
+dev	code	doc	code#340	vvvvvcvveve	em vừa đổi tên biến cacheKey trước khi merge vào main
+dev	code	doc	code#341	vvvvvcvvevv	em vừa đổi tên biến cacheKey ở bản release tiếp theo
+dev	code	doc	code#342	vvvvvcvec	cần tìm chỗ gọi hàm getUserById trong file main.py
+dev	code	doc	code#343	vvvvvcvveve	cần tìm chỗ gọi hàm getUserById trước khi merge vào main
+dev	code	doc	code#344	vvvvvcvvevv	cần tìm chỗ gọi hàm getUserById ở bản release tiếp theo
+dev	code	doc	code#345	vvvvvcvec	cần tìm chỗ gọi biến max_tokens trong file main.py
+dev	code	doc	code#346	vvvvvcvveve	cần tìm chỗ gọi biến max_tokens trước khi merge vào main
+dev	code	doc	code#347	vvvvvcvvevv	cần tìm chỗ gọi biến max_tokens ở bản release tiếp theo
+dev	code	doc	code#348	vvvvvcvec	cần tìm chỗ gọi lớp SessionManager trong file main.py
+dev	code	doc	code#349	vvvvvcvveve	cần tìm chỗ gọi lớp SessionManager trước khi merge vào main
+dev	code	doc	code#350	vvvvvcvvevv	cần tìm chỗ gọi lớp SessionManager ở bản release tiếp theo
+dev	code	doc	code#351	vvvvvcvec	cần tìm chỗ gọi hàm parse_url trong file main.py
+dev	code	doc	code#352	vvvvvcvveve	cần tìm chỗ gọi hàm parse_url trước khi merge vào main
+dev	code	doc	code#353	vvvvvcvvevv	cần tìm chỗ gọi hàm parse_url ở bản release tiếp theo
+dev	code	doc	code#354	vvvvvcvec	cần tìm chỗ gọi biến cacheKey trong file main.py
+dev	code	doc	code#355	vvvvvcvveve	cần tìm chỗ gọi biến cacheKey trước khi merge vào main
+dev	code	doc	code#356	vvvvvcvvevv	cần tìm chỗ gọi biến cacheKey ở bản release tiếp theo
+dev	code	doc	code#357	vvvcvec	đừng xoá hàm getUserById trong file main.py
+dev	code	doc	code#358	vvvcvveve	đừng xoá hàm getUserById trước khi merge vào main
+dev	code	doc	code#359	vvvcvvevv	đừng xoá hàm getUserById ở bản release tiếp theo
+dev	code	doc	code#360	vvvcvec	đừng xoá biến max_tokens trong file main.py
+dev	code	doc	code#361	vvvcvveve	đừng xoá biến max_tokens trước khi merge vào main
+dev	code	doc	code#362	vvvcvvevv	đừng xoá biến max_tokens ở bản release tiếp theo
+dev	code	doc	code#363	vvvcvec	đừng xoá lớp SessionManager trong file main.py
+dev	code	doc	code#364	vvvcvveve	đừng xoá lớp SessionManager trước khi merge vào main
+dev	code	doc	code#365	vvvcvvevv	đừng xoá lớp SessionManager ở bản release tiếp theo
+dev	code	doc	code#366	vvvcvec	đừng xoá hàm parse_url trong file main.py
+dev	code	doc	code#367	vvvcvveve	đừng xoá hàm parse_url trước khi merge vào main
+dev	code	doc	code#368	vvvcvvevv	đừng xoá hàm parse_url ở bản release tiếp theo
+dev	code	doc	code#369	vvvcvec	đừng xoá biến cacheKey trong file main.py
+dev	code	doc	code#370	vvvcvveve	đừng xoá biến cacheKey trước khi merge vào main
+dev	code	doc	code#371	vvvcvvevv	đừng xoá biến cacheKey ở bản release tiếp theo
+dev	review	doc	review#372	vvvvvvvevvvvv	sau khi sửa lỗi nhớ cập nhật README rồi báo cho mình nhé
+dev	review	doc	review#373	vvvvvvvevvvv	sau khi sửa lỗi nhớ cập nhật README trên nhánh mới nhất
+dev	review	doc	review#374	vvvvvvvevvvvv	sau khi sửa lỗi nhớ cập nhật README để mọi người cùng xem
+dev	review	doc	review#375	vvvvvvccvvvvv	sau khi sửa lỗi thử chạy cargo test rồi báo cho mình nhé
+dev	review	doc	review#376	vvvvvvccvvvv	sau khi sửa lỗi thử chạy cargo test trên nhánh mới nhất
+dev	review	doc	review#377	vvvvvvccvvvvv	sau khi sửa lỗi thử chạy cargo test để mọi người cùng xem
+dev	review	doc	review#378	vvvvvvvvvevvvvv	sau khi sửa lỗi gửi mình đường dẫn tới commit rồi báo cho mình nhé
+dev	review	doc	review#379	vvvvvvvvvevvvv	sau khi sửa lỗi gửi mình đường dẫn tới commit trên nhánh mới nhất
+dev	review	doc	review#380	vvvvvvvvvevvvvv	sau khi sửa lỗi gửi mình đường dẫn tới commit để mọi người cùng xem
+dev	review	doc	review#381	vvvvvvevevvvvv	sau khi sửa lỗi thêm vài test cho parser rồi báo cho mình nhé
+dev	review	doc	review#382	vvvvvvevevvvv	sau khi sửa lỗi thêm vài test cho parser trên nhánh mới nhất
+dev	review	doc	review#383	vvvvvvevevvvvv	sau khi sửa lỗi thêm vài test cho parser để mọi người cùng xem
+dev	review	doc	review#384	vvvvvvvevvvvv	sau khi sửa lỗi kiểm tra lại config rồi báo cho mình nhé
+dev	review	doc	review#385	vvvvvvvevvvv	sau khi sửa lỗi kiểm tra lại config trên nhánh mới nhất
+dev	review	doc	review#386	vvvvvvvevvvvv	sau khi sửa lỗi kiểm tra lại config để mọi người cùng xem
+dev	review	doc	review#387	vvveevvvevvvvv	trước khi tạo pull request nhớ cập nhật README rồi báo cho mình nhé
+dev	review	doc	review#388	vvveevvvevvvv	trước khi tạo pull request nhớ cập nhật README trên nhánh mới nhất
+dev	review	doc	review#389	vvveevvvevvvvv	trước khi tạo pull request nhớ cập nhật README để mọi người cùng xem
+dev	review	doc	review#390	vvveevvccvvvvv	trước khi tạo pull request thử chạy cargo test rồi báo cho mình nhé
+dev	review	doc	review#391	vvveevvccvvvv	trước khi tạo pull request thử chạy cargo test trên nhánh mới nhất
+dev	review	doc	review#392	vvveevvccvvvvv	trước khi tạo pull request thử chạy cargo test để mọi người cùng xem
+dev	review	doc	review#393	vvveevvvvvevvvvv	trước khi tạo pull request gửi mình đường dẫn tới commit rồi báo cho mình nhé
+dev	review	doc	review#394	vvveevvvvvevvvv	trước khi tạo pull request gửi mình đường dẫn tới commit trên nhánh mới nhất
+dev	review	doc	review#395	vvveevvvvvevvvvv	trước khi tạo pull request gửi mình đường dẫn tới commit để mọi người cùng xem
+dev	review	doc	review#396	vvveevvevevvvvv	trước khi tạo pull request thêm vài test cho parser rồi báo cho mình nhé
+dev	review	doc	review#397	vvveevvevevvvv	trước khi tạo pull request thêm vài test cho parser trên nhánh mới nhất
+dev	review	doc	review#398	vvveevvevevvvvv	trước khi tạo pull request thêm vài test cho parser để mọi người cùng xem
+dev	review	doc	review#399	vvveevvvevvvvv	trước khi tạo pull request kiểm tra lại config rồi báo cho mình nhé
+dev	review	doc	review#400	vvveevvvevvvv	trước khi tạo pull request kiểm tra lại config trên nhánh mới nhất
+dev	review	doc	review#401	vvveevvvevvvvv	trước khi tạo pull request kiểm tra lại config để mọi người cùng xem
+dev	review	doc	review#402	vvvvvvvevvvvv	nếu còn thời gian nhớ cập nhật README rồi báo cho mình nhé
+dev	review	doc	review#403	vvvvvvvevvvv	nếu còn thời gian nhớ cập nhật README trên nhánh mới nhất
+dev	review	doc	review#404	vvvvvvvevvvvv	nếu còn thời gian nhớ cập nhật README để mọi người cùng xem
+dev	review	doc	review#405	vvvvvvccvvvvv	nếu còn thời gian thử chạy cargo test rồi báo cho mình nhé
+dev	review	doc	review#406	vvvvvvccvvvv	nếu còn thời gian thử chạy cargo test trên nhánh mới nhất
+dev	review	doc	review#407	vvvvvvccvvvvv	nếu còn thời gian thử chạy cargo test để mọi người cùng xem
+dev	review	doc	review#408	vvvvvvvvvevvvvv	nếu còn thời gian gửi mình đường dẫn tới commit rồi báo cho mình nhé
+dev	review	doc	review#409	vvvvvvvvvevvvv	nếu còn thời gian gửi mình đường dẫn tới commit trên nhánh mới nhất
+dev	review	doc	review#410	vvvvvvvvvevvvvv	nếu còn thời gian gửi mình đường dẫn tới commit để mọi người cùng xem
+dev	review	doc	review#411	vvvvvvevevvvvv	nếu còn thời gian thêm vài test cho parser rồi báo cho mình nhé
+dev	review	doc	review#412	vvvvvvevevvvv	nếu còn thời gian thêm vài test cho parser trên nhánh mới nhất
+dev	review	doc	review#413	vvvvvvevevvvvv	nếu còn thời gian thêm vài test cho parser để mọi người cùng xem
+dev	review	doc	review#414	vvvvvvvevvvvv	nếu còn thời gian kiểm tra lại config rồi báo cho mình nhé
+dev	review	doc	review#415	vvvvvvvevvvv	nếu còn thời gian kiểm tra lại config trên nhánh mới nhất
+dev	review	doc	review#416	vvvvvvvevvvvv	nếu còn thời gian kiểm tra lại config để mọi người cùng xem
+dev	review	doc	review#417	vevvvvvevvvvv	khi build thành công nhớ cập nhật README rồi báo cho mình nhé
+dev	review	doc	review#418	vevvvvvevvvv	khi build thành công nhớ cập nhật README trên nhánh mới nhất
+dev	review	doc	review#419	vevvvvvevvvvv	khi build thành công nhớ cập nhật README để mọi người cùng xem
+dev	review	doc	review#420	vevvvvccvvvvv	khi build thành công thử chạy cargo test rồi báo cho mình nhé
+dev	review	doc	review#421	vevvvvccvvvv	khi build thành công thử chạy cargo test trên nhánh mới nhất
+dev	review	doc	review#422	vevvvvccvvvvv	khi build thành công thử chạy cargo test để mọi người cùng xem
+dev	review	doc	review#423	vevvvvvvvevvvvv	khi build thành công gửi mình đường dẫn tới commit rồi báo cho mình nhé
+dev	review	doc	review#424	vevvvvvvvevvvv	khi build thành công gửi mình đường dẫn tới commit trên nhánh mới nhất
+dev	review	doc	review#425	vevvvvvvvevvvvv	khi build thành công gửi mình đường dẫn tới commit để mọi người cùng xem
+dev	review	doc	review#426	vevvvvevevvvvv	khi build thành công thêm vài test cho parser rồi báo cho mình nhé
+dev	review	doc	review#427	vevvvvevevvvv	khi build thành công thêm vài test cho parser trên nhánh mới nhất
+dev	review	doc	review#428	vevvvvevevvvvv	khi build thành công thêm vài test cho parser để mọi người cùng xem
+dev	review	doc	review#429	vevvvvvevvvvv	khi build thành công kiểm tra lại config rồi báo cho mình nhé
+dev	review	doc	review#430	vevvvvvevvvv	khi build thành công kiểm tra lại config trên nhánh mới nhất
+dev	review	doc	review#431	vevvvvvevvvvv	khi build thành công kiểm tra lại config để mọi người cùng xem
+dev	meet	doc	meet#432	vvvvvvvvveev	đầu giờ chiều mình có một buổi họp qua Google Meet nhé
+dev	meet	doc	meet#433	vvvvvvvvvvvvv	đầu giờ chiều mình có một buổi họp với khách hàng bên Nhật
+dev	meet	doc	meet#434	vvvvvvvvvvvvv	đầu giờ chiều mình có một buổi họp ở phòng họp tầng hai
+dev	meet	doc	meet#435	vvvvvvvvveev	đầu giờ chiều cả nhóm sẽ trao đổi qua Google Meet nhé
+dev	meet	doc	meet#436	vvvvvvvvvvvvv	đầu giờ chiều cả nhóm sẽ trao đổi với khách hàng bên Nhật
+dev	meet	doc	meet#437	vvvvvvvvvvvvv	đầu giờ chiều cả nhóm sẽ trao đổi ở phòng họp tầng hai
+dev	meet	doc	meet#438	vvvvvvvvvvveev	đầu giờ chiều chúng ta cùng xem lại kế hoạch qua Google Meet nhé
+dev	meet	doc	meet#439	vvvvvvvvvvvvvvv	đầu giờ chiều chúng ta cùng xem lại kế hoạch với khách hàng bên Nhật
+dev	meet	doc	meet#440	vvvvvvvvvvvvvvv	đầu giờ chiều chúng ta cùng xem lại kế hoạch ở phòng họp tầng hai
+dev	meet	doc	meet#441	vvvvvvvvvveev	đầu giờ chiều chị sẽ trình bày ý tưởng qua Google Meet nhé
+dev	meet	doc	meet#442	vvvvvvvvvvvvvv	đầu giờ chiều chị sẽ trình bày ý tưởng với khách hàng bên Nhật
+dev	meet	doc	meet#443	vvvvvvvvvvvvvv	đầu giờ chiều chị sẽ trình bày ý tưởng ở phòng họp tầng hai
+dev	meet	doc	meet#444	vvvvvvvvveev	sáng thứ hai mình có một buổi họp qua Google Meet nhé
+dev	meet	doc	meet#445	vvvvvvvvvvvvv	sáng thứ hai mình có một buổi họp với khách hàng bên Nhật
+dev	meet	doc	meet#446	vvvvvvvvvvvvv	sáng thứ hai mình có một buổi họp ở phòng họp tầng hai
+dev	meet	doc	meet#447	vvvvvvvvveev	sáng thứ hai cả nhóm sẽ trao đổi qua Google Meet nhé
+dev	meet	doc	meet#448	vvvvvvvvvvvvv	sáng thứ hai cả nhóm sẽ trao đổi với khách hàng bên Nhật
+dev	meet	doc	meet#449	vvvvvvvvvvvvv	sáng thứ hai cả nhóm sẽ trao đổi ở phòng họp tầng hai
+dev	meet	doc	meet#450	vvvvvvvvvvveev	sáng thứ hai chúng ta cùng xem lại kế hoạch qua Google Meet nhé
+dev	meet	doc	meet#451	vvvvvvvvvvvvvvv	sáng thứ hai chúng ta cùng xem lại kế hoạch với khách hàng bên Nhật
+dev	meet	doc	meet#452	vvvvvvvvvvvvvvv	sáng thứ hai chúng ta cùng xem lại kế hoạch ở phòng họp tầng hai
+dev	meet	doc	meet#453	vvvvvvvvvveev	sáng thứ hai chị sẽ trình bày ý tưởng qua Google Meet nhé
+dev	meet	doc	meet#454	vvvvvvvvvvvvvv	sáng thứ hai chị sẽ trình bày ý tưởng với khách hàng bên Nhật
+dev	meet	doc	meet#455	vvvvvvvvvvvvvv	sáng thứ hai chị sẽ trình bày ý tưởng ở phòng họp tầng hai
+dev	meet	doc	meet#456	vvvvvvvveev	tuần sau mình có một buổi họp qua Google Meet nhé
+dev	meet	doc	meet#457	vvvvvvvvvvvv	tuần sau mình có một buổi họp với khách hàng bên Nhật
+dev	meet	doc	meet#458	vvvvvvvvvvvv	tuần sau mình có một buổi họp ở phòng họp tầng hai
+dev	meet	doc	meet#459	vvvvvvvveev	tuần sau cả nhóm sẽ trao đổi qua Google Meet nhé
+dev	meet	doc	meet#460	vvvvvvvvvvvv	tuần sau cả nhóm sẽ trao đổi với khách hàng bên Nhật
+dev	meet	doc	meet#461	vvvvvvvvvvvv	tuần sau cả nhóm sẽ trao đổi ở phòng họp tầng hai
+dev	meet	doc	meet#462	vvvvvvvvvveev	tuần sau chúng ta cùng xem lại kế hoạch qua Google Meet nhé
+dev	meet	doc	meet#463	vvvvvvvvvvvvvv	tuần sau chúng ta cùng xem lại kế hoạch với khách hàng bên Nhật
+dev	meet	doc	meet#464	vvvvvvvvvvvvvv	tuần sau chúng ta cùng xem lại kế hoạch ở phòng họp tầng hai
+dev	meet	doc	meet#465	vvvvvvvvveev	tuần sau chị sẽ trình bày ý tưởng qua Google Meet nhé
+dev	meet	doc	meet#466	vvvvvvvvvvvvv	tuần sau chị sẽ trình bày ý tưởng với khách hàng bên Nhật
+dev	meet	doc	meet#467	vvvvvvvvvvvvv	tuần sau chị sẽ trình bày ý tưởng ở phòng họp tầng hai
+dev	meet	doc	meet#468	vvvvvvvvveev	sau kỳ nghỉ mình có một buổi họp qua Google Meet nhé
+dev	meet	doc	meet#469	vvvvvvvvvvvvv	sau kỳ nghỉ mình có một buổi họp với khách hàng bên Nhật
+dev	meet	doc	meet#470	vvvvvvvvvvvvv	sau kỳ nghỉ mình có một buổi họp ở phòng họp tầng hai
+dev	meet	doc	meet#471	vvvvvvvvveev	sau kỳ nghỉ cả nhóm sẽ trao đổi qua Google Meet nhé
+dev	meet	doc	meet#472	vvvvvvvvvvvvv	sau kỳ nghỉ cả nhóm sẽ trao đổi với khách hàng bên Nhật
+dev	meet	doc	meet#473	vvvvvvvvvvvvv	sau kỳ nghỉ cả nhóm sẽ trao đổi ở phòng họp tầng hai
+dev	meet	doc	meet#474	vvvvvvvvvvveev	sau kỳ nghỉ chúng ta cùng xem lại kế hoạch qua Google Meet nhé
+dev	meet	doc	meet#475	vvvvvvvvvvvvvvv	sau kỳ nghỉ chúng ta cùng xem lại kế hoạch với khách hàng bên Nhật
+dev	meet	doc	meet#476	vvvvvvvvvvvvvvv	sau kỳ nghỉ chúng ta cùng xem lại kế hoạch ở phòng họp tầng hai
+dev	meet	doc	meet#477	vvvvvvvvvveev	sau kỳ nghỉ chị sẽ trình bày ý tưởng qua Google Meet nhé
+dev	meet	doc	meet#478	vvvvvvvvvvvvvv	sau kỳ nghỉ chị sẽ trình bày ý tưởng với khách hàng bên Nhật
+dev	meet	doc	meet#479	vvvvvvvvvvvvvv	sau kỳ nghỉ chị sẽ trình bày ý tưởng ở phòng họp tầng hai
+dev	support	doc	support#480	vvvvevvvvvv	khi mở trang chủ Firefox bị treo trong vài giây đầu
+dev	support	doc	support#481	vvvvevvvvvve	khi mở trang chủ Firefox bị treo dù đã thử xoá cache
+dev	support	doc	support#482	vvvvevvvvvvv	khi mở trang chủ Firefox bị treo nhưng tải lại thì được
+dev	support	doc	support#483	vvvvevvvvvv	khi mở trang chủ Chrome báo lỗi trong vài giây đầu
+dev	support	doc	support#484	vvvvevvvvvve	khi mở trang chủ Chrome báo lỗi dù đã thử xoá cache
+dev	support	doc	support#485	vvvvevvvvvvv	khi mở trang chủ Chrome báo lỗi nhưng tải lại thì được
+dev	support	doc	support#486	vvvvevvvvvv	khi mở trang chủ app tự đóng trong vài giây đầu
+dev	support	doc	support#487	vvvvevvvvvve	khi mở trang chủ app tự đóng dù đã thử xoá cache
+dev	support	doc	support#488	vvvvevvvvvvv	khi mở trang chủ app tự đóng nhưng tải lại thì được
+dev	support	doc	support#489	vvvvevvvovvvv	khi mở trang chủ server trả về lỗi 500 trong vài giây đầu
+dev	support	doc	support#490	vvvvevvvovvvve	khi mở trang chủ server trả về lỗi 500 dù đã thử xoá cache
+dev	support	doc	support#491	vvvvevvvovvvvv	khi mở trang chủ server trả về lỗi 500 nhưng tải lại thì được
+dev	support	doc	support#492	vvvvvvvvvvvvv	khi mở trang chủ màn hình chuyển màu đen trong vài giây đầu
+dev	support	doc	support#493	vvvvvvvvvvvvve	khi mở trang chủ màn hình chuyển màu đen dù đã thử xoá cache
+dev	support	doc	support#494	vvvvvvvvvvvvvv	khi mở trang chủ màn hình chuyển màu đen nhưng tải lại thì được
+dev	support	doc	support#495	vvvvevvvvvv	mỗi lần đăng nhập Firefox bị treo trong vài giây đầu
+dev	support	doc	support#496	vvvvevvvvvve	mỗi lần đăng nhập Firefox bị treo dù đã thử xoá cache
+dev	support	doc	support#497	vvvvevvvvvvv	mỗi lần đăng nhập Firefox bị treo nhưng tải lại thì được
+dev	support	doc	support#498	vvvvevvvvvv	mỗi lần đăng nhập Chrome báo lỗi trong vài giây đầu
+dev	support	doc	support#499	vvvvevvvvvve	mỗi lần đăng nhập Chrome báo lỗi dù đã thử xoá cache
+dev	support	doc	support#500	vvvvevvvvvvv	mỗi lần đăng nhập Chrome báo lỗi nhưng tải lại thì được
+dev	support	doc	support#501	vvvvevvvvvv	mỗi lần đăng nhập app tự đóng trong vài giây đầu
+dev	support	doc	support#502	vvvvevvvvvve	mỗi lần đăng nhập app tự đóng dù đã thử xoá cache
+dev	support	doc	support#503	vvvvevvvvvvv	mỗi lần đăng nhập app tự đóng nhưng tải lại thì được
+dev	support	doc	support#504	vvvvevvvovvvv	mỗi lần đăng nhập server trả về lỗi 500 trong vài giây đầu
+dev	support	doc	support#505	vvvvevvvovvvve	mỗi lần đăng nhập server trả về lỗi 500 dù đã thử xoá cache
+dev	support	doc	support#506	vvvvevvvovvvvv	mỗi lần đăng nhập server trả về lỗi 500 nhưng tải lại thì được
+dev	support	doc	support#507	vvvvvvvvvvvvv	mỗi lần đăng nhập màn hình chuyển màu đen trong vài giây đầu
+dev	support	doc	support#508	vvvvvvvvvvvvve	mỗi lần đăng nhập màn hình chuyển màu đen dù đã thử xoá cache
+dev	support	doc	support#509	vvvvvvvvvvvvvv	mỗi lần đăng nhập màn hình chuyển màu đen nhưng tải lại thì được
+dev	support	doc	support#510	vvvvevvvvvv	sau khi nâng cấp Firefox bị treo trong vài giây đầu
+dev	support	doc	support#511	vvvvevvvvvve	sau khi nâng cấp Firefox bị treo dù đã thử xoá cache
+dev	support	doc	support#512	vvvvevvvvvvv	sau khi nâng cấp Firefox bị treo nhưng tải lại thì được
+dev	support	doc	support#513	vvvvevvvvvv	sau khi nâng cấp Chrome báo lỗi trong vài giây đầu
+dev	support	doc	support#514	vvvvevvvvvve	sau khi nâng cấp Chrome báo lỗi dù đã thử xoá cache
+dev	support	doc	support#515	vvvvevvvvvvv	sau khi nâng cấp Chrome báo lỗi nhưng tải lại thì được
+dev	support	doc	support#516	vvvvevvvvvv	sau khi nâng cấp app tự đóng trong vài giây đầu
+dev	support	doc	support#517	vvvvevvvvvve	sau khi nâng cấp app tự đóng dù đã thử xoá cache
+dev	support	doc	support#518	vvvvevvvvvvv	sau khi nâng cấp app tự đóng nhưng tải lại thì được
+dev	support	doc	support#519	vvvvevvvovvvv	sau khi nâng cấp server trả về lỗi 500 trong vài giây đầu
+dev	support	doc	support#520	vvvvevvvovvvve	sau khi nâng cấp server trả về lỗi 500 dù đã thử xoá cache
+dev	support	doc	support#521	vvvvevvvovvvvv	sau khi nâng cấp server trả về lỗi 500 nhưng tải lại thì được
+dev	support	doc	support#522	vvvvvvvvvvvvv	sau khi nâng cấp màn hình chuyển màu đen trong vài giây đầu
+dev	support	doc	support#523	vvvvvvvvvvvvve	sau khi nâng cấp màn hình chuyển màu đen dù đã thử xoá cache
+dev	support	doc	support#524	vvvvvvvvvvvvvv	sau khi nâng cấp màn hình chuyển màu đen nhưng tải lại thì được
+dev	support	doc	support#525	vvvvvevvvvvv	lúc vừa khởi động máy Firefox bị treo trong vài giây đầu
+dev	support	doc	support#526	vvvvvevvvvvve	lúc vừa khởi động máy Firefox bị treo dù đã thử xoá cache
+dev	support	doc	support#527	vvvvvevvvvvvv	lúc vừa khởi động máy Firefox bị treo nhưng tải lại thì được
+dev	support	doc	support#528	vvvvvevvvvvv	lúc vừa khởi động máy Chrome báo lỗi trong vài giây đầu
+dev	support	doc	support#529	vvvvvevvvvvve	lúc vừa khởi động máy Chrome báo lỗi dù đã thử xoá cache
+dev	support	doc	support#530	vvvvvevvvvvvv	lúc vừa khởi động máy Chrome báo lỗi nhưng tải lại thì được
+dev	support	doc	support#531	vvvvvevvvvvv	lúc vừa khởi động máy app tự đóng trong vài giây đầu
+dev	support	doc	support#532	vvvvvevvvvvve	lúc vừa khởi động máy app tự đóng dù đã thử xoá cache
+dev	support	doc	support#533	vvvvvevvvvvvv	lúc vừa khởi động máy app tự đóng nhưng tải lại thì được
+dev	support	doc	support#534	vvvvvevvvovvvv	lúc vừa khởi động máy server trả về lỗi 500 trong vài giây đầu
+dev	support	doc	support#535	vvvvvevvvovvvve	lúc vừa khởi động máy server trả về lỗi 500 dù đã thử xoá cache
+dev	support	doc	support#536	vvvvvevvvovvvvv	lúc vừa khởi động máy server trả về lỗi 500 nhưng tải lại thì được
+dev	support	doc	support#537	vvvvvvvvvvvvvv	lúc vừa khởi động máy màn hình chuyển màu đen trong vài giây đầu
+dev	support	doc	support#538	vvvvvvvvvvvvvve	lúc vừa khởi động máy màn hình chuyển màu đen dù đã thử xoá cache
+dev	support	doc	support#539	vvvvvvvvvvvvvvv	lúc vừa khởi động máy màn hình chuyển màu đen nhưng tải lại thì được
+dev	travel	doc	travel#540	vvvvvvevvvvvvv	tối nay anh định đi xe bus về quê để tiết kiệm thời gian
+dev	travel	doc	travel#541	vvvvvvevvvvvv	tối nay anh định đi xe bus về quê cho tiện đi lại
+dev	travel	doc	travel#542	vvvvvvevvvvvv	tối nay anh định đi xe bus về quê qua ứng dụng mới
+dev	travel	doc	travel#543	vvvvvvvvvvvvvvv	tối nay anh định đặt vé máy bay đi Huế để tiết kiệm thời gian
+dev	travel	doc	travel#544	vvvvvvvvvvvvvv	tối nay anh định đặt vé máy bay đi Huế cho tiện đi lại
+dev	travel	doc	travel#545	vvvvvvvvvvvvvv	tối nay anh định đặt vé máy bay đi Huế qua ứng dụng mới
+dev	travel	doc	travel#546	vvvvvvvvvvvvvv	tối nay anh định tìm một quán cà phê để tiết kiệm thời gian
+dev	travel	doc	travel#547	vvvvvvvvvvvvv	tối nay anh định tìm một quán cà phê cho tiện đi lại
+dev	travel	doc	travel#548	vvvvvvvvvvvvv	tối nay anh định tìm một quán cà phê qua ứng dụng mới
+dev	travel	doc	travel#549	vvvvvvvvvvvvv	tối nay anh định đặt phòng gần biển để tiết kiệm thời gian
+dev	travel	doc	travel#550	vvvvvvvvvvvv	tối nay anh định đặt phòng gần biển cho tiện đi lại
+dev	travel	doc	travel#551	vvvvvvvvvvvv	tối nay anh định đặt phòng gần biển qua ứng dụng mới
+dev	travel	doc	travel#552	vvvvvvvevvvvvvv	cuối tuần nhà mình sẽ đi xe bus về quê để tiết kiệm thời gian
+dev	travel	doc	travel#553	vvvvvvvevvvvvv	cuối tuần nhà mình sẽ đi xe bus về quê cho tiện đi lại
+dev	travel	doc	travel#554	vvvvvvvevvvvvv	cuối tuần nhà mình sẽ đi xe bus về quê qua ứng dụng mới
+dev	travel	doc	travel#555	vvvvvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt vé máy bay đi Huế để tiết kiệm thời gian
+dev	travel	doc	travel#556	vvvvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt vé máy bay đi Huế cho tiện đi lại
+dev	travel	doc	travel#557	vvvvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt vé máy bay đi Huế qua ứng dụng mới
+dev	travel	doc	travel#558	vvvvvvvvvvvvvvv	cuối tuần nhà mình sẽ tìm một quán cà phê để tiết kiệm thời gian
+dev	travel	doc	travel#559	vvvvvvvvvvvvvv	cuối tuần nhà mình sẽ tìm một quán cà phê cho tiện đi lại
+dev	travel	doc	travel#560	vvvvvvvvvvvvvv	cuối tuần nhà mình sẽ tìm một quán cà phê qua ứng dụng mới
+dev	travel	doc	travel#561	vvvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt phòng gần biển để tiết kiệm thời gian
+dev	travel	doc	travel#562	vvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt phòng gần biển cho tiện đi lại
+dev	travel	doc	travel#563	vvvvvvvvvvvvv	cuối tuần nhà mình sẽ đặt phòng gần biển qua ứng dụng mới
+dev	travel	doc	travel#564	vvvvvevvvvvvv	lần sau nhớ đi xe bus về quê để tiết kiệm thời gian
+dev	travel	doc	travel#565	vvvvvevvvvvv	lần sau nhớ đi xe bus về quê cho tiện đi lại
+dev	travel	doc	travel#566	vvvvvevvvvvv	lần sau nhớ đi xe bus về quê qua ứng dụng mới
+dev	travel	doc	travel#567	vvvvvvvvvvvvvv	lần sau nhớ đặt vé máy bay đi Huế để tiết kiệm thời gian
+dev	travel	doc	travel#568	vvvvvvvvvvvvv	lần sau nhớ đặt vé máy bay đi Huế cho tiện đi lại
+dev	travel	doc	travel#569	vvvvvvvvvvvvv	lần sau nhớ đặt vé máy bay đi Huế qua ứng dụng mới
+dev	travel	doc	travel#570	vvvvvvvvvvvvv	lần sau nhớ tìm một quán cà phê để tiết kiệm thời gian
+dev	travel	doc	travel#571	vvvvvvvvvvvv	lần sau nhớ tìm một quán cà phê cho tiện đi lại
+dev	travel	doc	travel#572	vvvvvvvvvvvv	lần sau nhớ tìm một quán cà phê qua ứng dụng mới
+dev	travel	doc	travel#573	vvvvvvvvvvvv	lần sau nhớ đặt phòng gần biển để tiết kiệm thời gian
+dev	travel	doc	travel#574	vvvvvvvvvvv	lần sau nhớ đặt phòng gần biển cho tiện đi lại
+dev	travel	doc	travel#575	vvvvvvvvvvv	lần sau nhớ đặt phòng gần biển qua ứng dụng mới
+dev	travel	doc	travel#576	vvvvvvvevvvvvvv	tháng sau cả nhóm muốn đi xe bus về quê để tiết kiệm thời gian
+dev	travel	doc	travel#577	vvvvvvvevvvvvv	tháng sau cả nhóm muốn đi xe bus về quê cho tiện đi lại
+dev	travel	doc	travel#578	vvvvvvvevvvvvv	tháng sau cả nhóm muốn đi xe bus về quê qua ứng dụng mới
+dev	travel	doc	travel#579	vvvvvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt vé máy bay đi Huế để tiết kiệm thời gian
+dev	travel	doc	travel#580	vvvvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt vé máy bay đi Huế cho tiện đi lại
+dev	travel	doc	travel#581	vvvvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt vé máy bay đi Huế qua ứng dụng mới
+dev	travel	doc	travel#582	vvvvvvvvvvvvvvv	tháng sau cả nhóm muốn tìm một quán cà phê để tiết kiệm thời gian
+dev	travel	doc	travel#583	vvvvvvvvvvvvvv	tháng sau cả nhóm muốn tìm một quán cà phê cho tiện đi lại
+dev	travel	doc	travel#584	vvvvvvvvvvvvvv	tháng sau cả nhóm muốn tìm một quán cà phê qua ứng dụng mới
+dev	travel	doc	travel#585	vvvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt phòng gần biển để tiết kiệm thời gian
+dev	travel	doc	travel#586	vvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt phòng gần biển cho tiện đi lại
+dev	travel	doc	travel#587	vvvvvvvvvvvvv	tháng sau cả nhóm muốn đặt phòng gần biển qua ứng dụng mới
+dev	messages	doc	messages#588	vvvvvevvev	mình vừa gửi địa chỉ email vào nhóm chat nhé
+dev	messages	doc	messages#589	vvvvvevevv	mình vừa gửi địa chỉ email qua Messenger cho chị
+dev	messages	doc	messages#590	vvvvvevvvvv	mình vừa gửi địa chỉ email cho cả nhóm rồi chứ
+dev	messages	doc	messages#591	vvvvvvevvev	mình vừa gửi đường dẫn tải app vào nhóm chat nhé
+dev	messages	doc	messages#592	vvvvvvevevv	mình vừa gửi đường dẫn tải app qua Messenger cho chị
+dev	messages	doc	messages#593	vvvvvvevvvvv	mình vừa gửi đường dẫn tải app cho cả nhóm rồi chứ
+dev	messages	doc	messages#594	vvvvvvvvev	mình vừa gửi mã đơn hàng vào nhóm chat nhé
+dev	messages	doc	messages#595	vvvvvvvevv	mình vừa gửi mã đơn hàng qua Messenger cho chị
+dev	messages	doc	messages#596	vvvvvvvvvvv	mình vừa gửi mã đơn hàng cho cả nhóm rồi chứ
+dev	messages	doc	messages#597	vvvvvvvvvvev	mình vừa gửi lịch làm việc tuần sau vào nhóm chat nhé
+dev	messages	doc	messages#598	vvvvvvvvvevv	mình vừa gửi lịch làm việc tuần sau qua Messenger cho chị
+dev	messages	doc	messages#599	vvvvvvvvvvvvv	mình vừa gửi lịch làm việc tuần sau cho cả nhóm rồi chứ
+dev	messages	doc	messages#600	vvvvvvvvvev	mình vừa gửi ảnh chụp màn hình vào nhóm chat nhé
+dev	messages	doc	messages#601	vvvvvvvvevv	mình vừa gửi ảnh chụp màn hình qua Messenger cho chị
+dev	messages	doc	messages#602	vvvvvvvvvvvv	mình vừa gửi ảnh chụp màn hình cho cả nhóm rồi chứ
+dev	messages	doc	messages#603	vvvvvvevvev	em sẽ gửi lại địa chỉ email vào nhóm chat nhé
+dev	messages	doc	messages#604	vvvvvvevevv	em sẽ gửi lại địa chỉ email qua Messenger cho chị
+dev	messages	doc	messages#605	vvvvvvevvvvv	em sẽ gửi lại địa chỉ email cho cả nhóm rồi chứ
+dev	messages	doc	messages#606	vvvvvvvevvev	em sẽ gửi lại đường dẫn tải app vào nhóm chat nhé
+dev	messages	doc	messages#607	vvvvvvvevevv	em sẽ gửi lại đường dẫn tải app qua Messenger cho chị
+dev	messages	doc	messages#608	vvvvvvvevvvvv	em sẽ gửi lại đường dẫn tải app cho cả nhóm rồi chứ
+dev	messages	doc	messages#609	vvvvvvvvvev	em sẽ gửi lại mã đơn hàng vào nhóm chat nhé
+dev	messages	doc	messages#610	vvvvvvvvevv	em sẽ gửi lại mã đơn hàng qua Messenger cho chị
+dev	messages	doc	messages#611	vvvvvvvvvvvv	em sẽ gửi lại mã đơn hàng cho cả nhóm rồi chứ
+dev	messages	doc	messages#612	vvvvvvvvvvvev	em sẽ gửi lại lịch làm việc tuần sau vào nhóm chat nhé
+dev	messages	doc	messages#613	vvvvvvvvvvevv	em sẽ gửi lại lịch làm việc tuần sau qua Messenger cho chị
+dev	messages	doc	messages#614	vvvvvvvvvvvvvv	em sẽ gửi lại lịch làm việc tuần sau cho cả nhóm rồi chứ
+dev	messages	doc	messages#615	vvvvvvvvvvev	em sẽ gửi lại ảnh chụp màn hình vào nhóm chat nhé
+dev	messages	doc	messages#616	vvvvvvvvvevv	em sẽ gửi lại ảnh chụp màn hình qua Messenger cho chị
+dev	messages	doc	messages#617	vvvvvvvvvvvvv	em sẽ gửi lại ảnh chụp màn hình cho cả nhóm rồi chứ
+dev	messages	doc	messages#618	vvvvvvevvev	anh đã chia sẻ địa chỉ email vào nhóm chat nhé
+dev	messages	doc	messages#619	vvvvvvevevv	anh đã chia sẻ địa chỉ email qua Messenger cho chị
+dev	messages	doc	messages#620	vvvvvvevvvvv	anh đã chia sẻ địa chỉ email cho cả nhóm rồi chứ
+dev	messages	doc	messages#621	vvvvvvvevvev	anh đã chia sẻ đường dẫn tải app vào nhóm chat nhé
+dev	messages	doc	messages#622	vvvvvvvevevv	anh đã chia sẻ đường dẫn tải app qua Messenger cho chị
+dev	messages	doc	messages#623	vvvvvvvevvvvv	anh đã chia sẻ đường dẫn tải app cho cả nhóm rồi chứ
+dev	messages	doc	messages#624	vvvvvvvvvev	anh đã chia sẻ mã đơn hàng vào nhóm chat nhé
+dev	messages	doc	messages#625	vvvvvvvvevv	anh đã chia sẻ mã đơn hàng qua Messenger cho chị
+dev	messages	doc	messages#626	vvvvvvvvvvvv	anh đã chia sẻ mã đơn hàng cho cả nhóm rồi chứ
+dev	messages	doc	messages#627	vvvvvvvvvvvev	anh đã chia sẻ lịch làm việc tuần sau vào nhóm chat nhé
+dev	messages	doc	messages#628	vvvvvvvvvvevv	anh đã chia sẻ lịch làm việc tuần sau qua Messenger cho chị
+dev	messages	doc	messages#629	vvvvvvvvvvvvvv	anh đã chia sẻ lịch làm việc tuần sau cho cả nhóm rồi chứ
+dev	messages	doc	messages#630	vvvvvvvvvvev	anh đã chia sẻ ảnh chụp màn hình vào nhóm chat nhé
+dev	messages	doc	messages#631	vvvvvvvvvevv	anh đã chia sẻ ảnh chụp màn hình qua Messenger cho chị
+dev	messages	doc	messages#632	vvvvvvvvvvvvv	anh đã chia sẻ ảnh chụp màn hình cho cả nhóm rồi chứ
+dev	messages	doc	messages#633	vvvvvevvev	bạn nhớ gửi địa chỉ email vào nhóm chat nhé
+dev	messages	doc	messages#634	vvvvvevevv	bạn nhớ gửi địa chỉ email qua Messenger cho chị
+dev	messages	doc	messages#635	vvvvvevvvvv	bạn nhớ gửi địa chỉ email cho cả nhóm rồi chứ
+dev	messages	doc	messages#636	vvvvvvevvev	bạn nhớ gửi đường dẫn tải app vào nhóm chat nhé
+dev	messages	doc	messages#637	vvvvvvevevv	bạn nhớ gửi đường dẫn tải app qua Messenger cho chị
+dev	messages	doc	messages#638	vvvvvvevvvvv	bạn nhớ gửi đường dẫn tải app cho cả nhóm rồi chứ
+dev	messages	doc	messages#639	vvvvvvvvev	bạn nhớ gửi mã đơn hàng vào nhóm chat nhé
+dev	messages	doc	messages#640	vvvvvvvevv	bạn nhớ gửi mã đơn hàng qua Messenger cho chị
+dev	messages	doc	messages#641	vvvvvvvvvvv	bạn nhớ gửi mã đơn hàng cho cả nhóm rồi chứ
+dev	messages	doc	messages#642	vvvvvvvvvvev	bạn nhớ gửi lịch làm việc tuần sau vào nhóm chat nhé
+dev	messages	doc	messages#643	vvvvvvvvvevv	bạn nhớ gửi lịch làm việc tuần sau qua Messenger cho chị
+dev	messages	doc	messages#644	vvvvvvvvvvvvv	bạn nhớ gửi lịch làm việc tuần sau cho cả nhóm rồi chứ
+dev	messages	doc	messages#645	vvvvvvvvvev	bạn nhớ gửi ảnh chụp màn hình vào nhóm chat nhé
+dev	messages	doc	messages#646	vvvvvvvvevv	bạn nhớ gửi ảnh chụp màn hình qua Messenger cho chị
+dev	messages	doc	messages#647	vvvvvvvvvvvv	bạn nhớ gửi ảnh chụp màn hình cho cả nhóm rồi chứ
+dev	english	doc	english#648	eeeeeeeee	please check the input method before the next release
+dev	english	doc	english#649	eeeeeeeee	please check the input method after the build finishes
+dev	english	doc	english#650	eeeeeeeee	please check the input method when you have time
+dev	english	doc	english#651	eeeeeeeee	please check the settings page before the next release
+dev	english	doc	english#652	eeeeeeeee	please check the settings page after the build finishes
+dev	english	doc	english#653	eeeeeeeee	please check the settings page when you have time
+dev	english	doc	english#654	eeeeeeeeee	please check the new search bar before the next release
+dev	english	doc	english#655	eeeeeeeeee	please check the new search bar after the build finishes
+dev	english	doc	english#656	eeeeeeeeee	please check the new search bar when you have time
+dev	english	doc	english#657	eeeeeeeee	please check this small change before the next release
+dev	english	doc	english#658	eeeeeeeee	please check this small change after the build finishes
+dev	english	doc	english#659	eeeeeeeee	please check this small change when you have time
+dev	english	doc	english#660	eeeeeeeee	please check our error messages before the next release
+dev	english	doc	english#661	eeeeeeeee	please check our error messages after the build finishes
+dev	english	doc	english#662	eeeeeeeee	please check our error messages when you have time
+dev	english	doc	english#663	eeeeeeeeeee	we need to test the input method before the next release
+dev	english	doc	english#664	eeeeeeeeeee	we need to test the input method after the build finishes
+dev	english	doc	english#665	eeeeeeeeeee	we need to test the input method when you have time
+dev	english	doc	english#666	eeeeeeeeeee	we need to test the settings page before the next release
+dev	english	doc	english#667	eeeeeeeeeee	we need to test the settings page after the build finishes
+dev	english	doc	english#668	eeeeeeeeeee	we need to test the settings page when you have time
+dev	english	doc	english#669	eeeeeeeeeeee	we need to test the new search bar before the next release
+dev	english	doc	english#670	eeeeeeeeeeee	we need to test the new search bar after the build finishes
+dev	english	doc	english#671	eeeeeeeeeeee	we need to test the new search bar when you have time
+dev	english	doc	english#672	eeeeeeeeeee	we need to test this small change before the next release
+dev	english	doc	english#673	eeeeeeeeeee	we need to test this small change after the build finishes
+dev	english	doc	english#674	eeeeeeeeeee	we need to test this small change when you have time
+dev	english	doc	english#675	eeeeeeeeeee	we need to test our error messages before the next release
+dev	english	doc	english#676	eeeeeeeeeee	we need to test our error messages after the build finishes
+dev	english	doc	english#677	eeeeeeeeeee	we need to test our error messages when you have time
+dev	english	doc	english#678	eeeeeeeeee	can you review the input method before the next release
+dev	english	doc	english#679	eeeeeeeeee	can you review the input method after the build finishes
+dev	english	doc	english#680	eeeeeeeeee	can you review the input method when you have time
+dev	english	doc	english#681	eeeeeeeeee	can you review the settings page before the next release
+dev	english	doc	english#682	eeeeeeeeee	can you review the settings page after the build finishes
+dev	english	doc	english#683	eeeeeeeeee	can you review the settings page when you have time
+dev	english	doc	english#684	eeeeeeeeeee	can you review the new search bar before the next release
+dev	english	doc	english#685	eeeeeeeeeee	can you review the new search bar after the build finishes
+dev	english	doc	english#686	eeeeeeeeeee	can you review the new search bar when you have time
+dev	english	doc	english#687	eeeeeeeeee	can you review this small change before the next release
+dev	english	doc	english#688	eeeeeeeeee	can you review this small change after the build finishes
+dev	english	doc	english#689	eeeeeeeeee	can you review this small change when you have time
+dev	english	doc	english#690	eeeeeeeeee	can you review our error messages before the next release
+dev	english	doc	english#691	eeeeeeeeee	can you review our error messages after the build finishes
+dev	english	doc	english#692	eeeeeeeeee	can you review our error messages when you have time
+dev	english	doc	english#693	eeeeeeeeee	let us update the input method before the next release
+dev	english	doc	english#694	eeeeeeeeee	let us update the input method after the build finishes
+dev	english	doc	english#695	eeeeeeeeee	let us update the input method when you have time
+dev	english	doc	english#696	eeeeeeeeee	let us update the settings page before the next release
+dev	english	doc	english#697	eeeeeeeeee	let us update the settings page after the build finishes
+dev	english	doc	english#698	eeeeeeeeee	let us update the settings page when you have time
+dev	english	doc	english#699	eeeeeeeeeee	let us update the new search bar before the next release
+dev	english	doc	english#700	eeeeeeeeeee	let us update the new search bar after the build finishes
+dev	english	doc	english#701	eeeeeeeeeee	let us update the new search bar when you have time
+dev	english	doc	english#702	eeeeeeeeee	let us update this small change before the next release
+dev	english	doc	english#703	eeeeeeeeee	let us update this small change after the build finishes
+dev	english	doc	english#704	eeeeeeeeee	let us update this small change when you have time
+dev	english	doc	english#705	eeeeeeeeee	let us update our error messages before the next release
+dev	english	doc	english#706	eeeeeeeeee	let us update our error messages after the build finishes
+dev	english	doc	english#707	eeeeeeeeee	let us update our error messages when you have time
+dev	files	doc	files#708	vvvcvvvvv	đường dẫn tới ~/.config/fcitx5/profile trong thư mục hiện tại
+dev	files	doc	files#709	vvvcvvev	đường dẫn tới ~/.config/fcitx5/profile khi chạy script này
+dev	files	doc	files#710	vvvcvvvvv	đường dẫn tới ~/.config/fcitx5/profile sau lần cài đặt trước
+dev	files	doc	files#711	vvvcvvvvv	đường dẫn tới /usr/bin/python3 trong thư mục hiện tại
+dev	files	doc	files#712	vvvcvvev	đường dẫn tới /usr/bin/python3 khi chạy script này
+dev	files	doc	files#713	vvvcvvvvv	đường dẫn tới /usr/bin/python3 sau lần cài đặt trước
+dev	files	doc	files#714	vvvcvvvvv	đường dẫn tới ./src/main.rs trong thư mục hiện tại
+dev	files	doc	files#715	vvvcvvev	đường dẫn tới ./src/main.rs khi chạy script này
+dev	files	doc	files#716	vvvcvvvvv	đường dẫn tới ./src/main.rs sau lần cài đặt trước
+dev	files	doc	files#717	vvvcvvvvv	đường dẫn tới docs/index.html trong thư mục hiện tại
+dev	files	doc	files#718	vvvcvvev	đường dẫn tới docs/index.html khi chạy script này
+dev	files	doc	files#719	vvvcvvvvv	đường dẫn tới docs/index.html sau lần cài đặt trước
+dev	files	doc	files#720	vvvcvvvvv	đường dẫn tới build/CMakeCache.txt trong thư mục hiện tại
+dev	files	doc	files#721	vvvcvvev	đường dẫn tới build/CMakeCache.txt khi chạy script này
+dev	files	doc	files#722	vvvcvvvvv	đường dẫn tới build/CMakeCache.txt sau lần cài đặt trước
+dev	files	doc	files#723	vvvvcvvvvv	mình không tìm thấy ~/.config/fcitx5/profile trong thư mục hiện tại
+dev	files	doc	files#724	vvvvcvvev	mình không tìm thấy ~/.config/fcitx5/profile khi chạy script này
+dev	files	doc	files#725	vvvvcvvvvv	mình không tìm thấy ~/.config/fcitx5/profile sau lần cài đặt trước
+dev	files	doc	files#726	vvvvcvvvvv	mình không tìm thấy /usr/bin/python3 trong thư mục hiện tại
+dev	files	doc	files#727	vvvvcvvev	mình không tìm thấy /usr/bin/python3 khi chạy script này
+dev	files	doc	files#728	vvvvcvvvvv	mình không tìm thấy /usr/bin/python3 sau lần cài đặt trước
+dev	files	doc	files#729	vvvvcvvvvv	mình không tìm thấy ./src/main.rs trong thư mục hiện tại
+dev	files	doc	files#730	vvvvcvvev	mình không tìm thấy ./src/main.rs khi chạy script này
+dev	files	doc	files#731	vvvvcvvvvv	mình không tìm thấy ./src/main.rs sau lần cài đặt trước
+dev	files	doc	files#732	vvvvcvvvvv	mình không tìm thấy docs/index.html trong thư mục hiện tại
+dev	files	doc	files#733	vvvvcvvev	mình không tìm thấy docs/index.html khi chạy script này
+dev	files	doc	files#734	vvvvcvvvvv	mình không tìm thấy docs/index.html sau lần cài đặt trước
+dev	files	doc	files#735	vvvvcvvvvv	mình không tìm thấy build/CMakeCache.txt trong thư mục hiện tại
+dev	files	doc	files#736	vvvvcvvev	mình không tìm thấy build/CMakeCache.txt khi chạy script này
+dev	files	doc	files#737	vvvvcvvvvv	mình không tìm thấy build/CMakeCache.txt sau lần cài đặt trước
+dev	files	doc	files#738	vvvvcvvvvv	cần kiểm tra lại ~/.config/fcitx5/profile trong thư mục hiện tại
+dev	files	doc	files#739	vvvvcvvev	cần kiểm tra lại ~/.config/fcitx5/profile khi chạy script này
+dev	files	doc	files#740	vvvvcvvvvv	cần kiểm tra lại ~/.config/fcitx5/profile sau lần cài đặt trước
+dev	files	doc	files#741	vvvvcvvvvv	cần kiểm tra lại /usr/bin/python3 trong thư mục hiện tại
+dev	files	doc	files#742	vvvvcvvev	cần kiểm tra lại /usr/bin/python3 khi chạy script này
+dev	files	doc	files#743	vvvvcvvvvv	cần kiểm tra lại /usr/bin/python3 sau lần cài đặt trước
+dev	files	doc	files#744	vvvvcvvvvv	cần kiểm tra lại ./src/main.rs trong thư mục hiện tại
+dev	files	doc	files#745	vvvvcvvev	cần kiểm tra lại ./src/main.rs khi chạy script này
+dev	files	doc	files#746	vvvvcvvvvv	cần kiểm tra lại ./src/main.rs sau lần cài đặt trước
+dev	files	doc	files#747	vvvvcvvvvv	cần kiểm tra lại docs/index.html trong thư mục hiện tại
+dev	files	doc	files#748	vvvvcvvev	cần kiểm tra lại docs/index.html khi chạy script này
+dev	files	doc	files#749	vvvvcvvvvv	cần kiểm tra lại docs/index.html sau lần cài đặt trước
+dev	files	doc	files#750	vvvvcvvvvv	cần kiểm tra lại build/CMakeCache.txt trong thư mục hiện tại
+dev	files	doc	files#751	vvvvcvvev	cần kiểm tra lại build/CMakeCache.txt khi chạy script này
+dev	files	doc	files#752	vvvvcvvvvv	cần kiểm tra lại build/CMakeCache.txt sau lần cài đặt trước
+dev	files	doc	files#753	vvvvcvvvvv	đừng ghi đè lên ~/.config/fcitx5/profile trong thư mục hiện tại
+dev	files	doc	files#754	vvvvcvvev	đừng ghi đè lên ~/.config/fcitx5/profile khi chạy script này
+dev	files	doc	files#755	vvvvcvvvvv	đừng ghi đè lên ~/.config/fcitx5/profile sau lần cài đặt trước
+dev	files	doc	files#756	vvvvcvvvvv	đừng ghi đè lên /usr/bin/python3 trong thư mục hiện tại
+dev	files	doc	files#757	vvvvcvvev	đừng ghi đè lên /usr/bin/python3 khi chạy script này
+dev	files	doc	files#758	vvvvcvvvvv	đừng ghi đè lên /usr/bin/python3 sau lần cài đặt trước
+dev	files	doc	files#759	vvvvcvvvvv	đừng ghi đè lên ./src/main.rs trong thư mục hiện tại
+dev	files	doc	files#760	vvvvcvvev	đừng ghi đè lên ./src/main.rs khi chạy script này
+dev	files	doc	files#761	vvvvcvvvvv	đừng ghi đè lên ./src/main.rs sau lần cài đặt trước
+dev	files	doc	files#762	vvvvcvvvvv	đừng ghi đè lên docs/index.html trong thư mục hiện tại
+dev	files	doc	files#763	vvvvcvvev	đừng ghi đè lên docs/index.html khi chạy script này
+dev	files	doc	files#764	vvvvcvvvvv	đừng ghi đè lên docs/index.html sau lần cài đặt trước
+dev	files	doc	files#765	vvvvcvvvvv	đừng ghi đè lên build/CMakeCache.txt trong thư mục hiện tại
+dev	files	doc	files#766	vvvvcvvev	đừng ghi đè lên build/CMakeCache.txt khi chạy script này
+dev	files	doc	files#767	vvvvcvvvvv	đừng ghi đè lên build/CMakeCache.txt sau lần cài đặt trước
+dev	family	doc	family#768	vvvvvvvvvvv	sáng nay mẹ cho con bú rồi ra vườn tưới cây
+dev	family	doc	family#769	vvvvvvvvvvv	sáng nay mẹ cho con bú trong lúc mình nấu ăn
+dev	family	doc	family#770	vvvvvvvvvv	sáng nay mẹ cho con bú còn mình dọn phòng
+dev	family	doc	family#771	vvvvvvvvvvvv	sáng nay bố kể chuyện cổ tích rồi ra vườn tưới cây
+dev	family	doc	family#772	vvvvvvvvvvvv	sáng nay bố kể chuyện cổ tích trong lúc mình nấu ăn
+dev	family	doc	family#773	vvvvvvvvvvv	sáng nay bố kể chuyện cổ tích còn mình dọn phòng
+dev	family	doc	family#774	vvvvvvvvvvvv	sáng nay bà đọc sách cho bé rồi ra vườn tưới cây
+dev	family	doc	family#775	vvvvvvvvvvvv	sáng nay bà đọc sách cho bé trong lúc mình nấu ăn
+dev	family	doc	family#776	vvvvvvvvvvv	sáng nay bà đọc sách cho bé còn mình dọn phòng
+dev	family	doc	family#777	vvvvvvvvvvvv	sáng nay ông gọi điện hỏi thăm rồi ra vườn tưới cây
+dev	family	doc	family#778	vvvvvvvvvvvv	sáng nay ông gọi điện hỏi thăm trong lúc mình nấu ăn
+dev	family	doc	family#779	vvvvvvvvvvv	sáng nay ông gọi điện hỏi thăm còn mình dọn phòng
+dev	family	doc	family#780	vvvvvvvvvvvv	chiều hôm qua mẹ cho con bú rồi ra vườn tưới cây
+dev	family	doc	family#781	vvvvvvvvvvvv	chiều hôm qua mẹ cho con bú trong lúc mình nấu ăn
+dev	family	doc	family#782	vvvvvvvvvvv	chiều hôm qua mẹ cho con bú còn mình dọn phòng
+dev	family	doc	family#783	vvvvvvvvvvvvv	chiều hôm qua bố kể chuyện cổ tích rồi ra vườn tưới cây
+dev	family	doc	family#784	vvvvvvvvvvvvv	chiều hôm qua bố kể chuyện cổ tích trong lúc mình nấu ăn
+dev	family	doc	family#785	vvvvvvvvvvvv	chiều hôm qua bố kể chuyện cổ tích còn mình dọn phòng
+dev	family	doc	family#786	vvvvvvvvvvvvv	chiều hôm qua bà đọc sách cho bé rồi ra vườn tưới cây
+dev	family	doc	family#787	vvvvvvvvvvvvv	chiều hôm qua bà đọc sách cho bé trong lúc mình nấu ăn
+dev	family	doc	family#788	vvvvvvvvvvvv	chiều hôm qua bà đọc sách cho bé còn mình dọn phòng
+dev	family	doc	family#789	vvvvvvvvvvvvv	chiều hôm qua ông gọi điện hỏi thăm rồi ra vườn tưới cây
+dev	family	doc	family#790	vvvvvvvvvvvvv	chiều hôm qua ông gọi điện hỏi thăm trong lúc mình nấu ăn
+dev	family	doc	family#791	vvvvvvvvvvvv	chiều hôm qua ông gọi điện hỏi thăm còn mình dọn phòng
+dev	family	doc	family#792	vvvvvvvvvvvvvv	lúc trời vừa tạnh mưa mẹ cho con bú rồi ra vườn tưới cây
+dev	family	doc	family#793	vvvvvvvvvvvvvv	lúc trời vừa tạnh mưa mẹ cho con bú trong lúc mình nấu ăn
+dev	family	doc	family#794	vvvvvvvvvvvvv	lúc trời vừa tạnh mưa mẹ cho con bú còn mình dọn phòng
+dev	family	doc	family#795	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bố kể chuyện cổ tích rồi ra vườn tưới cây
+dev	family	doc	family#796	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bố kể chuyện cổ tích trong lúc mình nấu ăn
+dev	family	doc	family#797	vvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bố kể chuyện cổ tích còn mình dọn phòng
+dev	family	doc	family#798	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bà đọc sách cho bé rồi ra vườn tưới cây
+dev	family	doc	family#799	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bà đọc sách cho bé trong lúc mình nấu ăn
+dev	family	doc	family#800	vvvvvvvvvvvvvv	lúc trời vừa tạnh mưa bà đọc sách cho bé còn mình dọn phòng
+dev	family	doc	family#801	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa ông gọi điện hỏi thăm rồi ra vườn tưới cây
+dev	family	doc	family#802	vvvvvvvvvvvvvvv	lúc trời vừa tạnh mưa ông gọi điện hỏi thăm trong lúc mình nấu ăn
+dev	family	doc	family#803	vvvvvvvvvvvvvv	lúc trời vừa tạnh mưa ông gọi điện hỏi thăm còn mình dọn phòng
+dev	family	doc	family#804	vvvvvvvvvvvvv	trước khi đi ngủ mẹ cho con bú rồi ra vườn tưới cây
+dev	family	doc	family#805	vvvvvvvvvvvvv	trước khi đi ngủ mẹ cho con bú trong lúc mình nấu ăn
+dev	family	doc	family#806	vvvvvvvvvvvv	trước khi đi ngủ mẹ cho con bú còn mình dọn phòng
+dev	family	doc	family#807	vvvvvvvvvvvvvv	trước khi đi ngủ bố kể chuyện cổ tích rồi ra vườn tưới cây
+dev	family	doc	family#808	vvvvvvvvvvvvvv	trước khi đi ngủ bố kể chuyện cổ tích trong lúc mình nấu ăn
+dev	family	doc	family#809	vvvvvvvvvvvvv	trước khi đi ngủ bố kể chuyện cổ tích còn mình dọn phòng
+dev	family	doc	family#810	vvvvvvvvvvvvvv	trước khi đi ngủ bà đọc sách cho bé rồi ra vườn tưới cây
+dev	family	doc	family#811	vvvvvvvvvvvvvv	trước khi đi ngủ bà đọc sách cho bé trong lúc mình nấu ăn
+dev	family	doc	family#812	vvvvvvvvvvvvv	trước khi đi ngủ bà đọc sách cho bé còn mình dọn phòng
+dev	family	doc	family#813	vvvvvvvvvvvvvv	trước khi đi ngủ ông gọi điện hỏi thăm rồi ra vườn tưới cây
+dev	family	doc	family#814	vvvvvvvvvvvvvv	trước khi đi ngủ ông gọi điện hỏi thăm trong lúc mình nấu ăn
+dev	family	doc	family#815	vvvvvvvvvvvvv	trước khi đi ngủ ông gọi điện hỏi thăm còn mình dọn phòng
+dev	tools	doc	tools#816	vvvvvccvvvv	trên máy của mình chạy git status thì thấy lỗi này
+dev	tools	doc	tools#817	vvvvvccvvvvv	trên máy của mình chạy git status vẫn hoạt động bình thường
+dev	tools	doc	tools#818	vvvvvccvvvvv	trên máy của mình chạy git status rồi xem lại kết quả
+dev	tools	doc	tools#819	vvvvvcccvvvv	trên máy của mình gõ docker compose up thì thấy lỗi này
+dev	tools	doc	tools#820	vvvvvcccvvvvv	trên máy của mình gõ docker compose up vẫn hoạt động bình thường
+dev	tools	doc	tools#821	vvvvvcccvvvvv	trên máy của mình gõ docker compose up rồi xem lại kết quả
+dev	tools	doc	tools#822	vvvvvcccvvvv	trên máy của mình thử cargo build --release thì thấy lỗi này
+dev	tools	doc	tools#823	vvvvvcccvvvvv	trên máy của mình thử cargo build --release vẫn hoạt động bình thường
+dev	tools	doc	tools#824	vvvvvcccvvvvv	trên máy của mình thử cargo build --release rồi xem lại kết quả
+dev	tools	doc	tools#825	vvvvvcccvvvv	trên máy của mình dùng git diff --stat thì thấy lỗi này
+dev	tools	doc	tools#826	vvvvvcccvvvvv	trên máy của mình dùng git diff --stat vẫn hoạt động bình thường
+dev	tools	doc	tools#827	vvvvvcccvvvvv	trên máy của mình dùng git diff --stat rồi xem lại kết quả
+dev	tools	doc	tools#828	vvvvvcccvvvv	trên máy của mình gọi npm run build thì thấy lỗi này
+dev	tools	doc	tools#829	vvvvvcccvvvvv	trên máy của mình gọi npm run build vẫn hoạt động bình thường
+dev	tools	doc	tools#830	vvvvvcccvvvvv	trên máy của mình gọi npm run build rồi xem lại kết quả
+dev	tools	doc	tools#831	vvvevccvvvv	ở môi trường staging chạy git status thì thấy lỗi này
+dev	tools	doc	tools#832	vvvevccvvvvv	ở môi trường staging chạy git status vẫn hoạt động bình thường
+dev	tools	doc	tools#833	vvvevccvvvvv	ở môi trường staging chạy git status rồi xem lại kết quả
+dev	tools	doc	tools#834	vvvevcccvvvv	ở môi trường staging gõ docker compose up thì thấy lỗi này
+dev	tools	doc	tools#835	vvvevcccvvvvv	ở môi trường staging gõ docker compose up vẫn hoạt động bình thường
+dev	tools	doc	tools#836	vvvevcccvvvvv	ở môi trường staging gõ docker compose up rồi xem lại kết quả
+dev	tools	doc	tools#837	vvvevcccvvvv	ở môi trường staging thử cargo build --release thì thấy lỗi này
+dev	tools	doc	tools#838	vvvevcccvvvvv	ở môi trường staging thử cargo build --release vẫn hoạt động bình thường
+dev	tools	doc	tools#839	vvvevcccvvvvv	ở môi trường staging thử cargo build --release rồi xem lại kết quả
+dev	tools	doc	tools#840	vvvevcccvvvv	ở môi trường staging dùng git diff --stat thì thấy lỗi này
+dev	tools	doc	tools#841	vvvevcccvvvvv	ở môi trường staging dùng git diff --stat vẫn hoạt động bình thường
+dev	tools	doc	tools#842	vvvevcccvvvvv	ở môi trường staging dùng git diff --stat rồi xem lại kết quả
+dev	tools	doc	tools#843	vvvevcccvvvv	ở môi trường staging gọi npm run build thì thấy lỗi này
+dev	tools	doc	tools#844	vvvevcccvvvvv	ở môi trường staging gọi npm run build vẫn hoạt động bình thường
+dev	tools	doc	tools#845	vvvevcccvvvvv	ở môi trường staging gọi npm run build rồi xem lại kết quả
+dev	tools	doc	tools#846	vvvevccvvvv	trong cửa sổ terminal chạy git status thì thấy lỗi này
+dev	tools	doc	tools#847	vvvevccvvvvv	trong cửa sổ terminal chạy git status vẫn hoạt động bình thường
+dev	tools	doc	tools#848	vvvevccvvvvv	trong cửa sổ terminal chạy git status rồi xem lại kết quả
+dev	tools	doc	tools#849	vvvevcccvvvv	trong cửa sổ terminal gõ docker compose up thì thấy lỗi này
+dev	tools	doc	tools#850	vvvevcccvvvvv	trong cửa sổ terminal gõ docker compose up vẫn hoạt động bình thường
+dev	tools	doc	tools#851	vvvevcccvvvvv	trong cửa sổ terminal gõ docker compose up rồi xem lại kết quả
+dev	tools	doc	tools#852	vvvevcccvvvv	trong cửa sổ terminal thử cargo build --release thì thấy lỗi này
+dev	tools	doc	tools#853	vvvevcccvvvvv	trong cửa sổ terminal thử cargo build --release vẫn hoạt động bình thường
+dev	tools	doc	tools#854	vvvevcccvvvvv	trong cửa sổ terminal thử cargo build --release rồi xem lại kết quả
+dev	tools	doc	tools#855	vvvevcccvvvv	trong cửa sổ terminal dùng git diff --stat thì thấy lỗi này
+dev	tools	doc	tools#856	vvvevcccvvvvv	trong cửa sổ terminal dùng git diff --stat vẫn hoạt động bình thường
+dev	tools	doc	tools#857	vvvevcccvvvvv	trong cửa sổ terminal dùng git diff --stat rồi xem lại kết quả
+dev	tools	doc	tools#858	vvvevcccvvvv	trong cửa sổ terminal gọi npm run build thì thấy lỗi này
+dev	tools	doc	tools#859	vvvevcccvvvvv	trong cửa sổ terminal gọi npm run build vẫn hoạt động bình thường
+dev	tools	doc	tools#860	vvvevcccvvvvv	trong cửa sổ terminal gọi npm run build rồi xem lại kết quả
+dev	tools	doc	tools#861	vvvvvccvvvv	sau khi đổi nhánh chạy git status thì thấy lỗi này
+dev	tools	doc	tools#862	vvvvvccvvvvv	sau khi đổi nhánh chạy git status vẫn hoạt động bình thường
+dev	tools	doc	tools#863	vvvvvccvvvvv	sau khi đổi nhánh chạy git status rồi xem lại kết quả
+dev	tools	doc	tools#864	vvvvvcccvvvv	sau khi đổi nhánh gõ docker compose up thì thấy lỗi này
+dev	tools	doc	tools#865	vvvvvcccvvvvv	sau khi đổi nhánh gõ docker compose up vẫn hoạt động bình thường
+dev	tools	doc	tools#866	vvvvvcccvvvvv	sau khi đổi nhánh gõ docker compose up rồi xem lại kết quả
+dev	tools	doc	tools#867	vvvvvcccvvvv	sau khi đổi nhánh thử cargo build --release thì thấy lỗi này
+dev	tools	doc	tools#868	vvvvvcccvvvvv	sau khi đổi nhánh thử cargo build --release vẫn hoạt động bình thường
+dev	tools	doc	tools#869	vvvvvcccvvvvv	sau khi đổi nhánh thử cargo build --release rồi xem lại kết quả
+dev	tools	doc	tools#870	vvvvvcccvvvv	sau khi đổi nhánh dùng git diff --stat thì thấy lỗi này
+dev	tools	doc	tools#871	vvvvvcccvvvvv	sau khi đổi nhánh dùng git diff --stat vẫn hoạt động bình thường
+dev	tools	doc	tools#872	vvvvvcccvvvvv	sau khi đổi nhánh dùng git diff --stat rồi xem lại kết quả
+dev	tools	doc	tools#873	vvvvvcccvvvv	sau khi đổi nhánh gọi npm run build thì thấy lỗi này
+dev	tools	doc	tools#874	vvvvvcccvvvvv	sau khi đổi nhánh gọi npm run build vẫn hoạt động bình thường
+dev	tools	doc	tools#875	vvvvvcccvvvvv	sau khi đổi nhánh gọi npm run build rồi xem lại kết quả
+test	shop	doc	shop#876	vvvvvvvvvvvvvv	chị có thể cho em biết đơn hàng này còn được bảo hành không
+test	shop	doc	shop#877	vvvvvvvvvvvvvvvv	chị có thể cho em biết đơn hàng này có hỗ trợ giao tận nơi không
+test	shop	doc	shop#878	vvvvvvvvvvvvvvvv	chị có thể cho em biết đơn hàng này đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#879	vvvvvvvvvvvvvvv	chị có thể cho em biết chiếc bàn phím đó còn được bảo hành không
+test	shop	doc	shop#880	vvvvvvvvvvvvvvvvv	chị có thể cho em biết chiếc bàn phím đó có hỗ trợ giao tận nơi không
+test	shop	doc	shop#881	vvvvvvvvvvvvvvvvv	chị có thể cho em biết chiếc bàn phím đó đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#882	vvvvvvvvvvvvvvv	chị có thể cho em biết mẫu tai nghe mới còn được bảo hành không
+test	shop	doc	shop#883	vvvvvvvvvvvvvvvvv	chị có thể cho em biết mẫu tai nghe mới có hỗ trợ giao tận nơi không
+test	shop	doc	shop#884	vvvvvvvvvvvvvvvvv	chị có thể cho em biết mẫu tai nghe mới đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#885	vvvvvvvvvvvvvvvv	chị có thể cho em biết sản phẩm đang giảm giá còn được bảo hành không
+test	shop	doc	shop#886	vvvvvvvvvvvvvvvvvv	chị có thể cho em biết sản phẩm đang giảm giá có hỗ trợ giao tận nơi không
+test	shop	doc	shop#887	vvvvvvvvvvvvvvvvvv	chị có thể cho em biết sản phẩm đang giảm giá đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#888	vvvvvvvvvvv	tôi muốn hỏi đơn hàng này còn được bảo hành không
+test	shop	doc	shop#889	vvvvvvvvvvvvv	tôi muốn hỏi đơn hàng này có hỗ trợ giao tận nơi không
+test	shop	doc	shop#890	vvvvvvvvvvvvv	tôi muốn hỏi đơn hàng này đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#891	vvvvvvvvvvvv	tôi muốn hỏi chiếc bàn phím đó còn được bảo hành không
+test	shop	doc	shop#892	vvvvvvvvvvvvvv	tôi muốn hỏi chiếc bàn phím đó có hỗ trợ giao tận nơi không
+test	shop	doc	shop#893	vvvvvvvvvvvvvv	tôi muốn hỏi chiếc bàn phím đó đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#894	vvvvvvvvvvvv	tôi muốn hỏi mẫu tai nghe mới còn được bảo hành không
+test	shop	doc	shop#895	vvvvvvvvvvvvvv	tôi muốn hỏi mẫu tai nghe mới có hỗ trợ giao tận nơi không
+test	shop	doc	shop#896	vvvvvvvvvvvvvv	tôi muốn hỏi mẫu tai nghe mới đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#897	vvvvvvvvvvvvv	tôi muốn hỏi sản phẩm đang giảm giá còn được bảo hành không
+test	shop	doc	shop#898	vvvvvvvvvvvvvvv	tôi muốn hỏi sản phẩm đang giảm giá có hỗ trợ giao tận nơi không
+test	shop	doc	shop#899	vvvvvvvvvvvvvvv	tôi muốn hỏi sản phẩm đang giảm giá đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#900	vvvvvvvvvvvv	cho mình hỏi thêm đơn hàng này còn được bảo hành không
+test	shop	doc	shop#901	vvvvvvvvvvvvvv	cho mình hỏi thêm đơn hàng này có hỗ trợ giao tận nơi không
+test	shop	doc	shop#902	vvvvvvvvvvvvvv	cho mình hỏi thêm đơn hàng này đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#903	vvvvvvvvvvvvv	cho mình hỏi thêm chiếc bàn phím đó còn được bảo hành không
+test	shop	doc	shop#904	vvvvvvvvvvvvvvv	cho mình hỏi thêm chiếc bàn phím đó có hỗ trợ giao tận nơi không
+test	shop	doc	shop#905	vvvvvvvvvvvvvvv	cho mình hỏi thêm chiếc bàn phím đó đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#906	vvvvvvvvvvvvv	cho mình hỏi thêm mẫu tai nghe mới còn được bảo hành không
+test	shop	doc	shop#907	vvvvvvvvvvvvvvv	cho mình hỏi thêm mẫu tai nghe mới có hỗ trợ giao tận nơi không
+test	shop	doc	shop#908	vvvvvvvvvvvvvvv	cho mình hỏi thêm mẫu tai nghe mới đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#909	vvvvvvvvvvvvvv	cho mình hỏi thêm sản phẩm đang giảm giá còn được bảo hành không
+test	shop	doc	shop#910	vvvvvvvvvvvvvvvv	cho mình hỏi thêm sản phẩm đang giảm giá có hỗ trợ giao tận nơi không
+test	shop	doc	shop#911	vvvvvvvvvvvvvvvv	cho mình hỏi thêm sản phẩm đang giảm giá đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#912	vvvvvvvvvvvvv	bạn kiểm tra giúp xem đơn hàng này còn được bảo hành không
+test	shop	doc	shop#913	vvvvvvvvvvvvvvv	bạn kiểm tra giúp xem đơn hàng này có hỗ trợ giao tận nơi không
+test	shop	doc	shop#914	vvvvvvvvvvvvvvv	bạn kiểm tra giúp xem đơn hàng này đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#915	vvvvvvvvvvvvvv	bạn kiểm tra giúp xem chiếc bàn phím đó còn được bảo hành không
+test	shop	doc	shop#916	vvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem chiếc bàn phím đó có hỗ trợ giao tận nơi không
+test	shop	doc	shop#917	vvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem chiếc bàn phím đó đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#918	vvvvvvvvvvvvvv	bạn kiểm tra giúp xem mẫu tai nghe mới còn được bảo hành không
+test	shop	doc	shop#919	vvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem mẫu tai nghe mới có hỗ trợ giao tận nơi không
+test	shop	doc	shop#920	vvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem mẫu tai nghe mới đã bao gồm phí vận chuyển chưa
+test	shop	doc	shop#921	vvvvvvvvvvvvvvv	bạn kiểm tra giúp xem sản phẩm đang giảm giá còn được bảo hành không
+test	shop	doc	shop#922	vvvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem sản phẩm đang giảm giá có hỗ trợ giao tận nơi không
+test	shop	doc	shop#923	vvvvvvvvvvvvvvvvv	bạn kiểm tra giúp xem sản phẩm đang giảm giá đã bao gồm phí vận chuyển chưa
+test	tickets	doc	tickets#924	vvvvvvvevvvvvve	theo phản hồi của khách hàng nút submit không hoạt động ngay khi chuyển tab
+test	tickets	doc	tickets#925	vvvvvvvevvvvvvv	theo phản hồi của khách hàng nút submit không hoạt động sau khoảng mười giây
+test	tickets	doc	tickets#926	vvvvvvvevvvvvvvvvv	theo phản hồi của khách hàng nút submit không hoạt động kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#927	vvvvvvvvvvvvvvve	theo phản hồi của khách hàng ô tìm kiếm bị mất chữ ngay khi chuyển tab
+test	tickets	doc	tickets#928	vvvvvvvvvvvvvvvv	theo phản hồi của khách hàng ô tìm kiếm bị mất chữ sau khoảng mười giây
+test	tickets	doc	tickets#929	vvvvvvvvvvvvvvvvvvv	theo phản hồi của khách hàng ô tìm kiếm bị mất chữ kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#930	vvvvvvvevvvvvve	theo phản hồi của khách hàng bảng dashboard hiển thị sai ngay khi chuyển tab
+test	tickets	doc	tickets#931	vvvvvvvevvvvvvv	theo phản hồi của khách hàng bảng dashboard hiển thị sai sau khoảng mười giây
+test	tickets	doc	tickets#932	vvvvvvvevvvvvvvvvv	theo phản hồi của khách hàng bảng dashboard hiển thị sai kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#933	vvvvvvvvvvvvve	theo phản hồi của khách hàng thanh cuộn biến mất ngay khi chuyển tab
+test	tickets	doc	tickets#934	vvvvvvvvvvvvvv	theo phản hồi của khách hàng thanh cuộn biến mất sau khoảng mười giây
+test	tickets	doc	tickets#935	vvvvvvvvvvvvvvvvv	theo phản hồi của khách hàng thanh cuộn biến mất kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#936	vvvvvvevvvvvve	theo phản hồi của khách hàng video dừng đột ngột ngay khi chuyển tab
+test	tickets	doc	tickets#937	vvvvvvevvvvvvv	theo phản hồi của khách hàng video dừng đột ngột sau khoảng mười giây
+test	tickets	doc	tickets#938	vvvvvvevvvvvvvvvv	theo phản hồi của khách hàng video dừng đột ngột kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#939	vvvvvvvevvvvvve	trong bản thử nghiệm hôm nay nút submit không hoạt động ngay khi chuyển tab
+test	tickets	doc	tickets#940	vvvvvvvevvvvvvv	trong bản thử nghiệm hôm nay nút submit không hoạt động sau khoảng mười giây
+test	tickets	doc	tickets#941	vvvvvvvevvvvvvvvvv	trong bản thử nghiệm hôm nay nút submit không hoạt động kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#942	vvvvvvvvvvvvvvve	trong bản thử nghiệm hôm nay ô tìm kiếm bị mất chữ ngay khi chuyển tab
+test	tickets	doc	tickets#943	vvvvvvvvvvvvvvvv	trong bản thử nghiệm hôm nay ô tìm kiếm bị mất chữ sau khoảng mười giây
+test	tickets	doc	tickets#944	vvvvvvvvvvvvvvvvvvv	trong bản thử nghiệm hôm nay ô tìm kiếm bị mất chữ kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#945	vvvvvvvevvvvvve	trong bản thử nghiệm hôm nay bảng dashboard hiển thị sai ngay khi chuyển tab
+test	tickets	doc	tickets#946	vvvvvvvevvvvvvv	trong bản thử nghiệm hôm nay bảng dashboard hiển thị sai sau khoảng mười giây
+test	tickets	doc	tickets#947	vvvvvvvevvvvvvvvvv	trong bản thử nghiệm hôm nay bảng dashboard hiển thị sai kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#948	vvvvvvvvvvvvve	trong bản thử nghiệm hôm nay thanh cuộn biến mất ngay khi chuyển tab
+test	tickets	doc	tickets#949	vvvvvvvvvvvvvv	trong bản thử nghiệm hôm nay thanh cuộn biến mất sau khoảng mười giây
+test	tickets	doc	tickets#950	vvvvvvvvvvvvvvvvv	trong bản thử nghiệm hôm nay thanh cuộn biến mất kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#951	vvvvvvevvvvvve	trong bản thử nghiệm hôm nay video dừng đột ngột ngay khi chuyển tab
+test	tickets	doc	tickets#952	vvvvvvevvvvvvv	trong bản thử nghiệm hôm nay video dừng đột ngột sau khoảng mười giây
+test	tickets	doc	tickets#953	vvvvvvevvvvvvvvvv	trong bản thử nghiệm hôm nay video dừng đột ngột kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#954	vvvvvvevvvvvve	trên thiết bị di động nút submit không hoạt động ngay khi chuyển tab
+test	tickets	doc	tickets#955	vvvvvvevvvvvvv	trên thiết bị di động nút submit không hoạt động sau khoảng mười giây
+test	tickets	doc	tickets#956	vvvvvvevvvvvvvvvv	trên thiết bị di động nút submit không hoạt động kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#957	vvvvvvvvvvvvvve	trên thiết bị di động ô tìm kiếm bị mất chữ ngay khi chuyển tab
+test	tickets	doc	tickets#958	vvvvvvvvvvvvvvv	trên thiết bị di động ô tìm kiếm bị mất chữ sau khoảng mười giây
+test	tickets	doc	tickets#959	vvvvvvvvvvvvvvvvvv	trên thiết bị di động ô tìm kiếm bị mất chữ kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#960	vvvvvvevvvvvve	trên thiết bị di động bảng dashboard hiển thị sai ngay khi chuyển tab
+test	tickets	doc	tickets#961	vvvvvvevvvvvvv	trên thiết bị di động bảng dashboard hiển thị sai sau khoảng mười giây
+test	tickets	doc	tickets#962	vvvvvvevvvvvvvvvv	trên thiết bị di động bảng dashboard hiển thị sai kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#963	vvvvvvvvvvvve	trên thiết bị di động thanh cuộn biến mất ngay khi chuyển tab
+test	tickets	doc	tickets#964	vvvvvvvvvvvvv	trên thiết bị di động thanh cuộn biến mất sau khoảng mười giây
+test	tickets	doc	tickets#965	vvvvvvvvvvvvvvvv	trên thiết bị di động thanh cuộn biến mất kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#966	vvvvvevvvvvve	trên thiết bị di động video dừng đột ngột ngay khi chuyển tab
+test	tickets	doc	tickets#967	vvvvvevvvvvvv	trên thiết bị di động video dừng đột ngột sau khoảng mười giây
+test	tickets	doc	tickets#968	vvvvvevvvvvvvvvv	trên thiết bị di động video dừng đột ngột kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#969	vvvvvvevvvvvve	khi kết nối mạng yếu nút submit không hoạt động ngay khi chuyển tab
+test	tickets	doc	tickets#970	vvvvvvevvvvvvv	khi kết nối mạng yếu nút submit không hoạt động sau khoảng mười giây
+test	tickets	doc	tickets#971	vvvvvvevvvvvvvvvv	khi kết nối mạng yếu nút submit không hoạt động kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#972	vvvvvvvvvvvvvve	khi kết nối mạng yếu ô tìm kiếm bị mất chữ ngay khi chuyển tab
+test	tickets	doc	tickets#973	vvvvvvvvvvvvvvv	khi kết nối mạng yếu ô tìm kiếm bị mất chữ sau khoảng mười giây
+test	tickets	doc	tickets#974	vvvvvvvvvvvvvvvvvv	khi kết nối mạng yếu ô tìm kiếm bị mất chữ kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#975	vvvvvvevvvvvve	khi kết nối mạng yếu bảng dashboard hiển thị sai ngay khi chuyển tab
+test	tickets	doc	tickets#976	vvvvvvevvvvvvv	khi kết nối mạng yếu bảng dashboard hiển thị sai sau khoảng mười giây
+test	tickets	doc	tickets#977	vvvvvvevvvvvvvvvv	khi kết nối mạng yếu bảng dashboard hiển thị sai kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#978	vvvvvvvvvvvve	khi kết nối mạng yếu thanh cuộn biến mất ngay khi chuyển tab
+test	tickets	doc	tickets#979	vvvvvvvvvvvvv	khi kết nối mạng yếu thanh cuộn biến mất sau khoảng mười giây
+test	tickets	doc	tickets#980	vvvvvvvvvvvvvvvv	khi kết nối mạng yếu thanh cuộn biến mất kể từ lần cập nhật gần đây
+test	tickets	doc	tickets#981	vvvvvevvvvvve	khi kết nối mạng yếu video dừng đột ngột ngay khi chuyển tab
+test	tickets	doc	tickets#982	vvvvvevvvvvvv	khi kết nối mạng yếu video dừng đột ngột sau khoảng mười giây
+test	tickets	doc	tickets#983	vvvvvevvvvvvvvvv	khi kết nối mạng yếu video dừng đột ngột kể từ lần cập nhật gần đây
+test	database	doc	database#984	vvvvvvvevcvvc	để truy vấn nhanh hơn cần tạo index cho user_id trong bảng users
+test	database	doc	database#985	vvvvvvvevcvvve	để truy vấn nhanh hơn cần tạo index cho user_id trước khi chạy migration
+test	database	doc	database#986	vvvvvvvevcvvvve	để truy vấn nhanh hơn cần tạo index cho user_id ở cả hai cụm database
+test	database	doc	database#987	vvvvvvvvcvvc	để truy vấn nhanh hơn hãy kiểm tra created_at trong bảng users
+test	database	doc	database#988	vvvvvvvvcvvve	để truy vấn nhanh hơn hãy kiểm tra created_at trước khi chạy migration
+test	database	doc	database#989	vvvvvvvvcvvvve	để truy vấn nhanh hơn hãy kiểm tra created_at ở cả hai cụm database
+test	database	doc	database#990	vvvvvvvvvvvcvvc	để truy vấn nhanh hơn nên đổi kiểu dữ liệu của orderId trong bảng users
+test	database	doc	database#991	vvvvvvvvvvvcvvve	để truy vấn nhanh hơn nên đổi kiểu dữ liệu của orderId trước khi chạy migration
+test	database	doc	database#992	vvvvvvvvvvvcvvvve	để truy vấn nhanh hơn nên đổi kiểu dữ liệu của orderId ở cả hai cụm database
+test	database	doc	database#993	vvvvvvvvcvvc	để truy vấn nhanh hơn thử lọc theo status_code trong bảng users
+test	database	doc	database#994	vvvvvvvvcvvve	để truy vấn nhanh hơn thử lọc theo status_code trước khi chạy migration
+test	database	doc	database#995	vvvvvvvvcvvvve	để truy vấn nhanh hơn thử lọc theo status_code ở cả hai cụm database
+test	database	doc	database#996	vvvvvvvcvvc	để truy vấn nhanh hơn cần thêm lastLogin trong bảng users
+test	database	doc	database#997	vvvvvvvcvvve	để truy vấn nhanh hơn cần thêm lastLogin trước khi chạy migration
+test	database	doc	database#998	vvvvvvvcvvvve	để truy vấn nhanh hơn cần thêm lastLogin ở cả hai cụm database
+test	database	doc	database#999	vvvvvvvevcvvc	theo tài liệu hướng dẫn cần tạo index cho user_id trong bảng users
+test	database	doc	database#1000	vvvvvvvevcvvve	theo tài liệu hướng dẫn cần tạo index cho user_id trước khi chạy migration
+test	database	doc	database#1001	vvvvvvvevcvvvve	theo tài liệu hướng dẫn cần tạo index cho user_id ở cả hai cụm database
+test	database	doc	database#1002	vvvvvvvvcvvc	theo tài liệu hướng dẫn hãy kiểm tra created_at trong bảng users
+test	database	doc	database#1003	vvvvvvvvcvvve	theo tài liệu hướng dẫn hãy kiểm tra created_at trước khi chạy migration
+test	database	doc	database#1004	vvvvvvvvcvvvve	theo tài liệu hướng dẫn hãy kiểm tra created_at ở cả hai cụm database
+test	database	doc	database#1005	vvvvvvvvvvvcvvc	theo tài liệu hướng dẫn nên đổi kiểu dữ liệu của orderId trong bảng users
+test	database	doc	database#1006	vvvvvvvvvvvcvvve	theo tài liệu hướng dẫn nên đổi kiểu dữ liệu của orderId trước khi chạy migration
+test	database	doc	database#1007	vvvvvvvvvvvcvvvve	theo tài liệu hướng dẫn nên đổi kiểu dữ liệu của orderId ở cả hai cụm database
+test	database	doc	database#1008	vvvvvvvvcvvc	theo tài liệu hướng dẫn thử lọc theo status_code trong bảng users
+test	database	doc	database#1009	vvvvvvvvcvvve	theo tài liệu hướng dẫn thử lọc theo status_code trước khi chạy migration
+test	database	doc	database#1010	vvvvvvvvcvvvve	theo tài liệu hướng dẫn thử lọc theo status_code ở cả hai cụm database
+test	database	doc	database#1011	vvvvvvvcvvc	theo tài liệu hướng dẫn cần thêm lastLogin trong bảng users
+test	database	doc	database#1012	vvvvvvvcvvve	theo tài liệu hướng dẫn cần thêm lastLogin trước khi chạy migration
+test	database	doc	database#1013	vvvvvvvcvvvve	theo tài liệu hướng dẫn cần thêm lastLogin ở cả hai cụm database
+test	database	doc	database#1014	vvvvvvvvevcvvc	sau khi sao lưu dữ liệu cần tạo index cho user_id trong bảng users
+test	database	doc	database#1015	vvvvvvvvevcvvve	sau khi sao lưu dữ liệu cần tạo index cho user_id trước khi chạy migration
+test	database	doc	database#1016	vvvvvvvvevcvvvve	sau khi sao lưu dữ liệu cần tạo index cho user_id ở cả hai cụm database
+test	database	doc	database#1017	vvvvvvvvvcvvc	sau khi sao lưu dữ liệu hãy kiểm tra created_at trong bảng users
+test	database	doc	database#1018	vvvvvvvvvcvvve	sau khi sao lưu dữ liệu hãy kiểm tra created_at trước khi chạy migration
+test	database	doc	database#1019	vvvvvvvvvcvvvve	sau khi sao lưu dữ liệu hãy kiểm tra created_at ở cả hai cụm database
+test	database	doc	database#1020	vvvvvvvvvvvvcvvc	sau khi sao lưu dữ liệu nên đổi kiểu dữ liệu của orderId trong bảng users
+test	database	doc	database#1021	vvvvvvvvvvvvcvvve	sau khi sao lưu dữ liệu nên đổi kiểu dữ liệu của orderId trước khi chạy migration
+test	database	doc	database#1022	vvvvvvvvvvvvcvvvve	sau khi sao lưu dữ liệu nên đổi kiểu dữ liệu của orderId ở cả hai cụm database
+test	database	doc	database#1023	vvvvvvvvvcvvc	sau khi sao lưu dữ liệu thử lọc theo status_code trong bảng users
+test	database	doc	database#1024	vvvvvvvvvcvvve	sau khi sao lưu dữ liệu thử lọc theo status_code trước khi chạy migration
+test	database	doc	database#1025	vvvvvvvvvcvvvve	sau khi sao lưu dữ liệu thử lọc theo status_code ở cả hai cụm database
+test	database	doc	database#1026	vvvvvvvvcvvc	sau khi sao lưu dữ liệu cần thêm lastLogin trong bảng users
+test	database	doc	database#1027	vvvvvvvvcvvve	sau khi sao lưu dữ liệu cần thêm lastLogin trước khi chạy migration
+test	database	doc	database#1028	vvvvvvvvcvvvve	sau khi sao lưu dữ liệu cần thêm lastLogin ở cả hai cụm database
+test	database	doc	database#1029	vvvvvvvvvevcvvc	theo yêu cầu của đội vận hành cần tạo index cho user_id trong bảng users
+test	database	doc	database#1030	vvvvvvvvvevcvvve	theo yêu cầu của đội vận hành cần tạo index cho user_id trước khi chạy migration
+test	database	doc	database#1031	vvvvvvvvvevcvvvve	theo yêu cầu của đội vận hành cần tạo index cho user_id ở cả hai cụm database
+test	database	doc	database#1032	vvvvvvvvvvcvvc	theo yêu cầu của đội vận hành hãy kiểm tra created_at trong bảng users
+test	database	doc	database#1033	vvvvvvvvvvcvvve	theo yêu cầu của đội vận hành hãy kiểm tra created_at trước khi chạy migration
+test	database	doc	database#1034	vvvvvvvvvvcvvvve	theo yêu cầu của đội vận hành hãy kiểm tra created_at ở cả hai cụm database
+test	database	doc	database#1035	vvvvvvvvvvvvvcvvc	theo yêu cầu của đội vận hành nên đổi kiểu dữ liệu của orderId trong bảng users
+test	database	doc	database#1036	vvvvvvvvvvvvvcvvve	theo yêu cầu của đội vận hành nên đổi kiểu dữ liệu của orderId trước khi chạy migration
+test	database	doc	database#1037	vvvvvvvvvvvvvcvvvve	theo yêu cầu của đội vận hành nên đổi kiểu dữ liệu của orderId ở cả hai cụm database
+test	database	doc	database#1038	vvvvvvvvvvcvvc	theo yêu cầu của đội vận hành thử lọc theo status_code trong bảng users
+test	database	doc	database#1039	vvvvvvvvvvcvvve	theo yêu cầu của đội vận hành thử lọc theo status_code trước khi chạy migration
+test	database	doc	database#1040	vvvvvvvvvvcvvvve	theo yêu cầu của đội vận hành thử lọc theo status_code ở cả hai cụm database
+test	database	doc	database#1041	vvvvvvvvvcvvc	theo yêu cầu của đội vận hành cần thêm lastLogin trong bảng users
+test	database	doc	database#1042	vvvvvvvvvcvvve	theo yêu cầu của đội vận hành cần thêm lastLogin trước khi chạy migration
+test	database	doc	database#1043	vvvvvvvvvcvvvve	theo yêu cầu của đội vận hành cần thêm lastLogin ở cả hai cụm database
+test	school	doc	school#1044	vvvvvvvevvvvvv	kỳ này lớp mình học lập trình Rust cùng với sinh viên năm cuối
+test	school	doc	school#1045	vvvvvvvevvvv	kỳ này lớp mình học lập trình Rust tại thư viện trường
+test	school	doc	school#1046	vvvvvvvevvvvv	kỳ này lớp mình học lập trình Rust theo hướng dẫn của thầy
+test	school	doc	school#1047	vvvvvvvvvvvvvv	kỳ này lớp mình làm bài tập nhóm cùng với sinh viên năm cuối
+test	school	doc	school#1048	vvvvvvvvvvvv	kỳ này lớp mình làm bài tập nhóm tại thư viện trường
+test	school	doc	school#1049	vvvvvvvvvvvvv	kỳ này lớp mình làm bài tập nhóm theo hướng dẫn của thầy
+test	school	doc	school#1050	vvvvvvvvevvvvvv	kỳ này lớp mình viết báo cáo bằng LaTeX cùng với sinh viên năm cuối
+test	school	doc	school#1051	vvvvvvvvevvvv	kỳ này lớp mình viết báo cáo bằng LaTeX tại thư viện trường
+test	school	doc	school#1052	vvvvvvvvevvvvv	kỳ này lớp mình viết báo cáo bằng LaTeX theo hướng dẫn của thầy
+test	school	doc	school#1053	vvvvvvvvvvvvvvv	kỳ này lớp mình tập thiết kế giao diện cùng với sinh viên năm cuối
+test	school	doc	school#1054	vvvvvvvvvvvvv	kỳ này lớp mình tập thiết kế giao diện tại thư viện trường
+test	school	doc	school#1055	vvvvvvvvvvvvvv	kỳ này lớp mình tập thiết kế giao diện theo hướng dẫn của thầy
+test	school	doc	school#1056	vvvvvvvvvvvvvv	kỳ này lớp mình luyện nghe tiếng Anh cùng với sinh viên năm cuối
+test	school	doc	school#1057	vvvvvvvvvvvv	kỳ này lớp mình luyện nghe tiếng Anh tại thư viện trường
+test	school	doc	school#1058	vvvvvvvvvvvvv	kỳ này lớp mình luyện nghe tiếng Anh theo hướng dẫn của thầy
+test	school	doc	school#1059	vvvvvvvevvvvvv	năm ngoái nhóm em học lập trình Rust cùng với sinh viên năm cuối
+test	school	doc	school#1060	vvvvvvvevvvv	năm ngoái nhóm em học lập trình Rust tại thư viện trường
+test	school	doc	school#1061	vvvvvvvevvvvv	năm ngoái nhóm em học lập trình Rust theo hướng dẫn của thầy
+test	school	doc	school#1062	vvvvvvvvvvvvvv	năm ngoái nhóm em làm bài tập nhóm cùng với sinh viên năm cuối
+test	school	doc	school#1063	vvvvvvvvvvvv	năm ngoái nhóm em làm bài tập nhóm tại thư viện trường
+test	school	doc	school#1064	vvvvvvvvvvvvv	năm ngoái nhóm em làm bài tập nhóm theo hướng dẫn của thầy
+test	school	doc	school#1065	vvvvvvvvevvvvvv	năm ngoái nhóm em viết báo cáo bằng LaTeX cùng với sinh viên năm cuối
+test	school	doc	school#1066	vvvvvvvvevvvv	năm ngoái nhóm em viết báo cáo bằng LaTeX tại thư viện trường
+test	school	doc	school#1067	vvvvvvvvevvvvv	năm ngoái nhóm em viết báo cáo bằng LaTeX theo hướng dẫn của thầy
+test	school	doc	school#1068	vvvvvvvvvvvvvvv	năm ngoái nhóm em tập thiết kế giao diện cùng với sinh viên năm cuối
+test	school	doc	school#1069	vvvvvvvvvvvvv	năm ngoái nhóm em tập thiết kế giao diện tại thư viện trường
+test	school	doc	school#1070	vvvvvvvvvvvvvv	năm ngoái nhóm em tập thiết kế giao diện theo hướng dẫn của thầy
+test	school	doc	school#1071	vvvvvvvvvvvvvv	năm ngoái nhóm em luyện nghe tiếng Anh cùng với sinh viên năm cuối
+test	school	doc	school#1072	vvvvvvvvvvvv	năm ngoái nhóm em luyện nghe tiếng Anh tại thư viện trường
+test	school	doc	school#1073	vvvvvvvvvvvvv	năm ngoái nhóm em luyện nghe tiếng Anh theo hướng dẫn của thầy
+test	school	doc	school#1074	vvvvvvvvvevvvvvv	trong buổi thực hành cả lớp học lập trình Rust cùng với sinh viên năm cuối
+test	school	doc	school#1075	vvvvvvvvvevvvv	trong buổi thực hành cả lớp học lập trình Rust tại thư viện trường
+test	school	doc	school#1076	vvvvvvvvvevvvvv	trong buổi thực hành cả lớp học lập trình Rust theo hướng dẫn của thầy
+test	school	doc	school#1077	vvvvvvvvvvvvvvvv	trong buổi thực hành cả lớp làm bài tập nhóm cùng với sinh viên năm cuối
+test	school	doc	school#1078	vvvvvvvvvvvvvv	trong buổi thực hành cả lớp làm bài tập nhóm tại thư viện trường
+test	school	doc	school#1079	vvvvvvvvvvvvvvv	trong buổi thực hành cả lớp làm bài tập nhóm theo hướng dẫn của thầy
+test	school	doc	school#1080	vvvvvvvvvvevvvvvv	trong buổi thực hành cả lớp viết báo cáo bằng LaTeX cùng với sinh viên năm cuối
+test	school	doc	school#1081	vvvvvvvvvvevvvv	trong buổi thực hành cả lớp viết báo cáo bằng LaTeX tại thư viện trường
+test	school	doc	school#1082	vvvvvvvvvvevvvvv	trong buổi thực hành cả lớp viết báo cáo bằng LaTeX theo hướng dẫn của thầy
+test	school	doc	school#1083	vvvvvvvvvvvvvvvvv	trong buổi thực hành cả lớp tập thiết kế giao diện cùng với sinh viên năm cuối
+test	school	doc	school#1084	vvvvvvvvvvvvvvv	trong buổi thực hành cả lớp tập thiết kế giao diện tại thư viện trường
+test	school	doc	school#1085	vvvvvvvvvvvvvvvv	trong buổi thực hành cả lớp tập thiết kế giao diện theo hướng dẫn của thầy
+test	school	doc	school#1086	vvvvvvvvvvvvvvvv	trong buổi thực hành cả lớp luyện nghe tiếng Anh cùng với sinh viên năm cuối
+test	school	doc	school#1087	vvvvvvvvvvvvvv	trong buổi thực hành cả lớp luyện nghe tiếng Anh tại thư viện trường
+test	school	doc	school#1088	vvvvvvvvvvvvvvv	trong buổi thực hành cả lớp luyện nghe tiếng Anh theo hướng dẫn của thầy
+test	school	doc	school#1089	vvvvvvvvevvvvvv	từ đầu tháng các bạn học lập trình Rust cùng với sinh viên năm cuối
+test	school	doc	school#1090	vvvvvvvvevvvv	từ đầu tháng các bạn học lập trình Rust tại thư viện trường
+test	school	doc	school#1091	vvvvvvvvevvvvv	từ đầu tháng các bạn học lập trình Rust theo hướng dẫn của thầy
+test	school	doc	school#1092	vvvvvvvvvvvvvvv	từ đầu tháng các bạn làm bài tập nhóm cùng với sinh viên năm cuối
+test	school	doc	school#1093	vvvvvvvvvvvvv	từ đầu tháng các bạn làm bài tập nhóm tại thư viện trường
+test	school	doc	school#1094	vvvvvvvvvvvvvv	từ đầu tháng các bạn làm bài tập nhóm theo hướng dẫn của thầy
+test	school	doc	school#1095	vvvvvvvvvevvvvvv	từ đầu tháng các bạn viết báo cáo bằng LaTeX cùng với sinh viên năm cuối
+test	school	doc	school#1096	vvvvvvvvvevvvv	từ đầu tháng các bạn viết báo cáo bằng LaTeX tại thư viện trường
+test	school	doc	school#1097	vvvvvvvvvevvvvv	từ đầu tháng các bạn viết báo cáo bằng LaTeX theo hướng dẫn của thầy
+test	school	doc	school#1098	vvvvvvvvvvvvvvvv	từ đầu tháng các bạn tập thiết kế giao diện cùng với sinh viên năm cuối
+test	school	doc	school#1099	vvvvvvvvvvvvvv	từ đầu tháng các bạn tập thiết kế giao diện tại thư viện trường
+test	school	doc	school#1100	vvvvvvvvvvvvvvv	từ đầu tháng các bạn tập thiết kế giao diện theo hướng dẫn của thầy
+test	school	doc	school#1101	vvvvvvvvvvvvvvv	từ đầu tháng các bạn luyện nghe tiếng Anh cùng với sinh viên năm cuối
+test	school	doc	school#1102	vvvvvvvvvvvvv	từ đầu tháng các bạn luyện nghe tiếng Anh tại thư viện trường
+test	school	doc	school#1103	vvvvvvvvvvvvvv	từ đầu tháng các bạn luyện nghe tiếng Anh theo hướng dẫn của thầy
+test	mail	doc	mail#1104	eeeeeeeeee	I will send you the latest report by Friday morning
+test	mail	doc	mail#1105	eeeeeeeeeee	I will send you the latest report as soon as possible
+test	mail	doc	mail#1106	eeeeeeeeeee	I will send you the latest report before we leave today
+test	mail	doc	mail#1107	eeeeeeeeee	I will send you a short summary by Friday morning
+test	mail	doc	mail#1108	eeeeeeeeeee	I will send you a short summary as soon as possible
+test	mail	doc	mail#1109	eeeeeeeeeee	I will send you a short summary before we leave today
+test	mail	doc	mail#1110	eeeeeeeeeee	I will send you the list of changes by Friday morning
+test	mail	doc	mail#1111	eeeeeeeeeeee	I will send you the list of changes as soon as possible
+test	mail	doc	mail#1112	eeeeeeeeeeee	I will send you the list of changes before we leave today
+test	mail	doc	mail#1113	eeeeeeeeee	I will send you the updated design by Friday morning
+test	mail	doc	mail#1114	eeeeeeeeeee	I will send you the updated design as soon as possible
+test	mail	doc	mail#1115	eeeeeeeeeee	I will send you the updated design before we leave today
+test	mail	doc	mail#1116	eeeeeeeeeeee	I will send you a copy of the invoice by Friday morning
+test	mail	doc	mail#1117	eeeeeeeeeeeee	I will send you a copy of the invoice as soon as possible
+test	mail	doc	mail#1118	eeeeeeeeeeeee	I will send you a copy of the invoice before we leave today
+test	mail	doc	mail#1119	eeeeeeee	please forward the latest report by Friday morning
+test	mail	doc	mail#1120	eeeeeeeee	please forward the latest report as soon as possible
+test	mail	doc	mail#1121	eeeeeeeee	please forward the latest report before we leave today
+test	mail	doc	mail#1122	eeeeeeee	please forward a short summary by Friday morning
+test	mail	doc	mail#1123	eeeeeeeee	please forward a short summary as soon as possible
+test	mail	doc	mail#1124	eeeeeeeee	please forward a short summary before we leave today
+test	mail	doc	mail#1125	eeeeeeeee	please forward the list of changes by Friday morning
+test	mail	doc	mail#1126	eeeeeeeeee	please forward the list of changes as soon as possible
+test	mail	doc	mail#1127	eeeeeeeeee	please forward the list of changes before we leave today
+test	mail	doc	mail#1128	eeeeeeee	please forward the updated design by Friday morning
+test	mail	doc	mail#1129	eeeeeeeee	please forward the updated design as soon as possible
+test	mail	doc	mail#1130	eeeeeeeee	please forward the updated design before we leave today
+test	mail	doc	mail#1131	eeeeeeeeee	please forward a copy of the invoice by Friday morning
+test	mail	doc	mail#1132	eeeeeeeeeee	please forward a copy of the invoice as soon as possible
+test	mail	doc	mail#1133	eeeeeeeeeee	please forward a copy of the invoice before we leave today
+test	mail	doc	mail#1134	eeeeeeeee	we can share the latest report by Friday morning
+test	mail	doc	mail#1135	eeeeeeeeee	we can share the latest report as soon as possible
+test	mail	doc	mail#1136	eeeeeeeeee	we can share the latest report before we leave today
+test	mail	doc	mail#1137	eeeeeeeee	we can share a short summary by Friday morning
+test	mail	doc	mail#1138	eeeeeeeeee	we can share a short summary as soon as possible
+test	mail	doc	mail#1139	eeeeeeeeee	we can share a short summary before we leave today
+test	mail	doc	mail#1140	eeeeeeeeee	we can share the list of changes by Friday morning
+test	mail	doc	mail#1141	eeeeeeeeeee	we can share the list of changes as soon as possible
+test	mail	doc	mail#1142	eeeeeeeeeee	we can share the list of changes before we leave today
+test	mail	doc	mail#1143	eeeeeeeee	we can share the updated design by Friday morning
+test	mail	doc	mail#1144	eeeeeeeeee	we can share the updated design as soon as possible
+test	mail	doc	mail#1145	eeeeeeeeee	we can share the updated design before we leave today
+test	mail	doc	mail#1146	eeeeeeeeeee	we can share a copy of the invoice by Friday morning
+test	mail	doc	mail#1147	eeeeeeeeeeee	we can share a copy of the invoice as soon as possible
+test	mail	doc	mail#1148	eeeeeeeeeeee	we can share a copy of the invoice before we leave today
+test	mail	doc	mail#1149	eeeeeeeee	they have requested the latest report by Friday morning
+test	mail	doc	mail#1150	eeeeeeeeee	they have requested the latest report as soon as possible
+test	mail	doc	mail#1151	eeeeeeeeee	they have requested the latest report before we leave today
+test	mail	doc	mail#1152	eeeeeeeee	they have requested a short summary by Friday morning
+test	mail	doc	mail#1153	eeeeeeeeee	they have requested a short summary as soon as possible
+test	mail	doc	mail#1154	eeeeeeeeee	they have requested a short summary before we leave today
+test	mail	doc	mail#1155	eeeeeeeeee	they have requested the list of changes by Friday morning
+test	mail	doc	mail#1156	eeeeeeeeeee	they have requested the list of changes as soon as possible
+test	mail	doc	mail#1157	eeeeeeeeeee	they have requested the list of changes before we leave today
+test	mail	doc	mail#1158	eeeeeeeee	they have requested the updated design by Friday morning
+test	mail	doc	mail#1159	eeeeeeeeee	they have requested the updated design as soon as possible
+test	mail	doc	mail#1160	eeeeeeeeee	they have requested the updated design before we leave today
+test	mail	doc	mail#1161	eeeeeeeeeee	they have requested a copy of the invoice by Friday morning
+test	mail	doc	mail#1162	eeeeeeeeeeee	they have requested a copy of the invoice as soon as possible
+test	mail	doc	mail#1163	eeeeeeeeeeee	they have requested a copy of the invoice before we leave today
+test	web	doc	web#1164	vvvcvvvvvv	thử truy cập https://example.org/docs từ một cửa sổ riêng tư
+test	web	doc	web#1165	vvvcvevvv	thử truy cập https://example.org/docs bằng Safari trên điện thoại
+test	web	doc	web#1166	vvvcvvvvv	thử truy cập https://example.org/docs sau khi đổi mật khẩu
+test	web	doc	web#1167	vvvcvvvvvv	thử truy cập http://localhost:8080/api từ một cửa sổ riêng tư
+test	web	doc	web#1168	vvvcvevvv	thử truy cập http://localhost:8080/api bằng Safari trên điện thoại
+test	web	doc	web#1169	vvvcvvvvv	thử truy cập http://localhost:8080/api sau khi đổi mật khẩu
+test	web	doc	web#1170	vvvcvvvvvv	thử truy cập https://example.com/reset?user=guest từ một cửa sổ riêng tư
+test	web	doc	web#1171	vvvcvevvv	thử truy cập https://example.com/reset?user=guest bằng Safari trên điện thoại
+test	web	doc	web#1172	vvvcvvvvv	thử truy cập https://example.com/reset?user=guest sau khi đổi mật khẩu
+test	web	doc	web#1173	vvvcvvvvvv	thử truy cập example.net/login từ một cửa sổ riêng tư
+test	web	doc	web#1174	vvvcvevvv	thử truy cập example.net/login bằng Safari trên điện thoại
+test	web	doc	web#1175	vvvcvvvvv	thử truy cập example.net/login sau khi đổi mật khẩu
+test	web	doc	web#1176	vvvcvvvvvv	thử truy cập 127.0.0.1:3000 từ một cửa sổ riêng tư
+test	web	doc	web#1177	vvvcvevvv	thử truy cập 127.0.0.1:3000 bằng Safari trên điện thoại
+test	web	doc	web#1178	vvvcvvvvv	thử truy cập 127.0.0.1:3000 sau khi đổi mật khẩu
+test	web	doc	web#1179	vvvcvvvvvv	vui lòng mở https://example.org/docs từ một cửa sổ riêng tư
+test	web	doc	web#1180	vvvcvevvv	vui lòng mở https://example.org/docs bằng Safari trên điện thoại
+test	web	doc	web#1181	vvvcvvvvv	vui lòng mở https://example.org/docs sau khi đổi mật khẩu
+test	web	doc	web#1182	vvvcvvvvvv	vui lòng mở http://localhost:8080/api từ một cửa sổ riêng tư
+test	web	doc	web#1183	vvvcvevvv	vui lòng mở http://localhost:8080/api bằng Safari trên điện thoại
+test	web	doc	web#1184	vvvcvvvvv	vui lòng mở http://localhost:8080/api sau khi đổi mật khẩu
+test	web	doc	web#1185	vvvcvvvvvv	vui lòng mở https://example.com/reset?user=guest từ một cửa sổ riêng tư
+test	web	doc	web#1186	vvvcvevvv	vui lòng mở https://example.com/reset?user=guest bằng Safari trên điện thoại
+test	web	doc	web#1187	vvvcvvvvv	vui lòng mở https://example.com/reset?user=guest sau khi đổi mật khẩu
+test	web	doc	web#1188	vvvcvvvvvv	vui lòng mở example.net/login từ một cửa sổ riêng tư
+test	web	doc	web#1189	vvvcvevvv	vui lòng mở example.net/login bằng Safari trên điện thoại
+test	web	doc	web#1190	vvvcvvvvv	vui lòng mở example.net/login sau khi đổi mật khẩu
+test	web	doc	web#1191	vvvcvvvvvv	vui lòng mở 127.0.0.1:3000 từ một cửa sổ riêng tư
+test	web	doc	web#1192	vvvcvevvv	vui lòng mở 127.0.0.1:3000 bằng Safari trên điện thoại
+test	web	doc	web#1193	vvvcvvvvv	vui lòng mở 127.0.0.1:3000 sau khi đổi mật khẩu
+test	web	doc	web#1194	vvvvcvvvvvv	bạn có vào được https://example.org/docs từ một cửa sổ riêng tư
+test	web	doc	web#1195	vvvvcvevvv	bạn có vào được https://example.org/docs bằng Safari trên điện thoại
+test	web	doc	web#1196	vvvvcvvvvv	bạn có vào được https://example.org/docs sau khi đổi mật khẩu
+test	web	doc	web#1197	vvvvcvvvvvv	bạn có vào được http://localhost:8080/api từ một cửa sổ riêng tư
+test	web	doc	web#1198	vvvvcvevvv	bạn có vào được http://localhost:8080/api bằng Safari trên điện thoại
+test	web	doc	web#1199	vvvvcvvvvv	bạn có vào được http://localhost:8080/api sau khi đổi mật khẩu
+test	web	doc	web#1200	vvvvcvvvvvv	bạn có vào được https://example.com/reset?user=guest từ một cửa sổ riêng tư
+test	web	doc	web#1201	vvvvcvevvv	bạn có vào được https://example.com/reset?user=guest bằng Safari trên điện thoại
+test	web	doc	web#1202	vvvvcvvvvv	bạn có vào được https://example.com/reset?user=guest sau khi đổi mật khẩu
+test	web	doc	web#1203	vvvvcvvvvvv	bạn có vào được example.net/login từ một cửa sổ riêng tư
+test	web	doc	web#1204	vvvvcvevvv	bạn có vào được example.net/login bằng Safari trên điện thoại
+test	web	doc	web#1205	vvvvcvvvvv	bạn có vào được example.net/login sau khi đổi mật khẩu
+test	web	doc	web#1206	vvvvcvvvvvv	bạn có vào được 127.0.0.1:3000 từ một cửa sổ riêng tư
+test	web	doc	web#1207	vvvvcvevvv	bạn có vào được 127.0.0.1:3000 bằng Safari trên điện thoại
+test	web	doc	web#1208	vvvvcvvvvv	bạn có vào được 127.0.0.1:3000 sau khi đổi mật khẩu
+test	web	doc	web#1209	vvvvcvvvvvv	trình duyệt chuyển tới https://example.org/docs từ một cửa sổ riêng tư
+test	web	doc	web#1210	vvvvcvevvv	trình duyệt chuyển tới https://example.org/docs bằng Safari trên điện thoại
+test	web	doc	web#1211	vvvvcvvvvv	trình duyệt chuyển tới https://example.org/docs sau khi đổi mật khẩu
+test	web	doc	web#1212	vvvvcvvvvvv	trình duyệt chuyển tới http://localhost:8080/api từ một cửa sổ riêng tư
+test	web	doc	web#1213	vvvvcvevvv	trình duyệt chuyển tới http://localhost:8080/api bằng Safari trên điện thoại
+test	web	doc	web#1214	vvvvcvvvvv	trình duyệt chuyển tới http://localhost:8080/api sau khi đổi mật khẩu
+test	web	doc	web#1215	vvvvcvvvvvv	trình duyệt chuyển tới https://example.com/reset?user=guest từ một cửa sổ riêng tư
+test	web	doc	web#1216	vvvvcvevvv	trình duyệt chuyển tới https://example.com/reset?user=guest bằng Safari trên điện thoại
+test	web	doc	web#1217	vvvvcvvvvv	trình duyệt chuyển tới https://example.com/reset?user=guest sau khi đổi mật khẩu
+test	web	doc	web#1218	vvvvcvvvvvv	trình duyệt chuyển tới example.net/login từ một cửa sổ riêng tư
+test	web	doc	web#1219	vvvvcvevvv	trình duyệt chuyển tới example.net/login bằng Safari trên điện thoại
+test	web	doc	web#1220	vvvvcvvvvv	trình duyệt chuyển tới example.net/login sau khi đổi mật khẩu
+test	web	doc	web#1221	vvvvcvvvvvv	trình duyệt chuyển tới 127.0.0.1:3000 từ một cửa sổ riêng tư
+test	web	doc	web#1222	vvvvcvevvv	trình duyệt chuyển tới 127.0.0.1:3000 bằng Safari trên điện thoại
+test	web	doc	web#1223	vvvvcvvvvv	trình duyệt chuyển tới 127.0.0.1:3000 sau khi đổi mật khẩu
+test	street	doc	street#1224	vvvvvvvvvvvvv	lúc tan tầm đường về nhà đông hơn nên mình phải đi sớm
+test	street	doc	street#1225	vvvvvvvvvvvvvv	lúc tan tầm đường về nhà đông hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1226	vvvvvvvvvvvvvv	lúc tan tầm đường về nhà đông hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1227	vvvvvvvvvvvvv	lúc tan tầm xe buýt thường đến muộn nên mình phải đi sớm
+test	street	doc	street#1228	vvvvvvvvvvvvvv	lúc tan tầm xe buýt thường đến muộn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1229	vvvvvvvvvvvvvv	lúc tan tầm xe buýt thường đến muộn vì tuyến đường chính đang sửa
+test	street	doc	street#1230	vvvvvvvvvvvvvv	lúc tan tầm quán ăn bên đường rất đông nên mình phải đi sớm
+test	street	doc	street#1231	vvvvvvvvvvvvvvv	lúc tan tầm quán ăn bên đường rất đông nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1232	vvvvvvvvvvvvvvv	lúc tan tầm quán ăn bên đường rất đông vì tuyến đường chính đang sửa
+test	street	doc	street#1233	vvvvvvvvvvvvvv	lúc tan tầm mọi người đi bộ nhiều hơn nên mình phải đi sớm
+test	street	doc	street#1234	vvvvvvvvvvvvvvv	lúc tan tầm mọi người đi bộ nhiều hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1235	vvvvvvvvvvvvvvv	lúc tan tầm mọi người đi bộ nhiều hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1236	vvvvvvvvvvvvvv	mỗi sáng chủ nhật đường về nhà đông hơn nên mình phải đi sớm
+test	street	doc	street#1237	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật đường về nhà đông hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1238	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật đường về nhà đông hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1239	vvvvvvvvvvvvvv	mỗi sáng chủ nhật xe buýt thường đến muộn nên mình phải đi sớm
+test	street	doc	street#1240	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật xe buýt thường đến muộn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1241	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật xe buýt thường đến muộn vì tuyến đường chính đang sửa
+test	street	doc	street#1242	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật quán ăn bên đường rất đông nên mình phải đi sớm
+test	street	doc	street#1243	vvvvvvvvvvvvvvvv	mỗi sáng chủ nhật quán ăn bên đường rất đông nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1244	vvvvvvvvvvvvvvvv	mỗi sáng chủ nhật quán ăn bên đường rất đông vì tuyến đường chính đang sửa
+test	street	doc	street#1245	vvvvvvvvvvvvvvv	mỗi sáng chủ nhật mọi người đi bộ nhiều hơn nên mình phải đi sớm
+test	street	doc	street#1246	vvvvvvvvvvvvvvvv	mỗi sáng chủ nhật mọi người đi bộ nhiều hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1247	vvvvvvvvvvvvvvvv	mỗi sáng chủ nhật mọi người đi bộ nhiều hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1248	vvvvvvvvvvvvvv	vào những ngày mưa đường về nhà đông hơn nên mình phải đi sớm
+test	street	doc	street#1249	vvvvvvvvvvvvvvv	vào những ngày mưa đường về nhà đông hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1250	vvvvvvvvvvvvvvv	vào những ngày mưa đường về nhà đông hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1251	vvvvvvvvvvvvvv	vào những ngày mưa xe buýt thường đến muộn nên mình phải đi sớm
+test	street	doc	street#1252	vvvvvvvvvvvvvvv	vào những ngày mưa xe buýt thường đến muộn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1253	vvvvvvvvvvvvvvv	vào những ngày mưa xe buýt thường đến muộn vì tuyến đường chính đang sửa
+test	street	doc	street#1254	vvvvvvvvvvvvvvv	vào những ngày mưa quán ăn bên đường rất đông nên mình phải đi sớm
+test	street	doc	street#1255	vvvvvvvvvvvvvvvv	vào những ngày mưa quán ăn bên đường rất đông nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1256	vvvvvvvvvvvvvvvv	vào những ngày mưa quán ăn bên đường rất đông vì tuyến đường chính đang sửa
+test	street	doc	street#1257	vvvvvvvvvvvvvvv	vào những ngày mưa mọi người đi bộ nhiều hơn nên mình phải đi sớm
+test	street	doc	street#1258	vvvvvvvvvvvvvvvv	vào những ngày mưa mọi người đi bộ nhiều hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1259	vvvvvvvvvvvvvvvv	vào những ngày mưa mọi người đi bộ nhiều hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1260	vvvvvvvvvvvvv	đúng dịp lễ đường về nhà đông hơn nên mình phải đi sớm
+test	street	doc	street#1261	vvvvvvvvvvvvvv	đúng dịp lễ đường về nhà đông hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1262	vvvvvvvvvvvvvv	đúng dịp lễ đường về nhà đông hơn vì tuyến đường chính đang sửa
+test	street	doc	street#1263	vvvvvvvvvvvvv	đúng dịp lễ xe buýt thường đến muộn nên mình phải đi sớm
+test	street	doc	street#1264	vvvvvvvvvvvvvv	đúng dịp lễ xe buýt thường đến muộn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1265	vvvvvvvvvvvvvv	đúng dịp lễ xe buýt thường đến muộn vì tuyến đường chính đang sửa
+test	street	doc	street#1266	vvvvvvvvvvvvvv	đúng dịp lễ quán ăn bên đường rất đông nên mình phải đi sớm
+test	street	doc	street#1267	vvvvvvvvvvvvvvv	đúng dịp lễ quán ăn bên đường rất đông nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1268	vvvvvvvvvvvvvvv	đúng dịp lễ quán ăn bên đường rất đông vì tuyến đường chính đang sửa
+test	street	doc	street#1269	vvvvvvvvvvvvvv	đúng dịp lễ mọi người đi bộ nhiều hơn nên mình phải đi sớm
+test	street	doc	street#1270	vvvvvvvvvvvvvvv	đúng dịp lễ mọi người đi bộ nhiều hơn nhưng vẫn có chỗ đỗ xe
+test	street	doc	street#1271	vvvvvvvvvvvvvvv	đúng dịp lễ mọi người đi bộ nhiều hơn vì tuyến đường chính đang sửa
+test	handover	doc	handover#1272	vvvvvvvvvevvvvv	phần còn lại của dự án được lưu trên GitHub để bạn tiện tra cứu
+test	handover	doc	handover#1273	vvvvvvvvvevvvvv	phần còn lại của dự án được lưu trên GitHub theo thoả thuận hôm trước
+test	handover	doc	handover#1274	vvvvvvvvvevvvvv	phần còn lại của dự án được lưu trên GitHub cho đến cuối tháng này
+test	handover	doc	handover#1275	vvvvvvvvvevvvvv	phần còn lại của dự án đã chuyển sang GitLab để bạn tiện tra cứu
+test	handover	doc	handover#1276	vvvvvvvvvevvvvv	phần còn lại của dự án đã chuyển sang GitLab theo thoả thuận hôm trước
+test	handover	doc	handover#1277	vvvvvvvvvevvvvv	phần còn lại của dự án đã chuyển sang GitLab cho đến cuối tháng này
+test	handover	doc	handover#1278	vvvvvvvvvvevvvvv	phần còn lại của dự án sẽ được gửi qua Slack để bạn tiện tra cứu
+test	handover	doc	handover#1279	vvvvvvvvvvevvvvv	phần còn lại của dự án sẽ được gửi qua Slack theo thoả thuận hôm trước
+test	handover	doc	handover#1280	vvvvvvvvvvevvvvv	phần còn lại của dự án sẽ được gửi qua Slack cho đến cuối tháng này
+test	handover	doc	handover#1281	vvvvvvvvveevvvvv	phần còn lại của dự án đang nằm trong Google Drive để bạn tiện tra cứu
+test	handover	doc	handover#1282	vvvvvvvvveevvvvv	phần còn lại của dự án đang nằm trong Google Drive theo thoả thuận hôm trước
+test	handover	doc	handover#1283	vvvvvvvvveevvvvv	phần còn lại của dự án đang nằm trong Google Drive cho đến cuối tháng này
+test	handover	doc	handover#1284	vvvvvvvvevvvvv	tài liệu về giao thức được lưu trên GitHub để bạn tiện tra cứu
+test	handover	doc	handover#1285	vvvvvvvvevvvvv	tài liệu về giao thức được lưu trên GitHub theo thoả thuận hôm trước
+test	handover	doc	handover#1286	vvvvvvvvevvvvv	tài liệu về giao thức được lưu trên GitHub cho đến cuối tháng này
+test	handover	doc	handover#1287	vvvvvvvvevvvvv	tài liệu về giao thức đã chuyển sang GitLab để bạn tiện tra cứu
+test	handover	doc	handover#1288	vvvvvvvvevvvvv	tài liệu về giao thức đã chuyển sang GitLab theo thoả thuận hôm trước
+test	handover	doc	handover#1289	vvvvvvvvevvvvv	tài liệu về giao thức đã chuyển sang GitLab cho đến cuối tháng này
+test	handover	doc	handover#1290	vvvvvvvvvevvvvv	tài liệu về giao thức sẽ được gửi qua Slack để bạn tiện tra cứu
+test	handover	doc	handover#1291	vvvvvvvvvevvvvv	tài liệu về giao thức sẽ được gửi qua Slack theo thoả thuận hôm trước
+test	handover	doc	handover#1292	vvvvvvvvvevvvvv	tài liệu về giao thức sẽ được gửi qua Slack cho đến cuối tháng này
+test	handover	doc	handover#1293	vvvvvvvveevvvvv	tài liệu về giao thức đang nằm trong Google Drive để bạn tiện tra cứu
+test	handover	doc	handover#1294	vvvvvvvveevvvvv	tài liệu về giao thức đang nằm trong Google Drive theo thoả thuận hôm trước
+test	handover	doc	handover#1295	vvvvvvvveevvvvv	tài liệu về giao thức đang nằm trong Google Drive cho đến cuối tháng này
+test	handover	doc	handover#1296	vvvvvvvvevvvvv	bộ công cụ kiểm thử được lưu trên GitHub để bạn tiện tra cứu
+test	handover	doc	handover#1297	vvvvvvvvevvvvv	bộ công cụ kiểm thử được lưu trên GitHub theo thoả thuận hôm trước
+test	handover	doc	handover#1298	vvvvvvvvevvvvv	bộ công cụ kiểm thử được lưu trên GitHub cho đến cuối tháng này
+test	handover	doc	handover#1299	vvvvvvvvevvvvv	bộ công cụ kiểm thử đã chuyển sang GitLab để bạn tiện tra cứu
+test	handover	doc	handover#1300	vvvvvvvvevvvvv	bộ công cụ kiểm thử đã chuyển sang GitLab theo thoả thuận hôm trước
+test	handover	doc	handover#1301	vvvvvvvvevvvvv	bộ công cụ kiểm thử đã chuyển sang GitLab cho đến cuối tháng này
+test	handover	doc	handover#1302	vvvvvvvvvevvvvv	bộ công cụ kiểm thử sẽ được gửi qua Slack để bạn tiện tra cứu
+test	handover	doc	handover#1303	vvvvvvvvvevvvvv	bộ công cụ kiểm thử sẽ được gửi qua Slack theo thoả thuận hôm trước
+test	handover	doc	handover#1304	vvvvvvvvvevvvvv	bộ công cụ kiểm thử sẽ được gửi qua Slack cho đến cuối tháng này
+test	handover	doc	handover#1305	vvvvvvvveevvvvv	bộ công cụ kiểm thử đang nằm trong Google Drive để bạn tiện tra cứu
+test	handover	doc	handover#1306	vvvvvvvveevvvvv	bộ công cụ kiểm thử đang nằm trong Google Drive theo thoả thuận hôm trước
+test	handover	doc	handover#1307	vvvvvvvveevvvvv	bộ công cụ kiểm thử đang nằm trong Google Drive cho đến cuối tháng này
+test	handover	doc	handover#1308	vvvvvvvvevvvvv	danh sách lỗi tồn đọng được lưu trên GitHub để bạn tiện tra cứu
+test	handover	doc	handover#1309	vvvvvvvvevvvvv	danh sách lỗi tồn đọng được lưu trên GitHub theo thoả thuận hôm trước
+test	handover	doc	handover#1310	vvvvvvvvevvvvv	danh sách lỗi tồn đọng được lưu trên GitHub cho đến cuối tháng này
+test	handover	doc	handover#1311	vvvvvvvvevvvvv	danh sách lỗi tồn đọng đã chuyển sang GitLab để bạn tiện tra cứu
+test	handover	doc	handover#1312	vvvvvvvvevvvvv	danh sách lỗi tồn đọng đã chuyển sang GitLab theo thoả thuận hôm trước
+test	handover	doc	handover#1313	vvvvvvvvevvvvv	danh sách lỗi tồn đọng đã chuyển sang GitLab cho đến cuối tháng này
+test	handover	doc	handover#1314	vvvvvvvvvevvvvv	danh sách lỗi tồn đọng sẽ được gửi qua Slack để bạn tiện tra cứu
+test	handover	doc	handover#1315	vvvvvvvvvevvvvv	danh sách lỗi tồn đọng sẽ được gửi qua Slack theo thoả thuận hôm trước
+test	handover	doc	handover#1316	vvvvvvvvvevvvvv	danh sách lỗi tồn đọng sẽ được gửi qua Slack cho đến cuối tháng này
+test	handover	doc	handover#1317	vvvvvvvveevvvvv	danh sách lỗi tồn đọng đang nằm trong Google Drive để bạn tiện tra cứu
+test	handover	doc	handover#1318	vvvvvvvveevvvvv	danh sách lỗi tồn đọng đang nằm trong Google Drive theo thoả thuận hôm trước
+test	handover	doc	handover#1319	vvvvvvvveevvvvv	danh sách lỗi tồn đọng đang nằm trong Google Drive cho đến cuối tháng này

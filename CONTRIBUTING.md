@@ -55,13 +55,15 @@ with both Telex tone positions and VNI. Skipped rows fail the check.
 
 ## End-to-end tests
 
-`test/e2e/gnome-e2e.py` types fixed sentences into Ghostty and Brave on a private headless GNOME
-Shell and compares the screen with what the engine produces. It needs `gnome-shell`, the apps and
+`test/e2e/gnome-e2e.py` types fixed sentences in a private headless GNOME Shell and checks
+the text against the engine output. It needs `gnome-shell`, the selected apps and
 a built `build/`; nothing reaches your own session:
 
 ```bash
 (cd engine-rs && cargo build --release --example replay)
 dbus-run-session -- python3 test/e2e/gnome-e2e.py --config default --apps ghostty
+dbus-run-session -- python3 test/e2e/gnome-e2e.py --config default \
+    --apps code,gnome-text-editor,qt --modes smooth,surrounding --delays 0.05
 ```
 
 ## Translations

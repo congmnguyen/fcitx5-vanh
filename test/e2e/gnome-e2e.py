@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""End-to-end typing tests in real apps (Ghostty, Brave) on a private, headless GNOME Shell.
+"""End-to-end typing tests in real apps on a private, headless GNOME Shell.
 
-Run:  dbus-run-session -- python3 test/e2e/gnome-e2e.py [--apps ghostty,brave] [--modes smooth,surrounding]
+Run: dbus-run-session -- python3 test/e2e/gnome-e2e.py --apps ghostty,brave,code,gnome-text-editor,qt
 
 Everything runs inside its own D-Bus session and its own headless gnome-shell (Wayland, virtual
 monitor), so nothing reaches the desktop you are using:
@@ -453,6 +453,117 @@ def ghostty_cases(s, mode, cases, delay, results):
     time.sleep(0.5)
 
 
+def editor_cases(s, app, mode, cases, delay, results):
+    # Read back the editor's saved buffer without relying on the clipboard.
+    path = RUN / f"{app}-{mode}-{delay}.txt"
+    path.touch()
+    if app == "code":
+        profile = RUN / f"code-{mode}-{delay}"
+        (profile / "User").mkdir(parents=True)
+        (profile / "User/settings.json").write_text(
+            json.dumps(
+                {
+                    "telemetry.telemetryLevel": "off",
+                    "update.mode": "none",
+                    "workbench.startupEditor": "none",
+                    "editor.autoClosingBrackets": "never",
+                    "editor.autoClosingQuotes": "never",
+                }
+            )
+        )
+        cmd = [
+            "code",
+            "--wait",
+            "--new-window",
+            "--disable-extensions",
+            f"--user-data-dir={profile}",
+            f"--extensions-dir={profile}/extensions",
+            "--proxy-server=127.0.0.1:9",
+            "--host-resolver-rules=MAP * ~NOTFOUND",
+            "--password-store=basic",
+            "--skip-welcome",
+            "--skip-release-notes",
+        ]
+    else:
+        cmd = ["gnome-text-editor", "--standalone"]
+    editor = s.spawn([*cmd, str(path)], f"{path.stem}.log", HOME=str(RUN), VSCODE_IPC_HOOK_CLI="")
+    time.sleep(7 if app == "code" else 3)
+    s.kb.tap(1)  # Escape dismisses the editor's welcome popup.
+    for name, keys, want in cases:
+        s.kb.tap(30, (CTRL,))  # Ctrl+A
+        time.sleep(0.2)
+        s.kb.type(keys + "\n", delay)  # replay also ends each sentence with Enter.
+        time.sleep(0.5)
+        s.kb.tap(31, (CTRL,))  # Ctrl+S
+        time.sleep(0.5)
+        got = path.read_text().rstrip("\n")
+        results.append((app, mode, "editor", name, delay, want, got))
+    s.kb.tap(17, (CTRL,))  # Ctrl+W
+    time.sleep(0.5)
+    editor.terminate()
+
+
+QT_APP = """import sys
+from pathlib import Path
+from qtpy.QtCore import Qt
+from qtpy.QtGui import QKeySequence
+from qtpy.QtWidgets import QApplication, QLineEdit, QPlainTextEdit, QShortcut, QVBoxLayout, QWidget
+
+out = Path(sys.argv[1])
+app = QApplication(sys.argv)
+win = QWidget()
+layout = QVBoxLayout(win)
+line = QLineEdit()
+plain = QPlainTextEdit()
+layout.addWidget(line)
+layout.addWidget(plain)
+
+def dump():
+    w = app.focusWidget()
+    text = w.text() if isinstance(w, QLineEdit) else plain.toPlainText()
+    out.write_text(text)
+
+QShortcut(QKeySequence("Ctrl+S"), win, activated=dump)
+win.resize(700, 300)
+win.show()
+line.setFocus()
+app.exec()
+"""
+
+
+def qt_cases(s, mode, cases, delay, results):
+    script = RUN / "qt-e2e-app.py"
+    script.write_text(QT_APP)
+    out = RUN / f"qt-{mode}-{delay}.txt"
+    out.write_text("")
+    proc = s.spawn(
+        ["python3", str(script), str(out)],
+        f"qt-{mode}-{delay}.log",
+        QT_QPA_PLATFORM="wayland",
+        QT_IM_MODULE="fcitx",
+    )
+    time.sleep(2.5)
+    s.kb.type("x", 0.05)  # warm-up
+    time.sleep(0.2)
+    for field, multiline in (("QLineEdit", False), ("QPlainTextEdit", True)):
+        for name, keys, want in cases:
+            s.kb.tap(30, (CTRL,))  # Ctrl+A
+            s.kb.tap(BACKSPACE)
+            time.sleep(0.15)
+            s.kb.type(keys + ("\n" if multiline else " "), delay)
+            time.sleep(0.4)
+            s.kb.tap(31, (CTRL,))  # Ctrl+S -> dump focused widget text
+            time.sleep(0.3)
+            got = out.read_text().rstrip("\n")
+            w = want if multiline else expected(keys + " ", CONFIG)
+            results.append(("Qt5", mode, field, name, delay, w, got))
+        if not multiline:
+            s.kb.tap(15)  # Tab to QPlainTextEdit
+            time.sleep(0.3)
+    proc.terminate()
+    time.sleep(0.5)
+
+
 # ---------------------------------------------------------------- Brave
 
 PAGE = """<!doctype html><meta charset=utf-8><title>vanh e2e</title>
@@ -673,10 +784,16 @@ def main():
                     w,
                 )  # the comment prefix changes nothing
             for delay in (float(d) for d in a.delays.split(",")):
-                if "ghostty" in a.apps:
+                apps = a.apps.split(",")
+                if "ghostty" in apps:
                     ghostty_cases(s, mode, cases, delay, results)
-                if "brave" in a.apps:
+                if "brave" in apps:
                     brave_cases(s, mode, cases, delay, results)
+                for app in ("code", "gnome-text-editor"):
+                    if app in apps:
+                        editor_cases(s, app, mode, cases, delay, results)
+                if "qt" in apps:
+                    qt_cases(s, mode, cases, delay, results)
             s.stop_fcitx()
     except Exception:
         import traceback

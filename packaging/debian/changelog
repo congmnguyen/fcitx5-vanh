@@ -1,3 +1,12 @@
+fcitx5-vanh (6.0.8-1) unstable; urgency=medium
+
+  * Add Automatic Setup in Vanh Settings for Fcitx5, GNOME and KDE Wayland.
+  * Default Vanh Settings UI to Vietnamese with an in-app language switcher.
+  * Depend on im-config and update installation documentation.
+  * Expand headless GNOME E2E coverage to VS Code, GNOME Text Editor and Qt5.
+
+ -- Cong Nguyen <congminhnguyen@proton.me>  Sat, 12 Dec 2026 14:28:00 +0700
+
 fcitx5-vanh (6.0.7-1) unstable; urgency=medium
 
   * Improve technical name recognition and opt-in learning from word pairs.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.0.8 (2026-12-12)
+
+- Settings GUI: add **Automatic Setup** to select Fcitx5 (`im-config` or KDE Wayland
+  Virtual Keyboard), add Vanh to the current input method group without disturbing existing
+  layouts, and optionally configure GNOME `Super + Space` while preserving other bindings.
+- Settings GUI: default the interface language to Vietnamese with an in-app switcher
+  (`Tiếng Việt`, `English`, `System Default`) under **Appearance** that applies immediately.
+- Packaging and docs: depend on `im-config` and simplify setup instructions.
+- Tests: add VS Code, GNOME Text Editor and Qt5 targets to the headless GNOME E2E suite.
+
 ## 6.0.7 (2026-12-12)
 
 - Keep technical names such as `Rust` in context, even when focus changes before a space.

@@ -15,7 +15,7 @@ from core.gnome_shortcut import (
     is_gnome_session,
     is_gnome_super_space_configured,
 )
-from i18n import _
+from i18n import _, get_ui_language
 from qtpy.QtCore import QSize, Qt
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import (
@@ -307,6 +307,15 @@ class VanhSettingsWindow(QMainWindow):
                     messages.append(message)
         return "\n".join(messages)
 
+    def reload_ui_language(self):
+        """Rebuild widgets in place so a language change takes effect immediately."""
+        row = self.sidebar.currentRow()
+        self.setWindowTitle(_("Vanh Settings"))
+        self._setup_ui()
+        if 0 <= row < self.sidebar.count():
+            self.sidebar.setCurrentRow(row)
+        self.update_reset_button_state()
+
     def on_save_all(self, quiet=False):
         """Triggers save on all pages that support it."""
         if self.has_validation_errors():
@@ -317,6 +326,7 @@ class VanhSettingsWindow(QMainWindow):
             )
             return False
 
+        prev_language = get_ui_language()
         for i in range(self.content_stack.count()):
             page = self.content_stack.widget(i)
             if hasattr(page, "save_data"):
@@ -328,9 +338,12 @@ class VanhSettingsWindow(QMainWindow):
                     )
                     return False
 
-        self.btn_apply.setEnabled(False)
-        self.btn_cancel.setEnabled(False)
-        self.update_reset_button_state()
+        if get_ui_language() != prev_language:
+            self.reload_ui_language()
+        else:
+            self.btn_apply.setEnabled(False)
+            self.btn_cancel.setEnabled(False)
+            self.update_reset_button_state()
         if not quiet:
             QMessageBox.information(self, _("Success"), _("Settings saved."))
         return True

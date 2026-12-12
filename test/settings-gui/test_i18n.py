@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Unit tests for the i18n bootstrap of the settings GUI."""
+"""Unit tests for the i18n bootstrap and UI language preference of the settings GUI."""
 
-import gettext
 import locale
 import os
 import struct
@@ -11,6 +10,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 from io import StringIO
+from unittest import mock
 
 import _stubs  # noqa: F401  (installs the qtpy/dbus stand-ins)
 import i18n
@@ -48,19 +48,20 @@ def _write_mo(path, catalog):
         handle.write(output)
 
 
-class NGettextTests(unittest.TestCase):
-    def test_module_gettext_is_standard_gettext(self):
-        self.assertIs(i18n._, gettext.gettext)
-
-
 class SetupI18nTests(unittest.TestCase):
     def setUp(self):
         self._original_locale_dir = i18n.LOCALE_DIR
+        self._original_translator = i18n._translator
         self._tmp = tempfile.TemporaryDirectory()
         self.localedir = os.path.join(self._tmp.name, "locale")
+        self.cfgdir = os.path.join(self._tmp.name, "config")
+        self._env = mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": self.cfgdir})
+        self._env.start()
 
     def tearDown(self):
+        self._env.stop()
         i18n.LOCALE_DIR = self._original_locale_dir
+        i18n._translator = self._original_translator
         self._tmp.cleanup()
 
     def _install_vietnamese_catalog(self):
@@ -75,21 +76,47 @@ class SetupI18nTests(unittest.TestCase):
             },
         )
 
-    def test_binds_domain_when_locale_dir_exists(self):
+    def test_defaults_to_vietnamese_even_without_config(self):
         self._install_vietnamese_catalog()
         i18n.LOCALE_DIR = self.localedir
 
-        i18n.setup_i18n()
+        self.assertEqual(i18n.get_ui_language(), "vi")
+        self.assertEqual(i18n.setup_i18n(), "vi")
+        self.assertEqual(i18n._("Add"), "Th\u00eam")
 
-        found = gettext.find("fcitx5-vanh", self.localedir, languages=["vi"])
-        self.assertIsNotNone(found)
-        translation = gettext.translation("fcitx5-vanh", self.localedir, languages=["vi"])
-        self.assertEqual(translation.gettext("Add"), "Th\u00eam")
+    def test_switching_between_english_vietnamese_and_system(self):
+        self._install_vietnamese_catalog()
+        i18n.LOCALE_DIR = self.localedir
+
+        i18n.set_ui_language("en")
+        self.assertEqual(i18n.get_ui_language(), "en")
+        self.assertEqual(i18n.setup_i18n(), "en")
+        self.assertEqual(i18n._("Add"), "Add")
+
+        i18n.set_ui_language("vi")
+        self.assertEqual(i18n.get_ui_language(), "vi")
+        self.assertEqual(i18n.setup_i18n(), "vi")
+        self.assertEqual(i18n._("Add"), "Th\u00eam")
+
+        i18n.set_ui_language("system")
+        self.assertEqual(i18n.get_ui_language(), "system")
+        with mock.patch.dict(os.environ, {"LANGUAGE": "vi"}):
+            self.assertEqual(i18n.setup_i18n(), "system")
+            self.assertEqual(i18n._("Remove"), "X\u00f3a")
+
+    def test_invalid_language_rejected_and_corrupt_config_falls_back(self):
+        with self.assertRaises(ValueError):
+            i18n.set_ui_language("fr")
+        path = i18n.gui_config_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("Language=unknown\n", encoding="utf-8")
+        self.assertEqual(i18n.get_ui_language(), "vi")
 
     def test_missing_locale_dir_does_not_raise(self):
         i18n.LOCALE_DIR = os.path.join(self.localedir, "does-not-exist")
 
         i18n.setup_i18n()
+        self.assertEqual(i18n._("Add"), "Add")
 
     def test_locale_errors_are_swallowed(self):
         original_setlocale = locale.setlocale
@@ -105,6 +132,7 @@ class SetupI18nTests(unittest.TestCase):
             locale.setlocale = original_setlocale
 
         self.assertIn("Failed to initialize i18n", captured.getvalue())
+        self.assertEqual(i18n._("Add"), "Add")
 
 
 class LocaleDirFallbackTests(unittest.TestCase):

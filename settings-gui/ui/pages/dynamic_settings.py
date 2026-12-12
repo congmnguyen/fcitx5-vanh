@@ -13,7 +13,14 @@ from core.gnome_shortcut import (
     is_gnome_session,
     is_gnome_super_space_configured,
 )
-from i18n import _
+from i18n import (
+    DEFAULT_LANGUAGE,
+    N_,
+    _,
+    get_ui_language,
+    set_ui_language,
+    setup_i18n,
+)
 from qtpy.QtCore import QSize, Qt, QTimer
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import (
@@ -89,16 +96,16 @@ SETTINGS_MAP = {
 }
 
 CATEGORY_DESCRIPTIONS = {
-    SettingsCategory.GENERAL: _("Configure basic input method settings and behaviors."),
-    SettingsCategory.APPEARANCE: _(
+    SettingsCategory.GENERAL: N_("Configure basic input method settings and behaviors."),
+    SettingsCategory.APPEARANCE: N_(
         "Customize the look and feel of the Vanh status icons and theme."
     ),
-    SettingsCategory.TYPING: _("Fine-tune spelling corrections and advanced typing options."),
-    SettingsCategory.SHORTCUTS: _("Manage input mode shortcuts, display order, and fast cycling."),
+    SettingsCategory.TYPING: N_("Fine-tune spelling corrections and advanced typing options."),
+    SettingsCategory.SHORTCUTS: N_("Manage input mode shortcuts, display order, and fast cycling."),
 }
 
 GROUP_DESCRIPTIONS = {
-    "MAIN SHORTCUTS": _(
+    "MAIN SHORTCUTS": N_(
         "Assign hotkeys to open the mode menu or quickly cycle through enabled modes."
     ),
 }
@@ -169,6 +176,8 @@ class DynamicSettingsPage(QWidget):
         self.validation_errors = []
         self.list_widgets = []  # Track list widgets for layout refresh
         self.all_metadata = {}
+        self.initial_ui_language = get_ui_language()
+        self.ui_language = self.initial_ui_language
 
         self.layout = QVBoxLayout(self)
         self.layout.setContentsMargins(0, 0, 0, 0)
@@ -205,7 +214,7 @@ class DynamicSettingsPage(QWidget):
             lw.setFixedHeight(total_h + 15)
             lw.update()
 
-    def load_config(self):
+    def load_config(self, reset_language: bool = True):
         self.blockSignals(True)
         try:
             clear_layout(self.container_layout)
@@ -214,12 +223,19 @@ class DynamicSettingsPage(QWidget):
             self.shortcut_labels.clear()
             self.shortcut_warning_labels.clear()
             self.list_widgets.clear()
+            if reset_language:
+                self.initial_ui_language = get_ui_language()
+                self.ui_language = self.initial_ui_language
 
             config_data = self.dbus.get_config()
             if not config_data:
+                if self.category == SettingsCategory.APPEARANCE:
+                    self._render_language_card()
                 hint = QLabel(_("Could not load Vanh. Click Automatic Setup to connect to Fcitx5."))
                 hint.setWordWrap(True)
                 self.container_layout.addWidget(hint)
+                if self.category == SettingsCategory.APPEARANCE:
+                    self.container_layout.addStretch()
                 return
 
             self.current_values = config_data.get("values", {})
@@ -242,11 +258,14 @@ class DynamicSettingsPage(QWidget):
             # Add category description
             desc_text = CATEGORY_DESCRIPTIONS.get(self.category)
             if desc_text:
-                desc = QLabel(desc_text)
+                desc = QLabel(_(desc_text))
                 desc.setObjectName("CategoryDescription")
                 desc.setWordWrap(True)
                 desc.setStyleSheet("color: gray; font-size: 13px; margin-bottom: 10px;")
                 self.container_layout.addWidget(desc)
+
+            if self.category == SettingsCategory.APPEARANCE:
+                self._render_language_card()
 
             category_groups = SETTINGS_MAP.get(self.category, {})
             for group_name, keys in category_groups.items():
@@ -303,6 +322,8 @@ class DynamicSettingsPage(QWidget):
             self.blockSignals(False)
 
     def is_modified_from_default(self):
+        if self.category == SettingsCategory.APPEARANCE and self.ui_language != DEFAULT_LANGUAGE:
+            return True
         for key, val in self.current_values.items():
             meta = self.all_metadata.get(key)
             if meta:
@@ -317,7 +338,41 @@ class DynamicSettingsPage(QWidget):
 
     def is_modified(self):
         """Returns True if the current values differ from the initial loaded values."""
+        if (
+            self.category == SettingsCategory.APPEARANCE
+            and self.ui_language != self.initial_ui_language
+        ):
+            return True
         return self.current_values != self.initial_values
+
+    def _render_language_card(self):
+        header = QLabel(_("Language"))
+        header.setObjectName("GroupHeader")
+        self.container_layout.addWidget(header)
+
+        card = CardWidget("")
+        row_layout = QHBoxLayout()
+        row_layout.addWidget(QLabel(_("Interface Language")))
+        row_layout.addStretch()
+
+        combo = QComboBox()
+        combo.setFixedWidth(200)
+        combo.addItem("Tiếng Việt", "vi")
+        combo.addItem("English", "en")
+        combo.addItem(_("System Default"), "system")
+
+        idx = combo.findData(self.ui_language)
+        if idx >= 0:
+            combo.setCurrentIndex(idx)
+
+        def on_changed(_index):
+            self.ui_language = combo.currentData()
+            notify_parent_changed(self)
+
+        combo.currentIndexChanged.connect(on_changed)
+        row_layout.addWidget(combo)
+        card.content_layout.addLayout(row_layout)
+        self.container_layout.addWidget(card)
 
     def _render_hotkey(self, item, layout):
         key, type_str, label, default, annotations = item
@@ -633,8 +688,12 @@ class DynamicSettingsPage(QWidget):
         """Resets current values to engine defaults."""
         self.blockSignals(True)
         try:
+            if self.category == SettingsCategory.APPEARANCE:
+                self.ui_language = DEFAULT_LANGUAGE
             config_data = self.dbus.get_config()
             if not config_data:
+                if self.category == SettingsCategory.APPEARANCE:
+                    self.load_config(reset_language=False)
                 return
 
             metadata_list = config_data.get("metadata", [])
@@ -645,7 +704,7 @@ class DynamicSettingsPage(QWidget):
                     new_values[key] = default
             self.modified_values = new_values.copy()
             self.current_values = new_values
-            self.load_config()
+            self.load_config(reset_language=False)
         finally:
             self.blockSignals(False)
 
@@ -660,6 +719,18 @@ class DynamicSettingsPage(QWidget):
         """Commits all staged changes to DBus."""
         if self.has_validation_errors():
             return False
+
+        if (
+            self.category == SettingsCategory.APPEARANCE
+            and self.ui_language != self.initial_ui_language
+        ):
+            try:
+                set_ui_language(self.ui_language)
+                setup_i18n(self.ui_language)
+            except OSError as exc:
+                print(f"Failed to save UI language: {exc}")
+                return False
+            self.initial_ui_language = self.ui_language
 
         if not self.modified_values:
             return True

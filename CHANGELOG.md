@@ -1,5 +1,16 @@
 # Changelog
 
+## 6.0.7 (2026-12-12)
+
+- Keep technical names such as `Rust` in context, even when focus changes before a space.
+  Optional learning from Shift+BackSpace remembers the preceding word locally.
+- Preserve Shift and navigation keys during fast typing. On GNOME, queue Enter after a
+  pending insertion when the uinput server can deliver it in order.
+- Omit typed text from addon logs. Save backups, dictionaries and learned words with an
+  atomic file replacement. Preserve existing settings when D-Bus reads fail.
+- Check 1,319 public sentences with Telex, early Telex tone marks and VNI. The tests
+  catch missing sentences, skipped input and incorrect label counts.
+
 ## 6.0.6 (2026-11-26)
 
 - Surrounding text through GNOME Shell: keep `gnome-shell` contexts on uinput when GNOME Shell

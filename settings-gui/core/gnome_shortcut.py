@@ -1,13 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Cong Nguyen <congmnguyen@users.noreply.github.com>
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""GNOME Super+Space setup so GNOME Shell toggles Fcitx5 without opening Activities."""
+"""Desktop input method selection and GNOME Super+Space integration."""
 
 import ast
 import os
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
+
+from i18n import _
 
 GNOME_CUSTOM_KEYBINDING_BASE = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings"
 GNOME_TOGGLE_KEY_PATH = f"{GNOME_CUSTOM_KEYBINDING_BASE}/fcitx5-toggle/"
@@ -31,6 +34,42 @@ def is_gnome_session(env: dict | None = None) -> bool:
     source = os.environ if env is None else env
     desktop = source.get("XDG_CURRENT_DESKTOP", "")
     return "GNOME" in desktop.upper()
+
+
+def configure_desktop() -> bool:
+    """Select Fcitx for this user. Return whether a new login is needed."""
+    if os.geteuid() == 0:
+        raise RuntimeError(_("Run Vanh Settings as your regular user."))
+
+    desktop = os.environ.get("XDG_CURRENT_DESKTOP", "").upper().split(":")
+    if "KDE" in desktop and os.environ.get("XDG_SESSION_TYPE") == "wayland":
+        version = "5" if os.environ.get("KDE_SESSION_VERSION") == "5" else "6"
+        key = ["--file", "kwinrc", "--group", "Wayland", "--key", "InputMethod"]
+        read = [f"kreadconfig{version}", *key]
+        launcher = Path("/usr/share/applications/org.fcitx.Fcitx5.desktop")
+        manual = _("Select Fcitx 5 in KDE System Settings under Virtual Keyboard.")
+        try:
+            current = subprocess.check_output(read, text=True).strip()
+            if Path(current).name in (launcher.name, "fcitx5-wayland-launcher.desktop"):
+                return False
+            if not launcher.is_file():
+                raise RuntimeError(manual)
+            subprocess.run([f"kwriteconfig{version}", *key, launcher], check=True)
+            if subprocess.check_output(read, text=True).strip() != str(launcher):
+                raise RuntimeError(manual)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            raise RuntimeError(manual) from exc
+        return True
+
+    if not shutil.which("im-config"):
+        raise RuntimeError(_("Select Fcitx5 in your desktop input method settings."))
+    # The second line is the user's selection, distinct from the system default.
+    active = subprocess.check_output(["im-config", "-m"], text=True).splitlines()
+    if len(active) > 1 and active[1] == "fcitx5":
+        return False
+    if subprocess.run(["im-config", "-n", "fcitx5"]).returncode:
+        raise RuntimeError(_("im-config could not select Fcitx5. Check your ~/.xinputrc file."))
+    return True
 
 
 def default_fcitx5_config_path() -> str:
@@ -94,7 +133,7 @@ def is_gnome_super_space_configured(run=_default_run) -> bool:
     if run is _default_run and shutil.which("gsettings") is None:
         return False
     code, out, _ = run(["gsettings", "get", GNOME_WM_KEYBINDINGS_SCHEMA, "switch-input-source"])
-    if code != 0 or parse_gsettings_str_list(out):
+    if code != 0 or "<Super>space" in parse_gsettings_str_list(out):
         return False
     code, out, _ = run(["gsettings", "get", GNOME_MEDIA_KEYS_SCHEMA, "custom-keybindings"])
     if code != 0 or GNOME_TOGGLE_KEY_PATH not in parse_gsettings_str_list(out):
@@ -137,9 +176,23 @@ def configure_gnome_super_space(
         except OSError as exc:
             return False, str(exc)
 
-    # 2. Unbind GNOME's built-in IBus Super+Space shortcut.
-    for key in ("switch-input-source", "switch-input-source-backward"):
-        code, _, err = run(["gsettings", "set", GNOME_WM_KEYBINDINGS_SCHEMA, key, "[]"])
+    # Only release the combination we are taking over.
+    key = "switch-input-source"
+    code, out, err = run(["gsettings", "get", GNOME_WM_KEYBINDINGS_SCHEMA, key])
+    if code:
+        return False, err.strip()
+    bindings = parse_gsettings_str_list(out)
+    if "<Super>space" in bindings:
+        bindings.remove("<Super>space")
+        code, _, err = run(
+            [
+                "gsettings",
+                "set",
+                GNOME_WM_KEYBINDINGS_SCHEMA,
+                key,
+                format_gsettings_str_list(bindings),
+            ]
+        )
         if code != 0:
             return False, err.strip() or f"Failed to clear {key}"
 

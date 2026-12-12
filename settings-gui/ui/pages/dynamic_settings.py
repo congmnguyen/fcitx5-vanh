@@ -217,7 +217,9 @@ class DynamicSettingsPage(QWidget):
 
             config_data = self.dbus.get_config()
             if not config_data:
-                self.container_layout.addWidget(QLabel(_("Failed to load configuration.")))
+                hint = QLabel(_("Could not load Vanh. Click Automatic Setup to connect to Fcitx5."))
+                hint.setWordWrap(True)
+                self.container_layout.addWidget(hint)
                 return
 
             self.current_values = config_data.get("values", {})

@@ -5,17 +5,28 @@
 Main window assembling all configuration tabs with a modern layout.
 """
 
+import subprocess
+
+import dbus
 from core.dbus_handler import VanhDBusHandler
+from core.gnome_shortcut import (
+    configure_desktop,
+    configure_gnome_super_space,
+    is_gnome_session,
+    is_gnome_super_space_configured,
+)
 from i18n import _
 from qtpy.QtCore import QSize, Qt
 from qtpy.QtGui import QIcon
 from qtpy.QtWidgets import (
     QApplication,
+    QCheckBox,
     QFrame,
     QHBoxLayout,
     QListWidget,
     QListWidgetItem,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QStackedWidget,
     QVBoxLayout,
@@ -123,7 +134,9 @@ class VanhSettingsWindow(QMainWindow):
         bar_layout.setContentsMargins(20, 12, 20, 12)
         bar_layout.setSpacing(10)
 
-        bar_layout.addSpacing(180)
+        setup = QPushButton(QIcon.fromTheme("tools-wizard"), _("Automatic Setup"))
+        setup.clicked.connect(self.on_setup)
+        bar_layout.addWidget(setup)
 
         self.btn_reset = QPushButton(QIcon.fromTheme("edit-undo"), _("&Reset"))
         self.btn_reset.clicked.connect(self.on_restore_defaults)
@@ -215,9 +228,40 @@ class VanhSettingsWindow(QMainWindow):
         self.sidebar.currentRowChanged.connect(self._on_sidebar_changed)
         self.sidebar.setCurrentRow(0)
 
+    def on_setup(self):
+        title = _("Automatic Setup")
+        if self.btn_cancel.isEnabled():
+            QMessageBox.information(self, title, _("Apply or discard your changes before setup."))
+            return
+
+        prompt = QMessageBox(self)
+        prompt.setWindowTitle(title)
+        prompt.setText(_("Use Fcitx5 and add Vanh to your current keyboard group?"))
+        prompt.setInformativeText(_("Your other input methods and keyboard layouts will be kept."))
+        prompt.setStandardButtons(QMessageBox.Ok | QMessageBox.Cancel)
+        shortcut = None
+        if is_gnome_session() and not is_gnome_super_space_configured():
+            shortcut = QCheckBox(_("Use Super + Space for Fcitx5 instead of GNOME"), prompt)
+            prompt.setCheckBox(shortcut)
+        if prompt.exec() != QMessageBox.Ok:
+            return
+
+        try:
+            self.dbus_handler.enable_vanh()
+            login = configure_desktop()
+            if shortcut and shortcut.isChecked():
+                ok, error = configure_gnome_super_space(restore_overlay_key=False)
+                if not ok:
+                    raise RuntimeError(_("Failed to configure GNOME shortcut: {}").format(error))
+        except (dbus.DBusException, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            QMessageBox.warning(self, title, _("Setup incomplete. {}").format(exc))
+            return
+        self.on_cancel()
+        message = _("Log out and back in to start using Vanh.") if login else _("Vanh is ready.")
+        QMessageBox.information(self, title, message)
+
     def on_restore_defaults(self):
         """Resets all settings to their default values."""
-        from qtpy.QtWidgets import QMessageBox
 
         reply = QMessageBox.question(
             self,
@@ -265,8 +309,6 @@ class VanhSettingsWindow(QMainWindow):
 
     def on_save_all(self, quiet=False):
         """Triggers save on all pages that support it."""
-        from qtpy.QtWidgets import QMessageBox
-
         if self.has_validation_errors():
             QMessageBox.warning(
                 self,

@@ -6,6 +6,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 import _stubs  # noqa: F401
 from core.gnome_shortcut import (
@@ -14,6 +15,7 @@ from core.gnome_shortcut import (
     GNOME_MUTTER_SCHEMA,
     GNOME_TOGGLE_KEY_PATH,
     GNOME_WM_KEYBINDINGS_SCHEMA,
+    configure_desktop,
     configure_gnome_super_space,
     format_gsettings_str_list,
     is_gnome_session,
@@ -21,6 +23,47 @@ from core.gnome_shortcut import (
     parse_gsettings_str_list,
     strip_super_space_from_fcitx5_config,
 )
+
+
+@mock.patch("os.geteuid", return_value=1000)
+@mock.patch("subprocess.run")
+@mock.patch("subprocess.check_output")
+class DesktopSetupTests(unittest.TestCase):
+    @mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "GNOME"})
+    @mock.patch("shutil.which", return_value="/usr/bin/im-config")
+    def test_im_config_first_and_second_run(self, which, read, run, uid):
+        read.side_effect = ["default\nmissing\nfcitx5\n", "default\nfcitx5\n"]
+        run.return_value.returncode = 0
+        self.assertTrue(configure_desktop())
+        self.assertFalse(configure_desktop())
+        run.assert_called_once_with(["im-config", "-n", "fcitx5"])
+
+    @mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "GNOME"})
+    @mock.patch("shutil.which", return_value="/usr/bin/im-config")
+    def test_manually_managed_input_config(self, which, read, run, uid):
+        read.return_value = "default\ncustom\n"
+        run.return_value.returncode = 1
+        with self.assertRaises(RuntimeError):
+            configure_desktop()
+
+    @mock.patch("pathlib.Path.is_file", return_value=True)
+    def test_kde_wayland(self, exists, read, run, uid):
+        launcher = "/usr/share/applications/org.fcitx.Fcitx5.desktop"
+        for version in ("5", "6"):
+            env = {
+                "XDG_CURRENT_DESKTOP": "KDE",
+                "KDE_SESSION_VERSION": version,
+                "XDG_SESSION_TYPE": "wayland",
+            }
+            with self.subTest(version=version), mock.patch.dict(os.environ, env):
+                read.side_effect = ["", launcher, launcher]
+                run.reset_mock()
+                self.assertTrue(configure_desktop())
+                self.assertFalse(configure_desktop())
+                run.assert_called_once()
+                args = run.call_args.args[0]
+                self.assertEqual(args[0], "kwriteconfig" + version)
+                self.assertEqual(str(args[-1]), launcher)
 
 
 class GnomeShortcutHelperTests(unittest.TestCase):
@@ -59,7 +102,7 @@ class GnomeShortcutHelperTests(unittest.TestCase):
 
     def test_configure_and_detect_round_trip(self):
         store = {
-            (GNOME_WM_KEYBINDINGS_SCHEMA, "switch-input-source"): "['<Super>space']",
+            (GNOME_WM_KEYBINDINGS_SCHEMA, "switch-input-source"): "['<Super>space', '<Alt>F9']",
             (
                 GNOME_WM_KEYBINDINGS_SCHEMA,
                 "switch-input-source-backward",
@@ -106,6 +149,11 @@ class GnomeShortcutHelperTests(unittest.TestCase):
                 self.assertNotIn("Super+space", f.read())
 
         self.assertTrue(is_gnome_super_space_configured(run=fake_run))
+        self.assertEqual(store[(GNOME_WM_KEYBINDINGS_SCHEMA, "switch-input-source")], "['<Alt>F9']")
+        self.assertEqual(
+            store[(GNOME_WM_KEYBINDINGS_SCHEMA, "switch-input-source-backward")],
+            "['<Shift><Super>space']",
+        )
         custom = parse_gsettings_str_list(store[(GNOME_MEDIA_KEYS_SCHEMA, "custom-keybindings")])
         self.assertEqual(
             custom,

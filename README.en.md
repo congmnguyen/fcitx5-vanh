@@ -26,10 +26,17 @@ sudo wget -O $key $url/key.asc
 echo "deb [arch=amd64 signed-by=$key] $url $(. /etc/os-release; echo ${UBUNTU_CODENAME:-$VERSION_CODENAME}) main" \
   | sudo tee /etc/apt/sources.list.d/fcitx5-vanh.list
 sudo apt update && sudo apt install fcitx5-vanh
-im-config -n fcitx5
 ```
 
-The package enables the `fcitx5-vanh-server@<user>` server for the logged-in users. Log out and back in, open Fcitx5 Configuration (`fcitx5-configtool`) and add **Vanh** to the input method list.
+Open **Fcitx5 Vanh Settings** from your app launcher and click **Automatic Setup**.
+This selects Fcitx5 for your account and adds Vanh to your current keyboard group.
+On GNOME, you can choose to toggle Fcitx5 with `Super + Space`.
+On KDE Wayland, Vanh selects Fcitx 5 as the virtual keyboard.
+Log out and back in if prompted.
+
+The package starts the server for logged-in users. For manual setup, run
+`im-config -n fcitx5` (on KDE Wayland, select Fcitx 5 under Virtual Keyboard),
+log back in and add **Vanh** in Fcitx5 Configuration.
 
 ## Build from source (Debian/Ubuntu)
 

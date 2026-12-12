@@ -135,6 +135,10 @@ msgid ""
 "Assign hotkeys to open the mode menu or quickly cycle through enabled modes."
 msgstr ""
 
+#: settings-gui/ui/main_window.py:234
+msgid "Apply or discard your changes before setup."
+msgstr ""
+
 #: src/lotus-config.h:71
 msgid "Auto"
 msgstr ""
@@ -173,6 +177,10 @@ msgid ""
 "dictionary.\n"
 "This helps prevent accidental Vietnamese transformations on English words or "
 "mixed text."
+msgstr ""
+
+#: settings-gui/ui/main_window.py:137 settings-gui/ui/main_window.py:232
+msgid "Automatic Setup"
 msgstr ""
 
 #: src/lotus-config.h:173
@@ -261,6 +269,18 @@ msgstr ""
 
 #: settings-gui/ui/pages/backup.py:228
 msgid "Confirm Restore"
+msgstr ""
+
+#: settings-gui/core/dbus_handler.py:45
+msgid "Could not add Vanh to the current input method group."
+msgstr ""
+
+#: settings-gui/core/dbus_handler.py:33
+msgid "Could not connect to Fcitx5. Log out and back in, then retry."
+msgstr ""
+
+#: settings-gui/ui/pages/dynamic_settings.py:220
+msgid "Could not load Vanh. Click Automatic Setup to connect to Fcitx5."
 msgstr ""
 
 #: src/lotus-config.h:60
@@ -408,10 +428,6 @@ msgstr ""
 msgid "Failed to export backup:\n"
 msgstr ""
 
-#: settings-gui/ui/pages/dynamic_settings.py:220
-msgid "Failed to load configuration."
-msgstr ""
-
 #: settings-gui/ui/pages/dict_editor.py:185
 msgid ""
 "Failed to load dictionary completely: {}\n"
@@ -450,6 +466,14 @@ msgstr ""
 
 #: settings-gui/org.fcitx.Fcitx5.Addon.Vanh.Settings.desktop.in:2
 msgid "Fcitx5 Vanh Settings"
+msgstr ""
+
+#: settings-gui/core/dbus_handler.py:37
+msgid "Fcitx5 cannot find Vanh. Restart Fcitx5 and retry."
+msgstr ""
+
+#: settings-gui/core/dbus_handler.py:48
+msgid "Fcitx5 cannot load Vanh. Restart Fcitx5 and retry."
 msgstr ""
 
 #: settings-gui/ui/pages/dynamic_settings.py:96
@@ -558,6 +582,10 @@ msgstr ""
 
 #: src/lotus-config.h:71
 msgid "Light"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:260
+msgid "Log out and back in to start using Vanh."
 msgstr ""
 
 #: src/lotus-engine.cpp:199 src/lotus-engine.cpp:402 src/lotus-config.h:162
@@ -752,6 +780,10 @@ msgid ""
 "Save or restore configuration via JSON files. Select components to include:"
 msgstr ""
 
+#: settings-gui/core/gnome_shortcut.py:42
+msgid "Run Vanh Settings as your regular user."
+msgstr ""
+
 #: settings-gui/ui/pages/mode_manager.py:158
 msgid "Search applications..."
 msgstr ""
@@ -780,6 +812,14 @@ msgstr ""
 msgid "Select Backup File"
 msgstr ""
 
+#: settings-gui/core/gnome_shortcut.py:50
+msgid "Select Fcitx 5 in KDE System Settings under Virtual Keyboard."
+msgstr ""
+
+#: settings-gui/core/gnome_shortcut.py:65
+msgid "Select Fcitx5 in your desktop input method settings."
+msgstr ""
+
 #: settings-gui/ui/pages/mode_manager.py:230
 msgid "Select an application"
 msgstr ""
@@ -804,6 +844,11 @@ msgstr ""
 
 #: settings-gui/ui/main_window.py:293
 msgid "Settings saved."
+msgstr ""
+
+#: settings-gui/ui/main_window.py:257
+#, python-brace-format
+msgid "Setup incomplete. {}"
 msgstr ""
 
 #: src/lotus-config.h:60
@@ -982,6 +1027,14 @@ msgstr ""
 msgid "Enter a word or previous:word using 1 to 39 lowercase ASCII letters per word."
 msgstr ""
 
+#: settings-gui/ui/main_window.py:239
+msgid "Use Fcitx5 and add Vanh to your current keyboard group?"
+msgstr ""
+
+#: settings-gui/ui/main_window.py:244
+msgid "Use Super + Space for Fcitx5 instead of GNOME"
+msgstr ""
+
 #: src/lotus-config.h:231
 msgid "Use Vanh Status Icons"
 msgstr ""
@@ -1022,6 +1075,10 @@ msgid ""
 "and English in the same text without switching modes: an English word is put "
 "back as typed at the end of the word, with the words next to it deciding the "
 "ambiguous cases."
+msgstr ""
+
+#: settings-gui/ui/main_window.py:260
+msgid "Vanh is ready."
 msgstr ""
 
 #: src/lotus-notify.cpp:95
@@ -1076,10 +1133,18 @@ msgstr ""
 msgid "You can type tone marks at the end of the word or anywhere inside."
 msgstr ""
 
+#: settings-gui/ui/main_window.py:240
+msgid "Your other input methods and keyboard layouts will be kept."
+msgstr ""
+
 #: settings-gui/ui/components.py:432
 msgid "[ Press Key... ]"
 msgstr ""
 
 #: settings-gui/ui/components.py:311
 msgid "[ Recording... ]"
+msgstr ""
+
+#: settings-gui/core/gnome_shortcut.py:71
+msgid "im-config could not select Fcitx5. Check your ~/.xinputrc file."
 msgstr ""

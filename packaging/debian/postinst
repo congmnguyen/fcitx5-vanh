@@ -112,11 +112,8 @@ if [ "$1" = "configure" ]; then
         echo "1. Server đã được bật cho:${enabled_users:- (chưa có user nào)}. Bật cho user khác:"
         echo "   sudo systemctl enable --now fcitx5-vanh-server@<user>.service"
         echo ""
-        echo "2. Cấu hình Fcitx5:"
-        echo "   - Mở 'Fcitx5 Configuration', thêm bộ gõ Vanh"
-        echo ""
-        echo "3. Lưu ý cho Wayland (KDE):"
-        echo "   - Hãy chọn 'Fcitx 5' trong phần Virtual Keyboard của hệ thống."
+        echo "2. Mở Cài đặt Fcitx5 Vanh và nhấn Thiết lập tự động."
+        echo "   Đăng xuất và đăng nhập lại nếu Vanh yêu cầu."
         echo "------------------------------------------------"
     else
         echo "--- Cấu hình Vanh ---"

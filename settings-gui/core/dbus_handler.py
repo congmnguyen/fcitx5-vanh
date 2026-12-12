@@ -8,11 +8,15 @@ D-Bus handler to communicate with Fcitx5 Controller.
 from __future__ import annotations
 
 import dbus
+from i18n import _
 
 
 class VanhDBusHandler:
     def __init__(self):
         self.addon_name = "fcitx://config/addon/vanh"
+        self.connect()
+
+    def connect(self):
         try:
             self.bus = dbus.SessionBus()
             self.proxy = self.bus.get_object("org.fcitx.Fcitx5", "/controller")
@@ -20,6 +24,28 @@ class VanhDBusHandler:
         except dbus.DBusException as e:
             print(f"Fcitx5 D-Bus Error: {e}")
             self.iface = None
+
+    def enable_vanh(self):
+        """Update the live group through Fcitx so its next save keeps the change."""
+        self.connect()
+        controller = self.iface
+        if not controller:
+            raise RuntimeError(_("Could not connect to Fcitx5. Log out and back in, then retry."))
+        if not controller.AddonForIM("vanh"):
+            controller.Refresh()
+            if not controller.AddonForIM("vanh"):
+                raise RuntimeError(_("Fcitx5 cannot find Vanh. Restart Fcitx5 and retry."))
+
+        group = controller.CurrentInputMethodGroup()
+        layout, items = controller.InputMethodGroupInfo(group)
+        if not any(name == "vanh" for name, _layout in items):
+            items.append(("vanh", ""))
+            controller.SetInputMethodGroupInfo(group, layout, items)
+            if controller.InputMethodGroupInfo(group) != (layout, items):
+                raise RuntimeError(_("Could not add Vanh to the current input method group."))
+        controller.SetCurrentIM("vanh")
+        if not self.get_config():
+            raise RuntimeError(_("Fcitx5 cannot load Vanh. Restart Fcitx5 and retry."))
 
     def get_config(self) -> dict:
         """Get config from Fcitx5 and convert to Python dict/list."""

@@ -26,10 +26,17 @@ sudo wget -O $key $url/key.asc
 echo "deb [arch=amd64 signed-by=$key] $url $(. /etc/os-release; echo ${UBUNTU_CODENAME:-$VERSION_CODENAME}) main" \
   | sudo tee /etc/apt/sources.list.d/fcitx5-vanh.list
 sudo apt update && sudo apt install fcitx5-vanh
-im-config -n fcitx5
 ```
 
-Gói tự bật server `fcitx5-vanh-server@<user>` cho user đang đăng nhập. Đăng xuất rồi đăng nhập lại, mở Fcitx5 Configuration (`fcitx5-configtool`) và thêm **Vanh** vào danh sách bộ gõ.
+Mở **Cài đặt Fcitx5 Vanh** từ danh sách ứng dụng và nhấn **Thiết lập tự động**.
+Vanh sẽ chọn Fcitx5 cho tài khoản của bạn và thêm Vanh vào nhóm bàn phím hiện tại.
+Trên GNOME, bạn có thể chọn dùng `Super + Space` để bật/tắt Fcitx5.
+Trên KDE Wayland, Vanh chọn Fcitx 5 làm bàn phím ảo.
+Đăng xuất rồi đăng nhập lại nếu được nhắc.
+
+Gói tự bật server cho người dùng đang đăng nhập. Nếu muốn cấu hình thủ công,
+chạy `im-config -n fcitx5` (trên KDE Wayland, chọn Fcitx 5 trong mục Bàn phím ảo),
+đăng nhập lại rồi thêm **Vanh** trong Fcitx5 Configuration.
 
 ## Build từ mã nguồn (Debian/Ubuntu)
 

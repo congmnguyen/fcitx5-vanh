@@ -84,6 +84,64 @@ class VanhDBusHandlerInitTests(unittest.TestCase):
         self.assertFalse(handler.set_sub_config_list("modes", "ModeList", [{"X": "1"}]))
 
 
+class SetupTests(unittest.TestCase):
+    def setUp(self):
+        self.controller = mock.Mock()
+        self.controller.CurrentInputMethodGroup.return_value = "Work"
+        self.controller.GetConfig.return_value = ({"Mode": "Preedit"}, [])
+        self.items = [("keyboard-de", ""), ("keyboard-fr", "fr")]
+        self.controller.InputMethodGroupInfo.side_effect = lambda group: ("de", self.items.copy())
+        self.bind = mock.patch("dbus.Interface", return_value=self.controller)
+        self.bind.start()
+        self.addCleanup(self.bind.stop)
+        self.handler = VanhDBusHandler()
+
+    def test_add_once_and_preserve_other_layouts(self):
+        def update(group, layout, items):
+            self.items = items
+
+        self.controller.AddonForIM.side_effect = ["", "vanh", "vanh"]
+        self.controller.SetInputMethodGroupInfo.side_effect = update
+        self.handler.enable_vanh()
+        self.handler.enable_vanh()
+        self.controller.Refresh.assert_called_once()
+        self.controller.SetInputMethodGroupInfo.assert_called_once_with(
+            "Work", "de", [("keyboard-de", ""), ("keyboard-fr", "fr"), ("vanh", "")]
+        )
+        self.controller.SetCurrentIM.assert_called_with("vanh")
+
+    def test_existing_vanh_with_layout_is_kept(self):
+        self.items.insert(1, ("vanh", "us"))
+        self.handler.enable_vanh()
+        self.controller.SetInputMethodGroupInfo.assert_not_called()
+
+    def test_missing_addon_does_not_change_group(self):
+        self.controller.AddonForIM.return_value = ""
+        with self.assertRaises(RuntimeError):
+            self.handler.enable_vanh()
+        self.controller.SetInputMethodGroupInfo.assert_not_called()
+
+    def test_rejected_update_is_reported(self):
+        with self.assertRaises(RuntimeError):
+            self.handler.enable_vanh()
+        self.controller.SetCurrentIM.assert_not_called()
+
+    def test_cancel_stops_before_desktop_changes(self):
+        from ui import main_window
+
+        window = mock.Mock()
+        window.btn_cancel.isEnabled.return_value = False
+        with (
+            mock.patch.object(main_window, "QMessageBox") as box,
+            mock.patch.object(main_window, "is_gnome_session", return_value=False),
+            mock.patch.object(main_window, "configure_desktop") as configure,
+        ):
+            box.return_value.exec.return_value = box.Cancel
+            main_window.VanhSettingsWindow.on_setup(window)
+            window.dbus_handler.enable_vanh.assert_not_called()
+            configure.assert_not_called()
+
+
 class PrepareDbusDataTests(unittest.TestCase):
     def setUp(self):
         self.dbus = _stubs.dbus_stub()

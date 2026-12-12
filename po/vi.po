@@ -141,6 +141,10 @@ msgid ""
 msgstr ""
 "Gán phím tắt để mở menu chế độ hoặc chuyển nhanh giữa các chế độ đang bật."
 
+#: settings-gui/ui/main_window.py:234
+msgid "Apply or discard your changes before setup."
+msgstr "Hãy áp dụng hoặc hủy các thay đổi trước khi thiết lập."
+
 #: src/lotus-config.h:71
 msgid "Auto"
 msgstr "Tự động"
@@ -191,6 +195,10 @@ msgstr ""
 "Tự động khôi phục chuỗi vừa gõ nếu từ đó không có trong từ điển.\n"
 "Nó giúp tránh các trường hợp gõ các từ tiếng Anh mà bị chuyển đổi qua Tiếng "
 "việt hoặc gõ song ngữ."
+
+#: settings-gui/ui/main_window.py:137 settings-gui/ui/main_window.py:232
+msgid "Automatic Setup"
+msgstr "Thiết lập tự động"
 
 #: src/lotus-config.h:173
 msgid "Backspace Interval"
@@ -283,6 +291,18 @@ msgstr "Xác nhận cài đặt lại"
 #: settings-gui/ui/pages/backup.py:228
 msgid "Confirm Restore"
 msgstr "Xác nhận khôi phục"
+
+#: settings-gui/core/dbus_handler.py:45
+msgid "Could not add Vanh to the current input method group."
+msgstr "Không thêm được Vanh vào nhóm bàn phím hiện tại."
+
+#: settings-gui/core/dbus_handler.py:33
+msgid "Could not connect to Fcitx5. Log out and back in, then retry."
+msgstr "Không kết nối được với Fcitx5. Hãy đăng xuất, đăng nhập lại rồi thử lại."
+
+#: settings-gui/ui/pages/dynamic_settings.py:220
+msgid "Could not load Vanh. Click Automatic Setup to connect to Fcitx5."
+msgstr "Không tải được Vanh. Nhấn Thiết lập tự động để kết nối với Fcitx5."
 
 #: src/lotus-config.h:60
 msgid "Ctrl"
@@ -431,10 +451,6 @@ msgstr "Thiết lập phím tắt GNOME thất bại: {}"
 msgid "Failed to export backup:\n"
 msgstr "Xuất sao lưu thất bại\n"
 
-#: settings-gui/ui/pages/dynamic_settings.py:220
-msgid "Failed to load configuration."
-msgstr "Tải cấu hình thất bại."
-
 #: settings-gui/ui/pages/dict_editor.py:185
 msgid ""
 "Failed to load dictionary completely: {}\n"
@@ -478,6 +494,14 @@ msgstr "Lưu cài đặt thất bại. Hãy kiểm tra xem Fcitx5 có đang ch�
 #: settings-gui/org.fcitx.Fcitx5.Addon.Vanh.Settings.desktop.in:2
 msgid "Fcitx5 Vanh Settings"
 msgstr "Cài đặt Fcitx5 Vanh"
+
+#: settings-gui/core/dbus_handler.py:37
+msgid "Fcitx5 cannot find Vanh. Restart Fcitx5 and retry."
+msgstr "Fcitx5 không tìm thấy Vanh. Hãy khởi động lại Fcitx5 rồi thử lại."
+
+#: settings-gui/core/dbus_handler.py:48
+msgid "Fcitx5 cannot load Vanh. Restart Fcitx5 and retry."
+msgstr "Fcitx5 không tải được Vanh. Hãy khởi động lại Fcitx5 rồi thử lại."
 
 #: settings-gui/ui/pages/dynamic_settings.py:96
 msgid "Fine-tune spelling corrections and advanced typing options."
@@ -588,6 +612,10 @@ msgstr "Từ đã học"
 #: src/lotus-config.h:71
 msgid "Light"
 msgstr "Sáng"
+
+#: settings-gui/ui/main_window.py:260
+msgid "Log out and back in to start using Vanh."
+msgstr "Hãy đăng xuất rồi đăng nhập lại để bắt đầu dùng Vanh."
 
 #: src/lotus-engine.cpp:199 src/lotus-engine.cpp:402 src/lotus-config.h:162
 #: src/lotus-config.h:274
@@ -791,6 +819,10 @@ msgid ""
 msgstr ""
 "Lưu hoặc khôi phục cấu hình của bạn vào một tệp JSON. Chọn cái bạn muốn:"
 
+#: settings-gui/core/gnome_shortcut.py:42
+msgid "Run Vanh Settings as your regular user."
+msgstr "Hãy mở Cài đặt Vanh bằng tài khoản người dùng thông thường."
+
 #: settings-gui/ui/pages/mode_manager.py:158
 msgid "Search applications..."
 msgstr "Tìm ứng dụng..."
@@ -819,6 +851,14 @@ msgstr "Tìm:"
 msgid "Select Backup File"
 msgstr "Chọn tệp sao lưu"
 
+#: settings-gui/core/gnome_shortcut.py:50
+msgid "Select Fcitx 5 in KDE System Settings under Virtual Keyboard."
+msgstr "Mở Cài đặt hệ thống KDE, vào mục Bàn phím ảo và chọn Fcitx 5."
+
+#: settings-gui/core/gnome_shortcut.py:65
+msgid "Select Fcitx5 in your desktop input method settings."
+msgstr "Hãy chọn Fcitx5 trong phần cài đặt bộ gõ của hệ thống."
+
 #: settings-gui/ui/pages/mode_manager.py:230
 msgid "Select an application"
 msgstr "Tìm một ứng dụng"
@@ -846,6 +886,11 @@ msgstr "Cài đặt"
 #: settings-gui/ui/main_window.py:293
 msgid "Settings saved."
 msgstr "Cài đặt đã được lưu."
+
+#: settings-gui/ui/main_window.py:257
+#, python-brace-format
+msgid "Setup incomplete. {}"
+msgstr "Thiết lập chưa hoàn tất. {}"
 
 #: src/lotus-config.h:60
 msgid "Shift"
@@ -1030,6 +1075,14 @@ msgstr "Cập Nhật Keymap"
 msgid "Enter a word or previous:word using 1 to 39 lowercase ASCII letters per word."
 msgstr "Nhập một từ hoặc cặp từ trước:từ sau, mỗi từ gồm 1 đến 39 chữ cái thường ASCII."
 
+#: settings-gui/ui/main_window.py:239
+msgid "Use Fcitx5 and add Vanh to your current keyboard group?"
+msgstr "Dùng Fcitx5 và thêm Vanh vào nhóm bàn phím hiện tại?"
+
+#: settings-gui/ui/main_window.py:244
+msgid "Use Super + Space for Fcitx5 instead of GNOME"
+msgstr "Chuyển phím tắt Super + Space từ GNOME sang Fcitx5"
+
 #: src/lotus-config.h:231
 msgid "Use Vanh Status Icons"
 msgstr "Sử dụng biểu tượng trạng thái Vanh"
@@ -1074,6 +1127,10 @@ msgstr ""
 "Vanh là bộ gõ tiếng Việt cho Fcitx5, gõ được tiếng Việt và tiếng Anh xen kẽ "
 "mà không cần chuyển chế độ: đến cuối từ, từ tiếng Anh được trả lại đúng phím "
 "đã gõ, còn từ đọc được cả hai cách thì dựa vào từ đứng cạnh để quyết định."
+
+#: settings-gui/ui/main_window.py:260
+msgid "Vanh is ready."
+msgstr "Vanh đã sẵn sàng."
 
 #: src/lotus-notify.cpp:95
 msgid "Vanh: the uinput server is not running"
@@ -1132,6 +1189,10 @@ msgstr ""
 msgid "You can type tone marks at the end of the word or anywhere inside."
 msgstr "Bạn có thể gõ dấu câu ở cuối từ hoặc bất cứ đâu."
 
+#: settings-gui/ui/main_window.py:240
+msgid "Your other input methods and keyboard layouts will be kept."
+msgstr "Các bộ gõ khác và bố cục bàn phím của bạn sẽ được giữ nguyên."
+
 #: settings-gui/ui/components.py:432
 msgid "[ Press Key... ]"
 msgstr "[ Nhấn phím... ]"
@@ -1145,3 +1206,7 @@ msgstr "[ Đang ghi lại... ]"
 #~ "modes and input methods."
 #~ msgstr ""
 #~ "Vanh là bộ gõ tiếng Việt cho Fcitx5, hỗ trợ nhiều chế độ và kiểu gõ."
+
+#: settings-gui/core/gnome_shortcut.py:71
+msgid "im-config could not select Fcitx5. Check your ~/.xinputrc file."
+msgstr "im-config không chọn được Fcitx5. Hãy kiểm tra tệp ~/.xinputrc."

@@ -10,23 +10,28 @@
 #include <chrono>
 #include <fstream>
 #include <memory>
-#include <optional>
+#include <string>
 #include <string_view>
+#include <unordered_map>
+#include <unordered_set>
 
 #include <dbus/dbus.h>
 #include <unistd.h>
 
 namespace fcitx {
     namespace {
-        constexpr int kMaxAccessibleNodes = 256;  ///< Children walked while priming the tree
-        constexpr int kShortTimeoutMs     = 150;  ///< Ping / GetAddress round trip
-        constexpr int kDefaultTimeoutMs   = 500;  ///< GetAttributes / GetRelationSet
-        constexpr int kPokeTimeoutMs      = 2000; ///< Registry GetChildren
-        constexpr int kReadWriteTimeoutMs = 50;   ///< Signal poll interval
-        constexpr int kReconnectDelayMs   = 100;  ///< Delay between reconnect attempts
-        constexpr int kReconnectAttempts  = 20;   ///< Attempts before the bus is retried
-        constexpr int kRedialAttempts     = 10;   ///< Attempts after a bus loss
-        constexpr std::chrono::seconds kPokeInterval{15}; ///< Accessibility tree priming period
+        constexpr int    kMaxAccessibleNodes = 256;  ///< Children walked while priming Chromium
+        constexpr size_t kMaxTrackedBuses    = 512;  ///< Bound on cached bus names per session
+        constexpr int    kShortTimeoutMs     = 150;  ///< Ping / GetAddress round trip
+        constexpr int    kDefaultTimeoutMs   = 500;  ///< GetAttributes / GetRelationSet
+        constexpr int    kPokeTimeoutMs      = 2000; ///< Registry GetChildren
+        constexpr int    kReadWriteTimeoutMs = 50;   ///< Signal poll interval
+        constexpr int    kReconnectDelayMs   = 100;  ///< Delay between reconnect attempts
+        constexpr int    kReconnectAttempts  = 20;   ///< Attempts before the bus is retried
+        constexpr int    kRedialAttempts     = 10;   ///< Attempts after a bus loss
+        constexpr int    kMaxPokeRetries     = 10;   ///< Retries while a new browser registers
+        constexpr std::chrono::milliseconds kInitialPokeDelay{500};
+        constexpr std::chrono::seconds      kPendingPokeInterval{1};
 
         /// Releases a libdbus connection; private connections must be closed before unref.
         struct ConnectionDeleter {
@@ -140,8 +145,44 @@ namespace fcitx {
             return nullptr;
         }
 
-        /// Walks the accessibility tree once so Chromium exposes its address bar node.
-        void pokeAccessibleApps(DBusConnection* bus) {
+        /// Reports whether @p busName belongs to a Chromium-based browser, caching the lookup.
+        bool isChromiumBus(DBusConnection* bus, std::string_view busName,
+            std::unordered_map<std::string, bool>& cache) {
+            const std::string key{busName};
+            if (const auto it = cache.find(key); it != cache.end()) {
+                return it->second;
+            }
+            MessagePtr pidReply = callMethod(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus",
+                "org.freedesktop.DBus", "GetConnectionUnixProcessID", busName, kDefaultTimeoutMs);
+            dbus_uint32_t pid   = 0;
+            DBusError     error;
+            dbus_error_init(&error);
+            const bool hasPid = pidReply &&
+                dbus_message_get_args(
+                    pidReply.get(), &error, DBUS_TYPE_UINT32, &pid, DBUS_TYPE_INVALID) != FALSE &&
+                pid > 0;
+            dbus_error_free(&error);
+            if (!hasPid) {
+                return false;
+            }
+            std::string   program;
+            std::ifstream comm("/proc/" + std::to_string(pid) + "/comm");
+            std::getline(comm, program);
+            program.erase(std::min(program.find('\r'), program.size()));
+            const bool chromium = isChromiumProgram(program);
+            if (cache.size() >= kMaxTrackedBuses) {
+                cache.clear();
+            }
+            cache.emplace(key, chromium);
+            return chromium;
+        }
+
+        /// Primes only newly-seen Chromium browsers once so they expose their address bar node
+        /// without activating accessibility in unrelated apps or re-poking on a timer.
+        void pokeChromiumApps(DBusConnection*      bus,
+            std::unordered_map<std::string, bool>& chromiumCache,
+            std::unordered_set<std::string>&       pokedBuses,
+            std::unordered_map<std::string, int>&  pendingChromium) {
             MessagePtr reply =
                 callMethod(bus, "org.a11y.atspi.Registry", "/org/a11y/atspi/accessible/root",
                     "org.a11y.atspi.Accessible", "GetChildren", {}, kPokeTimeoutMs);
@@ -171,8 +212,16 @@ namespace fcitx {
                 }
                 if (appBus != nullptr && appPath != nullptr &&
                     std::string_view(appPath).starts_with('/')) {
-                    callMethod(bus, appBus, appPath, "org.a11y.atspi.Accessible", "GetRelationSet",
-                        {}, kDefaultTimeoutMs);
+                    const std::string busKey{appBus};
+                    if (!pokedBuses.contains(busKey) && isChromiumBus(bus, busKey, chromiumCache)) {
+                        callMethod(bus, appBus, appPath, "org.a11y.atspi.Accessible",
+                            "GetRelationSet", {}, kDefaultTimeoutMs);
+                        if (pokedBuses.size() >= kMaxTrackedBuses) {
+                            pokedBuses.clear();
+                        }
+                        pokedBuses.insert(busKey);
+                        pendingChromium.erase(busKey);
+                    }
                 }
                 dbus_message_iter_next(&children);
             }
@@ -234,24 +283,68 @@ namespace fcitx {
                     addMatch(bus.get(),
                         "type='signal',interface='org.a11y.atspi.Event.Object',"
                         "member='StateChanged'") &&
-                    addMatch(bus.get(), "type='signal',interface='org.a11y.atspi.Event.Focus'"))) {
+                    addMatch(bus.get(), "type='signal',interface='org.a11y.atspi.Event.Focus'") &&
+                    addMatch(bus.get(),
+                        "type='signal',sender='org.freedesktop.DBus',"
+                        "interface='org.freedesktop.DBus',member='NameOwnerChanged'"))) {
                 browserUIFocused_.store(false, std::memory_order_relaxed);
                 waitBeforeRetry(kReconnectAttempts);
                 continue;
             }
-            std::string focusBus;
-            std::string focusPath;
-            pokeAccessibleApps(bus.get());
-            auto nextAccessibilityPoke = std::chrono::steady_clock::now() + kPokeInterval;
+            std::string                           focusBus;
+            std::string                           focusPath;
+            std::unordered_map<std::string, bool> chromiumCache;
+            std::unordered_set<std::string>       pokedBuses;
+            std::unordered_map<std::string, int>  pendingChromium;
+            pokeChromiumApps(bus.get(), chromiumCache, pokedBuses, pendingChromium);
+            auto nextPendingPoke = std::chrono::steady_clock::time_point::max();
             while (!stopRequested_.load(std::memory_order_acquire) &&
                 dbus_connection_read_write(bus.get(), kReadWriteTimeoutMs) != FALSE) {
                 while (MessagePtr message{dbus_connection_pop_message(bus.get())}) {
-                    // Classify the signal as a focus event; skip everything else.
                     const char* interface = dbus_message_get_interface(message.get());
                     const char* member    = dbus_message_get_member(message.get());
                     if (interface == nullptr || member == nullptr) {
                         continue;
                     }
+                    if (std::string_view(interface) == "org.freedesktop.DBus" &&
+                        std::string_view(member) == "NameOwnerChanged") {
+                        char*     name     = nullptr;
+                        char*     oldOwner = nullptr;
+                        char*     newOwner = nullptr;
+                        DBusError error;
+                        dbus_error_init(&error);
+                        const bool ok =
+                            dbus_message_get_args(message.get(), &error, DBUS_TYPE_STRING, &name,
+                                DBUS_TYPE_STRING, &oldOwner, DBUS_TYPE_STRING, &newOwner,
+                                DBUS_TYPE_INVALID) != FALSE;
+                        dbus_error_free(&error);
+                        if (!ok || name == nullptr || oldOwner == nullptr || newOwner == nullptr ||
+                            !std::string_view(name).starts_with(':')) {
+                            continue;
+                        }
+                        const std::string busKey{name};
+                        if (*newOwner == '\0') {
+                            chromiumCache.erase(busKey);
+                            pokedBuses.erase(busKey);
+                            pendingChromium.erase(busKey);
+                            if (focusBus == busKey) {
+                                browserUIFocused_.store(false, std::memory_order_relaxed);
+                                focusBus.clear();
+                                focusPath.clear();
+                            }
+                        } else if (*oldOwner == '\0' && !pokedBuses.contains(busKey) &&
+                            isChromiumBus(bus.get(), busKey, chromiumCache)) {
+                            const bool wasEmpty     = pendingChromium.empty();
+                            pendingChromium[busKey] = kMaxPokeRetries;
+                            if (wasEmpty) {
+                                nextPendingPoke =
+                                    std::chrono::steady_clock::now() + kInitialPokeDelay;
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Classify the signal as a focus event; skip everything else.
                     bool focused = true;
                     if (std::string_view(interface) != "org.a11y.atspi.Event.Focus") {
                         if (std::string_view(interface) != "org.a11y.atspi.Event.Object" ||
@@ -294,27 +387,9 @@ namespace fcitx {
                     focusBus  = sender;
                     focusPath = path;
 
-                    // Executable name of the process owning the focused node.
-                    std::string   program;
-                    MessagePtr    pidReply = callMethod(bus.get(), "org.freedesktop.DBus",
-                           "/org/freedesktop/DBus", "org.freedesktop.DBus",
-                           "GetConnectionUnixProcessID", sender, kDefaultTimeoutMs);
-                    dbus_uint32_t pid      = 0;
-                    DBusError     error;
-                    dbus_error_init(&error);
-                    if (pidReply &&
-                        dbus_message_get_args(pidReply.get(), &error, DBUS_TYPE_UINT32, &pid,
-                            DBUS_TYPE_INVALID) != FALSE &&
-                        static_cast<int>(pid) > 0) {
-                        std::ifstream comm("/proc/" + std::to_string(pid) + "/comm");
-                        std::getline(comm, program);
-                        program.erase(std::min(program.find('\r'), program.size()));
-                    }
-                    dbus_error_free(&error);
-
                     // The "class" attribute of the focused node.
                     std::string     className;
-                    MessagePtr      attributes = isChromiumProgram(program) ?
+                    MessagePtr      attributes = isChromiumBus(bus.get(), sender, chromiumCache) ?
                              callMethod(bus.get(), sender, path, "org.a11y.atspi.Accessible",
                                  "GetAttributes", {}, kDefaultTimeoutMs) :
                              nullptr;
@@ -343,9 +418,15 @@ namespace fcitx {
                     browserUIFocused_.store(
                         className.find("Omnibox") != std::string::npos, std::memory_order_relaxed);
                 }
-                if (std::chrono::steady_clock::now() >= nextAccessibilityPoke) {
-                    pokeAccessibleApps(bus.get());
-                    nextAccessibilityPoke = std::chrono::steady_clock::now() + kPokeInterval;
+                if (!pendingChromium.empty() &&
+                    std::chrono::steady_clock::now() >= nextPendingPoke) {
+                    pokeChromiumApps(bus.get(), chromiumCache, pokedBuses, pendingChromium);
+                    std::erase_if(pendingChromium, [](auto& entry) {
+                        return --entry.second <= 0;
+                    });
+                    nextPendingPoke = pendingChromium.empty() ?
+                        std::chrono::steady_clock::time_point::max() :
+                        std::chrono::steady_clock::now() + kPendingPokeInterval;
                 }
             }
             browserUIFocused_.store(false, std::memory_order_relaxed);

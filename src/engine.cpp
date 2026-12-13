@@ -228,6 +228,10 @@ namespace fcitx {
         return windowFocusTracker_->isLikeAddressBarChromium();
     }
 
+    void LotusEngine::setLikeAddressBarChromiumForTest(bool focused) {
+        windowFocusTracker_->setLikeAddressBarChromiumForTest(focused);
+    }
+
     bool LotusEngine::hasUnsafeGnomeSurroundingText() const {
         if (gnomeShellMajor_ < 0) {
             const std::string overrideVersion = getEnv("VANH_GNOME_SHELL_VERSION");

@@ -291,15 +291,15 @@ namespace fcitx {
         }
         LOTUS_INFO("Replacement: delete " << diffPart.deletedPart.size() << ", add "
                                           << diffPart.addedPart.size());
-        currentBackspaceCount_     = 0;
-        pendingCommitString_       = diffPart.addedPart;
-        expectedBackspaces_        = diffPart.deletedPart.size();
-        const bool autofillCertain = isAutofillCertain();
+        currentBackspaceCount_ = 0;
+        pendingCommitString_   = diffPart.addedPart;
+        expectedBackspaces_    = diffPart.deletedPart.size();
+        const bool addressBar  = engine_.isLikeAddressBarChromium() ||
+            (isChromium_ && ic_.capabilityFlags().test(CapabilityFlag::Url));
+        const bool autofillCertain = !addressBar && isAutofillCertain();
         if (currentMode() != LotusMode::SuperSmooth && autofillCertain) {
             ++expectedBackspaces_;
         }
-        const bool addressBar = isChromium_ &&
-            (ic_.capabilityFlags().test(CapabilityFlag::Url) || engine_.isLikeAddressBarChromium());
         realSelect_ = (currentMode() == LotusMode::Select && !autofillCertain) ||
             (isUinputMode(currentMode()) && addressBar);
         startDeleting();

@@ -51,6 +51,15 @@ namespace fcitx {
             return browserUIFocused_.load(std::memory_order_relaxed);
         }
 
+        /**
+         * @brief Stops AT-SPI tracking and sets the reported Chromium address-bar state for tests.
+         * @param focused Value to report from isLikeAddressBarChromium().
+         */
+        void setLikeAddressBarChromiumForTest(bool focused) {
+            stop();
+            browserUIFocused_.store(focused, std::memory_order_relaxed);
+        }
+
       private:
         /** @brief Thread body: connects to the AT-SPI bus and follows focus events. */
         void              threadFunc();

@@ -41,16 +41,20 @@ namespace {
     // empty it is typed while the burst runs and must be replayed after the commit.
     bool runAddressBarReplacement(fcitx::Instance* instance, fcitx::LotusEngine& engine,
         const fcitx::InputMethodEntry& entry, KbSocketListener& listener,
+        const std::string& program, bool setUrlCapability, bool setAtspiAddressBar,
         std::optional<fcitx::Key> bufferedKey) {
-        auto context = std::make_unique<TestInputContext>(instance, "chromium");
-        context->setCapabilityFlags(fcitx::CapabilityFlag::Url);
+        engine.setLikeAddressBarChromiumForTest(setAtspiAddressBar);
+        auto context = std::make_unique<TestInputContext>(instance, program);
+        if (setUrlCapability) {
+            context->setCapabilityFlags(fcitx::CapabilityFlag::Url);
+        }
         context->focusIn();
         fcitx::InputContextEvent focus(context.get(), fcitx::EventType::InputContextFocusIn);
         engine.activate(entry, focus);
 
         if (!send(engine, entry, *context, fcitx::Key(FcitxKey_d), false))
             return false;
-        context->surroundingText().setText("docs.google.com", 1, 16);
+        context->surroundingText().setText("docs.google.com", 1, 15);
         context->updateSurroundingText();
         if (!send(engine, entry, *context, fcitx::Key(FcitxKey_d), true))
             return false;
@@ -62,6 +66,12 @@ namespace {
             reportFailure("address bar burst", "op=select",
                 "op=" + std::to_string(static_cast<int>(msg.op)),
                 "the address bar must use the selection path");
+            return false;
+        }
+        if (msg.count != 1) {
+            reportFailure("address bar select count", "count=1",
+                "count=" + std::to_string(msg.count),
+                "select mode must not add autofill backspace compensation");
             return false;
         }
         for (size_t i = 0; i < msg.count; ++i) {
@@ -93,6 +103,48 @@ namespace {
         return true;
     }
 
+    // Non-Chromium URL fields relayed through gnome-shell (e.g. Firefox) keep Backspace + autofill
+    // compensation rather than switching to Chromium's Select path.
+    bool runNonChromiumGnomeUrlBar(fcitx::Instance* instance, fcitx::LotusEngine& engine,
+        const fcitx::InputMethodEntry& entry, KbSocketListener& listener) {
+        engine.setLikeAddressBarChromiumForTest(false);
+        auto context = std::make_unique<TestInputContext>(instance, "gnome-shell");
+        context->setCapabilityFlags(fcitx::CapabilityFlag::Url);
+        context->focusIn();
+        fcitx::InputContextEvent focus(context.get(), fcitx::EventType::InputContextFocusIn);
+        engine.activate(entry, focus);
+
+        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_d), false))
+            return false;
+        context->surroundingText().setText("docs.google.com", 1, 15);
+        context->updateSurroundingText();
+        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_d), true))
+            return false;
+
+        KbMsg msg{};
+        if (!listener.receive(msg, "non-Chromium URL bar replacement did not start"))
+            return false;
+        if (msg.op != KbOp::Backspace || msg.count != 2) {
+            reportFailure("non-Chromium URL bar burst", "op=backspace, count=2",
+                "op=" + std::to_string(static_cast<int>(msg.op)) +
+                    ", count=" + std::to_string(msg.count),
+                "non-Chromium URL bars must keep Backspace with autofill compensation");
+            return false;
+        }
+        for (size_t i = 0; i < msg.count; ++i) {
+            if (!send(engine, entry, *context, fcitx::Key(FcitxKey_BackSpace), false))
+                return false;
+        }
+        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Pause), true))
+            return false;
+        if (commitText(*context) != "đ") {
+            reportFailure("non-Chromium URL bar commit", "đ", commitText(*context),
+                "the replacement produced the wrong text");
+            return false;
+        }
+        return true;
+    }
+
 } // namespace
 
 int main() {
@@ -110,11 +162,19 @@ int main() {
 
     fcitx::InputMethodEntry entry("vanh", "Vanh", "vi", "vanh");
 
-    if (!runAddressBarReplacement(&testInstance.instance, engine, entry, listener, std::nullopt))
+    if (!runAddressBarReplacement(
+            &testInstance.instance, engine, entry, listener, "chromium", true, false, std::nullopt))
         return 1;
     // A key typed during the burst is replayed with the synthetic Shift stripped.
-    if (!runAddressBarReplacement(&testInstance.instance, engine, entry, listener,
-            fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift)))
+    if (!runAddressBarReplacement(&testInstance.instance, engine, entry, listener, "chromium", true,
+            false, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift)))
+        return 1;
+    // GNOME Wayland relays Chromium through gnome-shell, where ic->program() is "gnome-shell".
+    // AT-SPI Omnibox detection must still trigger Select without adding autofill compensation.
+    if (!runAddressBarReplacement(&testInstance.instance, engine, entry, listener, "gnome-shell",
+            false, true, std::nullopt))
+        return 1;
+    if (!runNonChromiumGnomeUrlBar(&testInstance.instance, engine, entry, listener))
         return 1;
 
     std::printf("vanh chromium address bar: all checks passed\n");

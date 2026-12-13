@@ -246,6 +246,12 @@ namespace fcitx {
         [[nodiscard]] bool isLikeAddressBarChromium() const;
 
         /**
+         * @brief Sets the AT-SPI Chromium address-bar focus state for tests.
+         * @param focused Value to report from isLikeAddressBarChromium().
+         */
+        void setLikeAddressBarChromiumForTest(bool focused);
+
+        /**
          * @brief True on GNOME Shell < 47, where Mutter aborts the session on an out-of-bounds
          *        delete_surrounding_text (meta-wayland-text-input.c: before >= start).
          */

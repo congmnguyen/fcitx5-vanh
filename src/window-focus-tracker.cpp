@@ -421,8 +421,11 @@ namespace fcitx {
                 if (!pendingChromium.empty() &&
                     std::chrono::steady_clock::now() >= nextPendingPoke) {
                     pokeChromiumApps(bus.get(), chromiumCache, pokedBuses, pendingChromium);
-                    std::erase_if(pendingChromium, [](auto& entry) {
-                        return --entry.second <= 0;
+                    for (auto& entry : pendingChromium) {
+                        --entry.second;
+                    }
+                    std::erase_if(pendingChromium, [](const auto& entry) {
+                        return entry.second <= 0;
                     });
                     nextPendingPoke = pendingChromium.empty() ?
                         std::chrono::steady_clock::time_point::max() :

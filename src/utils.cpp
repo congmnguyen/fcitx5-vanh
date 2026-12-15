@@ -273,6 +273,19 @@ std::string getFrontendName(fcitx::InputContext* ic) {
     return ic == nullptr ? "unknown" : ic->frontend();
 }
 
+bool isGnomeShellRelay(fcitx::InputContext* ic) {
+    if (ic == nullptr) {
+        return false;
+    }
+    if (ic->program() == "gnome-shell") {
+        return true;
+    }
+    if (!ic->program().empty() || getFrontendName(ic) != "ibus") {
+        return false;
+    }
+    return getEnv("XDG_CURRENT_DESKTOP").find("GNOME") != std::string::npos;
+}
+
 std::string getEnv(const std::string& name) {
     const char* value = std::getenv(name.c_str());
     return value != nullptr ? value : "";

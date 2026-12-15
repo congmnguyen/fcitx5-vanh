@@ -184,6 +184,15 @@ bool utf8EndsWithBeforeCursor(std::string_view text, size_t cursor, std::u32stri
 std::string getFrontendName(fcitx::InputContext* ic);
 
 /**
+ * @brief Whether GNOME Shell relays this context for a text-input-v3 app (native Wayland
+ *        Chromium/Electron, GTK4).
+ *
+ * GNOME Shell 47+ reports itself as "gnome-shell"; GNOME Shell 46 (Ubuntu 24.04) reaches the
+ * IBus frontend with an empty program name.
+ */
+bool isGnomeShellRelay(fcitx::InputContext* ic);
+
+/**
  * @brief Key event entry for replay buffer.
  */
 struct KeyEntry {

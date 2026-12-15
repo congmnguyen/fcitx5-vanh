@@ -536,7 +536,7 @@ namespace fcitx {
     bool LotusState::sendReturn() {
         returnAfterReplacement_ = false;
         flushCommitBatch();
-        const bool shell = ic_.program() == "gnome-shell" && getFrontendName(&ic_) == "ibus";
+        const bool shell = isGnomeShellRelay(&ic_) && getFrontendName(&ic_) == "ibus";
         if ((!isDbus() && !shell) || !engine_.kbSender().connected() ||
             !engine_.uinputTypesReturn()) {
             ic_.forwardKey(Key(FcitxKey_Return), false);
@@ -1116,7 +1116,7 @@ namespace fcitx {
         // GNOME Shell / Mutter <= 46 aborts the session (meta-wayland-text-input.c:
         // assertion failed: before >= start) if a text-input-v3 app clears or shortens its
         // buffer while delete_surrounding_text is in flight over D-Bus.
-        if (ic_.program() == "gnome-shell" && engine_.hasUnsafeGnomeSurroundingText()) {
+        if (isGnomeShellRelay(&ic_) && engine_.hasUnsafeGnomeSurroundingText()) {
             LOTUS_DEBUG("Auto surrounding: GNOME Shell < 47, use uinput");
             return false;
         }

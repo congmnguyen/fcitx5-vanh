@@ -46,7 +46,7 @@ namespace fcitx {
         // the edits made meanwhile join it, so the app gets them as one exact edit.
         const int64_t nowAt = nowMs();
         if (!held_ &&
-            (ic_.program() != "gnome-shell" ||
+            (!isGnomeShellRelay(&ic_) ||
                 (nowAt - lastEditMs_ >= kSurroundingPaceMs && appShows(deleted)))) {
             apply(deleted, added);
             return;
@@ -107,7 +107,7 @@ namespace fcitx {
         held_                        = false;
         const std::u32string deleted = std::exchange(heldDeleted_, {});
         const std::u32string added   = std::exchange(heldAdded_, {});
-        if (!deleted.empty() && ic_.program() == "gnome-shell" && !appShows(deleted)) {
+        if (!deleted.empty() && isGnomeShellRelay(&ic_) && !appShows(deleted)) {
             // Mutter <= 46 aborts GNOME Shell (assertion failed: before >= start) when a
             // deletion reaches past the start of the text the app last reported, and newer
             // Mutter still deletes the wrong bytes when the text does not match.
@@ -182,7 +182,7 @@ namespace fcitx {
         // Through GNOME Shell a key that only adds itself reaches the app as the key: some fields
         // drop the text committed to them. The deletions wait for the app to show it, see
         // replace(); right after an edit the key joins it so they arrive in order.
-        return ic_.program() == "gnome-shell" && !held_ &&
+        return isGnomeShellRelay(&ic_) && !held_ &&
             nowMs() - lastEditMs_ >= kSurroundingPaceMs && currentSym == rawSym;
     }
 

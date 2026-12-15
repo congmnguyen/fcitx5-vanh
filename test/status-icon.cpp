@@ -33,6 +33,17 @@ int main(int argc, char** argv) {
     context.focusIn();
     bool                                            ok = true;
 
+    // Fresh installs default to Vanh status icons (red V badge) regardless of desktop.
+    {
+        fcitx::InputContextEvent focus(&context, fcitx::EventType::InputContextFocusIn);
+        engine.activate(entry, focus);
+        const auto actual = engine.subModeIcon(entry, context);
+        if (actual != "fcitx-vanh") {
+            std::fprintf(stderr, "FAIL default: expected fcitx-vanh, got %s\n", actual.c_str());
+            ok = false;
+        }
+    }
+
     const std::array<std::array<const char*, 2>, 3> modes{
         {
             {"Preedit", "fcitx-vanh"},

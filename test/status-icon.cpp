@@ -33,13 +33,15 @@ int main(int argc, char** argv) {
     context.focusIn();
     bool ok = true;
 
-    // Fresh installs default to Vanh status icons (red V badge) regardless of desktop.
+    // Fresh installs default to monochrome outline icons that match the desktop panel.
     {
         fcitx::InputContextEvent focus(&context, fcitx::EventType::InputContextFocusIn);
         engine.activate(entry, focus);
-        const auto actual = engine.subModeIcon(entry, context);
-        if (actual != "fcitx-vanh") {
-            std::fprintf(stderr, "FAIL default: expected fcitx-vanh, got %s\n", actual.c_str());
+        const std::string expected = gnome ? "fcitx-vanh-default-symbolic" : "fcitx-vanh-default";
+        const auto        actual   = engine.subModeIcon(entry, context);
+        if (actual != expected) {
+            std::fprintf(
+                stderr, "FAIL default: expected %s, got %s\n", expected.c_str(), actual.c_str());
             ok = false;
         }
     }

@@ -20,6 +20,8 @@
 #ifndef _SRC_PLASMA_THEME_H_
 #define _SRC_PLASMA_THEME_H_
 
+#include "common-export.h"
+
 #include <optional>
 #include <string>
 #include <vector>
@@ -42,12 +44,12 @@ namespace fcitx {
      * Adds "<configHome>/kdedefaults" (where Plasma 6 stores the Global
      * Theme defaults) when the environment does not list it already.
      */
-    PlasmaThemeSearchPaths plasmaThemeSearchPathsFromEnv();
+    LOTUS_EXPORT PlasmaThemeSearchPaths plasmaThemeSearchPathsFromEnv();
 
     /**
      * @brief Tells whether XDG_CURRENT_DESKTOP names KDE.
      */
-    bool isKdePlasmaSession(const std::string& xdgCurrentDesktop);
+    LOTUS_EXPORT bool isKdePlasmaSession(const std::string& xdgCurrentDesktop);
 
     /**
      * @brief Reports whether the Plasma panel background is dark.
@@ -58,7 +60,7 @@ namespace fcitx {
      * @return true for a dark panel, false for a light one, std::nullopt
      *         when no colour could be found.
      */
-    std::optional<bool> isPlasmaPanelDark(const PlasmaThemeSearchPaths& paths);
+    LOTUS_EXPORT std::optional<bool> isPlasmaPanelDark(const PlasmaThemeSearchPaths& paths);
 
 } // namespace fcitx
 

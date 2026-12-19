@@ -162,6 +162,16 @@ add_lotus_headless_test(TARGET preedit_backspace SOURCES preedit-backspace.cpp L
 add_lotus_headless_test(TARGET select_mode_replacement SOURCES select-mode-replacement.cpp LABELS "integration;select")
 add_lotus_headless_test(TARGET select_modifier_replay SOURCES select-modifier-replay.cpp LABELS "integration;select")
 add_lotus_headless_test(TARGET chromium_address_bar SOURCES chromium-address-bar.cpp LABELS "integration;select")
+# A private D-Bus session hosts the mock registry. Keep the chromium prefix for /proc/PID/comm.
+find_program(DBUS_RUN_SESSION dbus-run-session)
+if(DBUS_RUN_SESSION)
+    add_executable(chromium_atspi chromium-atspi.cpp)
+    target_link_libraries(chromium_atspi PRIVATE lotus_test_core systemd)
+    add_test(NAME chromium_atspi COMMAND "${DBUS_RUN_SESSION}" -- $<TARGET_FILE:chromium_atspi> --private-bus)
+    set_tests_properties(chromium_atspi PROPERTIES LABELS "integration;dbus;select" TIMEOUT 25)
+else()
+    message(STATUS "dbus-run-session unavailable, skipping chromium_atspi")
+endif()
 add_lotus_headless_test(TARGET select_anchor_completion SOURCES select-anchor-completion.cpp LABELS "integration;select")
 add_lotus_headless_test(TARGET select_cancel SOURCES select-cancel.cpp LABELS "integration;select")
 add_lotus_headless_test(TARGET select_cancel_reconcile SOURCES select-cancel-reconcile.cpp LABELS "integration;select")
@@ -191,6 +201,7 @@ set_tests_properties(lotus_server_rust_tests PROPERTIES LABELS "unit;server" TIM
 add_lotus_headless_test(TARGET server_wire_compat SOURCES server-wire-compat.cpp LABELS "integration;server;socket")
 target_compile_definitions(server_wire_compat PRIVATE LOTUS_SERVER_KB_REPLAY="${LOTUS_SERVER_KB_REPLAY}")
 add_dependencies(server_wire_compat lotus_server_rust)
+add_lotus_headless_test(TARGET plasma_theme SOURCES plasma-theme.cpp LABELS "unit;icons")
 add_lotus_headless_test(TARGET status_icon SOURCES status-icon.cpp LABELS "integration;icons")
 add_test(NAME status_icon_gnome COMMAND status_icon gnome)
 set_tests_properties(status_icon_gnome PROPERTIES LABELS "integration;icons" TIMEOUT 20)
@@ -221,6 +232,7 @@ add_subdirectory(settings-gui)
 
 # Hermetic environment for every test of this directory (the settings-gui/ Python tests neither
 # load the addon nor open sockets):
+# - Block access to the desktop session and AT-SPI. The tracker test starts a private bus.
 # - VANH_DISABLE_NOTIFICATIONS: the addon never shows a desktop notification under ctest;
 # - VANH_SOCKET_NAMESPACE: a test without the shared fake server above gets a namespace of its
 #   own, so no test ever connects to the uinput server of the logged-in user. On top of that,
@@ -229,7 +241,8 @@ add_subdirectory(settings-gui)
 #   the uinput proxy user unless VANH_SERVER_UID says otherwise (set to the test's own uid there).
 get_property(VANH_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(test_name IN LISTS VANH_ALL_TESTS)
-    set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT "VANH_DISABLE_NOTIFICATIONS=1")
+    set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT "VANH_DISABLE_NOTIFICATIONS=1"
+        "AT_SPI_BUS_ADDRESS=unix:path=/dev/null" "DBUS_SESSION_BUS_ADDRESS=unix:path=/dev/null")
     get_property(test_env TEST ${test_name} PROPERTY ENVIRONMENT)
     if(NOT test_env MATCHES "VANH_SOCKET_NAMESPACE=")
         set_property(TEST ${test_name} APPEND PROPERTY ENVIRONMENT

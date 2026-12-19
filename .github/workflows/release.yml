@@ -111,7 +111,7 @@ jobs:
             extra-cmake-modules fcitx5-modules-dev libfcitx5core-dev libfcitx5config-dev \
             libfcitx5utils-dev libinput-dev libnotify-dev libdbus-1-dev libsystemd-dev \
             libudev-dev pkg-config python3 gettext cargo rustc rustfmt rust-clippy \
-            clang-format appstream pipx
+            clang-format appstream pipx dbus-daemon
           pipx install clang-tidy==23.1.4
           pipx install ruff==0.17.5
 

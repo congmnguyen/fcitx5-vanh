@@ -11,6 +11,8 @@
 #ifndef _SRC_WINDOW_FOCUS_TRACKER_H_
 #define _SRC_WINDOW_FOCUS_TRACKER_H_
 
+#include "common-export.h"
+
 #include <atomic>
 #include <thread>
 
@@ -19,7 +21,7 @@ namespace fcitx {
     /**
      * @brief Watches AT-SPI focus events and reports whether a Chromium address bar is focused.
      */
-    class WindowFocusTracker {
+    class LOTUS_EXPORT WindowFocusTracker {
       public:
         WindowFocusTracker() = default;
 

@@ -17,6 +17,10 @@ ctest --test-dir build -j$(nproc) --output-on-failure
 server (`cargo test`), the settings GUI tests and the public accuracy corpus. None of them touches
 the fcitx5 or the uinput server of your session.
 
+Install `dbus-daemon` before configuring CMake to include the Chromium AT-SPI test.
+It uses `dbus-run-session` to run a mock registry on a private bus. CMake skips this test
+when the command is unavailable.
+
 A fix for a typing bug comes with a test that fails without it: an engine case in
 `engine-rs/src/tests/`, or a headless test in `test/` when the bug is in how text reaches the app.
 A word that switches language wrongly also goes into `engine-rs/eval/public.tsv`.

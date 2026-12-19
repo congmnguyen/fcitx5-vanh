@@ -8,9 +8,7 @@
  * key the engine lets through is appended as the client would.
  */
 
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 #include "utf8.h"
 
 #include <cstddef>
@@ -22,21 +20,6 @@ namespace {
 
     using lotus::utf8::decode;
     using lotus::utf8::encode;
-
-    bool sendKey(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "the uinput auto restore test saw an unexpected key outcome");
-            return false;
-        }
-        return true;
-    }
 
     bool completeOneBurst(const KbMsg& msg, KbSocketListener& listener, fcitx::LotusEngine& engine,
         const fcitx::InputMethodEntry& entry, TestInputContext& context, std::u32string& text,

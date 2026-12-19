@@ -3,9 +3,7 @@
 // In Select mode the uinput server holds a synthetic Shift for its Shift+Left selection, so a key
 // typed during the replacement carries a Shift bit nobody pressed. Sample the physical keys
 // at key-down.
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstdio>
 #include <memory>
@@ -13,34 +11,6 @@
 #include <vector>
 
 namespace {
-
-    void reportFailure(const std::string& step, const std::string& expected,
-        const std::string& actual, const std::string& meaning) {
-        std::fprintf(stderr, "Step: %s\nExpected: %s\nActual: %s\nMeaning: %s\n", step.c_str(),
-            expected.c_str(), actual.c_str(), meaning.c_str());
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::Key key, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, key, false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + key.toString(),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "the Select modifier replay test saw an unexpected key outcome");
-            return false;
-        }
-        return true;
-    }
-
-    std::string commitText(const TestInputContext& context) {
-        std::string text;
-        for (const auto& commit : context.commits())
-            text += commit;
-        return text;
-    }
 
     // One Select replacement of "a" -> "á" with `key` buffered after the single Left echo, i.e. in
     // the window where the old push-time rule kept the synthetic Shift. `holdShift` presses the
@@ -53,8 +23,8 @@ namespace {
         fcitx::InputContextEvent focus(context.get(), fcitx::EventType::InputContextFocusIn);
         engine.activate(entry, focus);
 
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_a), false) ||
-            !send(engine, entry, *context, fcitx::Key(FcitxKey_s), true))
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_a), false) ||
+            !sendKey(engine, entry, *context, fcitx::Key(FcitxKey_s), true))
             return false;
 
         KbMsg msg{};
@@ -67,15 +37,15 @@ namespace {
                 "the Select replacement did not start as expected");
             return false;
         }
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), true)) {
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), true)) {
             return false;
         }
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Left),
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Left),
                 false)) { // counted echo, still deleting
             return false;
         }
         if (holdShift &&
-            !send(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L),
+            !sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L),
                 true)) { // modifier is swallowed while deleting
             return false;
         }
@@ -84,22 +54,22 @@ namespace {
             engine.keyEvent(entry, up);
         };
         if (both) {
-            if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Shift_R), true)) {
+            if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_R), true)) {
                 return false;
             }
             releaseShift(FcitxKey_Shift_L);
         }
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift),
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift),
                 true)) { // buffered while deleting
             return false;
         }
         if (release) {
             releaseShift(both ? FcitxKey_Shift_R : FcitxKey_Shift_L);
         }
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Delete), false)) {
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Delete), false)) {
             return false;
         }
-        if (!send(engine, entry, *context, fcitx::Key(FcitxKey_Pause),
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Pause),
                 true)) { // anchor finishes the replacement
             return false;
         }

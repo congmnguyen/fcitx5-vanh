@@ -213,29 +213,6 @@ DiffPart compareAndSplitU32(std::u32string_view oldText, std::u32string_view new
     return {.deletedPart = oldText.substr(offset), .addedPart = newText.substr(offset)};
 }
 
-std::string_view utf8SliceBeforeCursor(std::string_view text, size_t cursor, size_t maxCodePoints) {
-    size_t endByte = text.size();
-    size_t cp      = 0;
-    for (size_t i = 0; i < text.size(); ++i) {
-        if ((static_cast<unsigned char>(text[i]) & 0xC0U) != 0x80U) {
-            if (cp == cursor) {
-                endByte = i;
-                break;
-            }
-            ++cp;
-        }
-    }
-    size_t startByte = endByte;
-    size_t taken     = 0;
-    while (startByte > 0 && taken < maxCodePoints) {
-        --startByte;
-        if ((static_cast<unsigned char>(text[startByte]) & 0xC0U) != 0x80U) {
-            ++taken;
-        }
-    }
-    return text.substr(startByte, endByte - startByte);
-}
-
 bool utf8EndsWithBeforeCursor(std::string_view text, size_t cursor, std::u32string_view suffix) {
     if (suffix.empty()) {
         return true;

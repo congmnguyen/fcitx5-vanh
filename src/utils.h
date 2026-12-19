@@ -159,15 +159,6 @@ bool isChromiumProgram(std::string_view program);
 DiffPart compareAndSplitU32(std::u32string_view oldText, std::u32string_view newText);
 
 /**
- * @brief Returns the UTF-8 slice of up to @p maxCodePoints code points ending at @p cursor.
- * @param text UTF-8 text.
- * @param cursor Code point offset of the cursor (clamped to the length of @p text).
- * @param maxCodePoints Maximum number of code points to include before @p cursor.
- * @return Substring of @p text covering at most @p maxCodePoints code points before @p cursor.
- */
-std::string_view utf8SliceBeforeCursor(std::string_view text, size_t cursor, size_t maxCodePoints);
-
-/**
  * @brief Reports whether the text before @p cursor ends with @p suffix.
  * @param text UTF-8 text.
  * @param cursor Code point offset of the cursor.

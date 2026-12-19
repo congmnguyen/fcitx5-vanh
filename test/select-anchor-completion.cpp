@@ -2,37 +2,11 @@
 //
 // A Select replacement must finish on its Pause anchor even when some Shift+Left
 // echoes are lost, and a stray anchor after the burst must not commit again.
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <memory>
 #include <string>
 #include <vector>
-
-namespace {
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() == requireAccepted)
-            return true;
-        reportFailure("process key " + std::to_string(symbol),
-            "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-            "accepted=" + std::to_string(static_cast<int>(event.accepted())),
-            "unexpected key outcome");
-        return false;
-    }
-
-    std::string commitList(const TestInputContext& context) {
-        std::string actual = "commits=";
-        for (const auto& commit : context.commits())
-            actual += "['" + commit + "']";
-        return actual;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-vanh-select-anchor-completion");
@@ -53,26 +27,15 @@ int main() {
     fcitx::InputContextEvent focus(context.get(), fcitx::EventType::InputContextFocusIn);
     engine.activate(entry, focus);
 
-    // "at" plus the tone-mark key requests a 2-character selection.
-    if (!send(engine, entry, *context, FcitxKey_a, false) ||
-        !send(engine, entry, *context, FcitxKey_t, false) ||
-        !send(engine, entry, *context, FcitxKey_s, true))
-        return 1;
-    KbMsg msg{};
-    if (!listener.receive(msg, "the Telex replacement request did not arrive"))
-        return 1;
-    if (msg.op != KbOp::Select || msg.count != 2) {
-        reportFailure("receive replacement request", "op=select, count=2",
-            "op=" + std::to_string(static_cast<int>(msg.op)) +
-                ", count=" + std::to_string(msg.count),
-            "the selection did not match the deleted part");
+    if (!startAtSacReplacement(
+            engine, entry, *context, listener, "the Telex replacement request did not arrive")) {
         return 1;
     }
 
     // One echo is lost; the anchor still closes the replacement.
-    if (!send(engine, entry, *context, FcitxKey_Left, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Left, false))
         return 1;
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     const std::vector<std::string> afterAnchor{"át"};
     if (context->commits() != afterAnchor) {
@@ -82,7 +45,7 @@ int main() {
     }
 
     // A stray anchor after the burst is forwarded and must not commit again.
-    if (!send(engine, entry, *context, FcitxKey_Pause, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, false))
         return 1;
     if (context->commits() != afterAnchor) {
         reportFailure("no second commit on a stray anchor", "commits=['át']", commitList(*context),

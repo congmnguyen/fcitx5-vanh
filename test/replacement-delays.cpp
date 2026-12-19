@@ -7,46 +7,11 @@
  *        replacement that follows a recent commit.
  */
 
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstddef>
 #include <memory>
 #include <string>
-
-namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, KbMsg& msg, const char* meaning,
-        const char* timeoutExpected = "request within 5000 ms") {
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0",
-                "op=" + std::to_string(static_cast<int>(msg.op)) +
-                    ", count=" + std::to_string(msg.count),
-                meaning);
-            return false;
-        }
-        return true;
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "Smooth replacement handling accepted or rejected the key unexpectedly");
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-vanh-replacement-delays");
@@ -80,13 +45,13 @@ int main() {
 
     // Telex a, s changes the real Bamboo preedit a -> á; Smooth mode replaces
     // the old character through the kbSocket transport.
-    if (!send(engine, entry, *context, FcitxKey_a, false) ||
-        !send(engine, entry, *context, FcitxKey_s, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_a, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_s, true))
         return 1;
 
     KbMsg first{};
-    if (!receiveBackspaceRequest(
-            listener, first, "the initial Telex replacement request did not arrive"))
+    if (!receiveReplacement(listener, first, KbOp::Backspace,
+            "the initial Telex replacement request did not arrive"))
         return 1;
     if (first.interval != 17 || first.postDelay != 33 || first.preDelay != 0) {
         reportFailure("default delays on the first request",
@@ -98,21 +63,22 @@ int main() {
         return 1;
     }
 
-    if (!send(engine, entry, *context, FcitxKey_x, true) || !context->commits().empty()) {
+    if (!sendKey(engine, entry, *context, FcitxKey_x, true) || !context->commits().empty()) {
         reportFailure("buffer key x before deletion completes", "no immediate commits",
             "commits=" + std::to_string(context->commits().size()),
             "buffered key x was emitted before the first replacement completed");
         return 1;
     }
     for (size_t i = 0; i < first.count; ++i) {
-        if (!send(engine, entry, *context, FcitxKey_BackSpace, false))
+        if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false))
             return 1;
     }
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
 
     KbMsg second{};
-    if (!receiveBackspaceRequest(listener, second, "buffered key was not replayed after deletion",
+    if (!receiveReplacement(listener, second, KbOp::Backspace,
+            "buffered key was not replayed after deletion",
             "buffered x replay starts another replacement request within 5000 ms"))
         return 1;
     if (second.preDelay < 900 || second.preDelay > 1000) {
@@ -122,10 +88,10 @@ int main() {
         return 1;
     }
     for (size_t i = 0; i < second.count; ++i) {
-        if (!send(engine, entry, *context, FcitxKey_BackSpace, false))
+        if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false))
             return 1;
     }
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     return 0;
 }

@@ -5,9 +5,7 @@
 // gnome-shell's ibus frontend (Chromium/Brave native Wayland) is double buffered, so a second
 // commit_string before the next done event replaces the first one and the replaced word is lost
 // (#594). The dbus frontend keeps deferring the batch out of the key event (#441, #286).
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstddef>
 #include <cstdio>
@@ -18,48 +16,6 @@
 #include <vector>
 
 namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, size_t& count, const char* meaning,
-        const char* timeoutExpected = "request within 5000 ms") {
-        KbMsg msg{};
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0",
-                "op=" + std::to_string(static_cast<int>(msg.op)) +
-                    ", count=" + std::to_string(msg.count),
-                meaning);
-            return false;
-        }
-        count = msg.count;
-        return true;
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "the replacement handling accepted or rejected the key unexpectedly");
-            return false;
-        }
-        return true;
-    }
-
-    // Runs the fcitx event loop long enough for the 0 ms deferred-commit timer to fire.
-    void pumpEventLoop(TestInstance& testInstance) {
-        auto&      loop      = testInstance.instance.eventLoop();
-        const auto exitTimer = loop.addTimeEvent(CLOCK_MONOTONIC,
-            fcitx::now(CLOCK_MONOTONIC) + 5000, 0, [&loop](fcitx::EventSourceTime*, uint64_t) {
-                loop.exit();
-                return false;
-            });
-        loop.exec();
-    }
 
     // Telex "oo" -> "ô" starts a replacement, "i" is typed while the deletion runs and gets buffered,
     // so finishing the replacement replays it and its text lands in the same batch as the "ô".
@@ -73,25 +29,25 @@ namespace {
         engine.activate(entry, focus);
         context->resetPreeditUpdateCount();
 
-        if (!send(engine, entry, *context, FcitxKey_o, false) ||
-            !send(engine, entry, *context, FcitxKey_o, true))
+        if (!sendKey(engine, entry, *context, FcitxKey_o, false) ||
+            !sendKey(engine, entry, *context, FcitxKey_o, true))
             return nullptr;
-        size_t backspaces = 0;
-        if (!receiveBackspaceRequest(
-                listener, backspaces, "the Telex replacement request did not arrive"))
+        KbMsg burst{};
+        if (!receiveReplacement(
+                listener, burst, KbOp::Backspace, "the Telex replacement request did not arrive"))
             return nullptr;
-        if (!send(engine, entry, *context, FcitxKey_i, true) || !context->commits().empty()) {
+        if (!sendKey(engine, entry, *context, FcitxKey_i, true) || !context->commits().empty()) {
             reportFailure("buffer key i before the deletion completes",
                 "no commit during the deletion",
                 "commits=" + std::to_string(context->commits().size()),
                 "the buffered key was committed before the replacement finished");
             return nullptr;
         }
-        for (size_t i = 0; i < backspaces; ++i) {
-            if (!send(engine, entry, *context, FcitxKey_BackSpace, false))
+        for (size_t i = 0; i < burst.count; ++i) {
+            if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false))
                 return nullptr;
         }
-        if (!send(engine, entry, *context, FcitxKey_Pause, true))
+        if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
             return nullptr;
         return context;
     }

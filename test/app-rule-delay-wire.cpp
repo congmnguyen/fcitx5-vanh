@@ -6,48 +6,13 @@
  *        server.
  */
 
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
-
-namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, KbMsg& msg, const char* meaning,
-        const char* timeoutExpected = "request within 5000 ms") {
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0",
-                "op=" + std::to_string(static_cast<int>(msg.op)) +
-                    ", count=" + std::to_string(msg.count),
-                meaning);
-            return false;
-        }
-        return true;
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "Smooth replacement handling accepted or rejected the key unexpectedly");
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     const char* testName = "fcitx5-vanh-app-rule-delay-wire";
@@ -82,13 +47,13 @@ int main() {
     engine.activate(entry, focus);
     context->resetPreeditUpdateCount();
 
-    if (!send(engine, entry, *context, FcitxKey_a, false) ||
-        !send(engine, entry, *context, FcitxKey_s, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_a, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_s, true))
         return 1;
 
     KbMsg msg{};
-    if (!receiveBackspaceRequest(
-            listener, msg, "the initial Telex replacement request did not arrive"))
+    if (!receiveReplacement(
+            listener, msg, KbOp::Backspace, "the initial Telex replacement request did not arrive"))
         return 1;
     if (msg.interval != 20 || msg.postDelay != 25) {
         reportFailure("per-app delays on the request", "interval=20, postDelay=25",
@@ -98,10 +63,10 @@ int main() {
         return 1;
     }
     for (size_t i = 0; i < msg.count; ++i) {
-        if (!send(engine, entry, *context, FcitxKey_BackSpace, false))
+        if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false))
             return 1;
     }
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     return 0;
 }

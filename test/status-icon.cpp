@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
     TestInputContext        context(&testInstance.instance);
     fcitx::InputMethodEntry entry("vanh", "Vanh", "vi", "vanh");
     context.focusIn();
-    bool                                            ok = true;
+    bool ok = true;
 
     // Fresh installs default to Vanh status icons (red V badge) regardless of desktop.
     {

@@ -6,56 +6,12 @@
 // pass through so the app can extend the selection, and no arrow is replayed
 // afterwards.
 #include "fcitx-utils/keysym.h"
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstddef>
 #include <memory>
 #include <string>
 #include <vector>
-
-namespace {
-
-    bool receiveSelectRequest(KbSocketListener& listener, size_t& count, const char* meaning,
-        const char* timeoutExpected = "request within 5000 ms") {
-        KbMsg msg{};
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Select || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=select, count > 0",
-                "op=" + std::to_string(static_cast<int>(msg.op)) +
-                    ", count=" + std::to_string(msg.count),
-                meaning);
-            return false;
-        }
-        count = msg.count;
-        return true;
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "Select echo handling accepted or rejected the key unexpectedly");
-            return false;
-        }
-        return true;
-    }
-
-    std::string commitList(const TestInputContext& context) {
-        std::string actual = "commits=";
-        for (const auto& commit : context.commits())
-            actual += "['" + commit + "']";
-        return actual;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-vanh-select-mode-replacement");
@@ -85,16 +41,16 @@ int main() {
 
     // Telex a, s changes the Bamboo preedit a -> á. Select mode must ask the
     // uinput server to select the old character(s) instead of sending backspaces.
-    if (!send(engine, entry, *context, FcitxKey_a, false) ||
-        !send(engine, entry, *context, FcitxKey_s, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_a, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_s, true))
         return 1;
-    size_t selects = 0;
-    if (!receiveSelectRequest(
-            listener, selects, "the initial Telex replacement did not request a selection"))
+    KbMsg burst{};
+    if (!receiveReplacement(listener, burst, KbOp::Select,
+            "the initial Telex replacement did not request a selection"))
         return 1;
 
     // A key typed while the selection is in flight must not commit immediately.
-    if (!send(engine, entry, *context, FcitxKey_x, true) || !context->commits().empty()) {
+    if (!sendKey(engine, entry, *context, FcitxKey_x, true) || !context->commits().empty()) {
         reportFailure("buffer key x before the selection completes", "no immediate commits",
             commitList(*context), "buffered key x was emitted before the selection completed");
         return 1;
@@ -102,18 +58,18 @@ int main() {
 
     // Echoed left arrows: every press but the last passes through so the app can
     // extend the selection; the last one is swallowed and commits the replacement.
-    for (size_t i = 0; i < selects; ++i) {
-        if (!send(engine, entry, *context, FcitxKey_Left, false))
+    for (size_t i = 0; i < burst.count; ++i) {
+        if (!sendKey(engine, entry, *context, FcitxKey_Left, false))
             return 1;
     }
-    if (!send(engine, entry, *context, FcitxKey_Delete, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Delete, false))
         return 1;
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     const std::vector<std::string> afterFirst{"á"};
     if (context->commits() != afterFirst) {
         reportFailure("verify commit after the last left arrow", "commits=['á']",
-            commitList(*context) + ", selects=" + std::to_string(selects),
+            commitList(*context) + ", selects=" + std::to_string(burst.count),
             "the replacement was not committed exactly once when the selection completed");
         return 1;
     }
@@ -121,25 +77,25 @@ int main() {
     // The buffered x is replayed after the commit and starts a second selection.
     // No left arrow is replayed: only one new request arrives and it matches the
     // count the replacement needs.
-    size_t replaySelects = 0;
-    if (!receiveSelectRequest(listener, replaySelects,
+    KbMsg replay{};
+    if (!receiveReplacement(listener, replay, KbOp::Select,
             "buffered key was not replayed after the selection completed",
             "buffered x replay starts another selection request within 5000 ms"))
         return 1;
-    for (size_t i = 0; i < replaySelects; ++i) {
-        if (!send(engine, entry, *context, FcitxKey_Left, false))
+    for (size_t i = 0; i < replay.count; ++i) {
+        if (!sendKey(engine, entry, *context, FcitxKey_Left, false))
             return 1;
     }
-    if (!send(engine, entry, *context, FcitxKey_Delete, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Delete, false))
         return 1;
-    if (!send(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
 
     const std::vector<std::string> expected{"á", "ã"};
     if (context->commits() != expected) {
         reportFailure("verify final replay commits", "commits=['á']['ã']",
-            commitList(*context) + ", first-selects=" + std::to_string(selects) +
-                ", replay-selects=" + std::to_string(replaySelects),
+            commitList(*context) + ", first-selects=" + std::to_string(burst.count) +
+                ", replay-selects=" + std::to_string(replay.count),
             "the buffered key replay did not produce the expected final commits, or a left arrow "
             "was replayed");
         return 1;

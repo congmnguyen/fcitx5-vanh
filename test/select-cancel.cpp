@@ -4,9 +4,7 @@
 // its burst, and keys typed while the burst tail still holds Shift must replay
 // without the phantom Shift.
 #include "fcitx-utils/keysym.h"
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <chrono>
 #include <memory>
@@ -15,56 +13,6 @@
 #include <vector>
 
 namespace {
-
-    bool press(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() == requireAccepted)
-            return true;
-        reportFailure("process key " + std::to_string(symbol),
-            "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-            "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                ", commits=" + std::to_string(context.commits().size()),
-            "unexpected key outcome");
-        return false;
-    }
-
-    bool pressKey(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::Key key, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, key, false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() == requireAccepted)
-            return true;
-        reportFailure("process key " + std::to_string(key.sym()),
-            "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-            "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                ", commits=" + std::to_string(context.commits().size()),
-            "unexpected key outcome");
-        return false;
-    }
-
-    void loseFocus(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context) {
-        fcitx::InputContextEvent out(&context, fcitx::EventType::InputContextFocusOut);
-        engine.deactivate(entry, out);
-        engine.reset(entry, out);
-        context.focusOut();
-    }
-
-    void gainFocus(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context) {
-        context.focusIn();
-        fcitx::InputContextEvent in(&context, fcitx::EventType::InputContextFocusIn);
-        engine.activate(entry, in);
-    }
-
-    std::string commitList(const TestInputContext& context) {
-        std::string actual = "commits=";
-        for (const auto& commit : context.commits())
-            actual += "['" + commit + "']";
-        return actual;
-    }
 
     bool expectMsg(const KbMsg& msg, KbOp op, size_t count, const char* step, const char* meaning) {
         if (msg.op == op && msg.count == count)
@@ -99,17 +47,12 @@ int main() {
     // A focus-out in the middle of a Select burst severs the echo path: the app
     // consumes the injected keys while text-input is disabled, so the replacement
     // must be dropped and the pending burst cancelled at focus-out time.
-    if (!press(engine, entry, *context, FcitxKey_a, false) ||
-        !press(engine, entry, *context, FcitxKey_t, false) ||
-        !press(engine, entry, *context, FcitxKey_s, true))
+    if (!startAtSacReplacement(
+            engine, entry, *context, listener, "the replacement never started")) {
         return 1;
-    KbMsg msg{};
-    if (!listener.receive(msg, "the replacement request did not arrive"))
-        return 1;
-    if (!expectMsg(
-            msg, KbOp::Select, 2, "receive replacement request", "the replacement never started"))
-        return 1;
+    }
 
+    KbMsg msg{};
     loseFocus(engine, entry, *context);
     if (!listener.receive(msg, "the cancel request at focus-out did not arrive"))
         return 1;
@@ -126,7 +69,7 @@ int main() {
     // replacement, then a new word triggers a fresh replacement that completes
     // through its echoes.
     gainFocus(engine, entry, *context);
-    if (!press(engine, entry, *context, FcitxKey_Escape, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Escape, false))
         return 1;
     const std::vector<std::string> afterBounce{"át"};
     if (context->commits() != afterBounce) {
@@ -134,18 +77,13 @@ int main() {
             "the stashed replacement was not committed once focus returned");
         return 1;
     }
-    if (!press(engine, entry, *context, FcitxKey_a, false) ||
-        !press(engine, entry, *context, FcitxKey_t, false) ||
-        !press(engine, entry, *context, FcitxKey_s, true))
+    if (!startAtSacReplacement(
+            engine, entry, *context, listener, "typing must resume with a fresh select request")) {
         return 1;
-    if (!listener.receive(msg, "the replacement request after the bounce did not arrive"))
-        return 1;
-    if (!expectMsg(msg, KbOp::Select, 2, "receive replacement request",
-            "typing must resume with a fresh select request"))
-        return 1;
-    if (!press(engine, entry, *context, FcitxKey_Left, false) ||
-        !press(engine, entry, *context, FcitxKey_Left, false) ||
-        !press(engine, entry, *context, FcitxKey_Pause, true))
+    }
+    if (!sendKey(engine, entry, *context, FcitxKey_Left, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_Left, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     const std::vector<std::string> afterFresh{"át", "át"};
     if (context->commits() != afterFresh) {
@@ -160,7 +98,7 @@ int main() {
     // aa -> â rule) and triggers a fresh replacement; Escape both triggers the
     // overdue check and cleans the word state.
     const size_t commitsBeforeTimeout = context->commits().size();
-    if (!press(engine, entry, *context, FcitxKey_a, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_a, true))
         return 1;
     if (!listener.receive(msg, "the second replacement request did not arrive"))
         return 1;
@@ -169,7 +107,7 @@ int main() {
         return 1;
 
     std::this_thread::sleep_for(std::chrono::milliseconds(400));
-    if (!press(engine, entry, *context, FcitxKey_Escape, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_Escape, false))
         return 1;
     if (!listener.receive(msg, "the cancel request after the ack timeout did not arrive"))
         return 1;
@@ -186,8 +124,8 @@ int main() {
     // buffer. While a Select burst is in flight the server holds LEFTSHIFT until
     // the burst tail, so keys typed near the tail carry a phantom Shift state
     // that must replay unshifted.
-    if (!press(engine, entry, *context, FcitxKey_e, false) ||
-        !press(engine, entry, *context, FcitxKey_s, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_e, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_s, true))
         return 1;
     if (!listener.receive(msg, "the third replacement request did not arrive"))
         return 1;
@@ -195,9 +133,9 @@ int main() {
             "the third replacement never started"))
         return 1;
 
-    if (!press(engine, entry, *context, FcitxKey_Left, false) ||
-        !pressKey(engine, entry, *context, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift), true) ||
-        !press(engine, entry, *context, FcitxKey_Pause, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_Left, false) ||
+        !sendKey(engine, entry, *context, fcitx::Key(FcitxKey_N, fcitx::KeyState::Shift), true) ||
+        !sendKey(engine, entry, *context, FcitxKey_Pause, true))
         return 1;
     if (context->commits().empty() || context->commits().back() != "én") {
         reportFailure("verify commit after the phantom Shift", "commits ending with ['én']",

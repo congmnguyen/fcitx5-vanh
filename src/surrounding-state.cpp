@@ -182,8 +182,8 @@ namespace fcitx {
         // Through GNOME Shell a key that only adds itself reaches the app as the key: some fields
         // drop the text committed to them. The deletions wait for the app to show it, see
         // replace(); right after an edit the key joins it so they arrive in order.
-        return isGnomeShellRelay(&ic_) && !held_ &&
-            nowMs() - lastEditMs_ >= kSurroundingPaceMs && currentSym == rawSym;
+        return isGnomeShellRelay(&ic_) && !held_ && nowMs() - lastEditMs_ >= kSurroundingPaceMs &&
+            currentSym == rawSym;
     }
 
 } // namespace fcitx

@@ -3,49 +3,13 @@
 // A focus bounce in the middle of a replacement loses the backspace echo for the injected keys: the
 // input context is unfocused, so fcitx never delivers those key events back to the addon. The state
 // must not stay in the deleting state forever - every further key would be queued and dropped.
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <chrono>
 #include <memory>
 #include <string>
 #include <thread>
 #include <vector>
-
-namespace {
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() != requireAccepted) {
-            reportFailure("process key " + std::to_string(symbol),
-                "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-                "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                    ", commits=" + std::to_string(context.commits().size()),
-                "the mid-replacement focus-out test saw an unexpected key outcome");
-            return false;
-        }
-        return true;
-    }
-
-    void loseFocus(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context) {
-        fcitx::InputContextEvent out(&context, fcitx::EventType::InputContextFocusOut);
-        engine.deactivate(entry, out);
-        engine.reset(entry, out);
-        context.focusOut();
-    }
-
-    void gainFocus(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context) {
-        context.focusIn();
-        fcitx::InputContextEvent in(&context, fcitx::EventType::InputContextFocusIn);
-        engine.activate(entry, in);
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-vanh-focus-out-mid-replacement");
@@ -66,10 +30,10 @@ int main() {
     gainFocus(engine, entry, *context);
 
     // a, n, g then f: Telex adds the huyền tone, so the engine replaces "ng" of "ang" with "àng".
-    if (!send(engine, entry, *context, FcitxKey_a, false) ||
-        !send(engine, entry, *context, FcitxKey_n, false) ||
-        !send(engine, entry, *context, FcitxKey_g, false) ||
-        !send(engine, entry, *context, FcitxKey_f, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_a, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_n, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_g, false) ||
+        !sendKey(engine, entry, *context, FcitxKey_f, true))
         return 1;
     KbMsg msg{};
     if (!listener.receive(msg, "the Telex replacement request did not arrive"))
@@ -83,7 +47,7 @@ int main() {
     }
 
     // Only the first echo of the three arrives; the rest are lost while the context is unfocused.
-    if (!send(engine, entry, *context, FcitxKey_BackSpace, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false))
         return 1;
 
     // Focus bounce in the middle of the deleting state.
@@ -91,7 +55,7 @@ int main() {
     gainFocus(engine, entry, *context);
 
     // Keys typed while the ack never completes must be queued, not committed.
-    if (!send(engine, entry, *context, FcitxKey_q, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_q, true))
         return 1;
     if (!context->commits().empty()) {
         reportFailure("type while the replacement is pending", "no commits yet",
@@ -116,7 +80,7 @@ int main() {
     }
 
     // After the recovery the queued key is gone from the queue: a plain letter is forwarded again.
-    if (!send(engine, entry, *context, FcitxKey_q, false))
+    if (!sendKey(engine, entry, *context, FcitxKey_q, false))
         return 1;
 
     std::printf("vanh focus-out mid replacement: all checks passed\n");

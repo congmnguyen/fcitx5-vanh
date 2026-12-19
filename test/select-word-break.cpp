@@ -4,9 +4,7 @@
 // the committed word with the raw key strokes: the committed word stays and the
 // key starts a new word.
 #include "fcitx-utils/keysym.h"
-#include "kb-socket-listener.h"
-#include "engine.h"
-#include "test-input-context.h"
+#include "replacement-helpers.h"
 
 #include <cstddef>
 #include <memory>
@@ -15,54 +13,14 @@
 
 namespace {
 
-    bool press(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, fcitx::KeySym symbol, bool requireAccepted) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (event.accepted() == requireAccepted)
-            return true;
-        reportFailure("process key " + std::to_string(symbol),
-            "accepted=" + std::to_string(static_cast<int>(requireAccepted)),
-            "accepted=" + std::to_string(static_cast<int>(event.accepted())) +
-                ", commits=" + std::to_string(context.commits().size()),
-            "unexpected key outcome");
-        return false;
-    }
-
-    std::string commitList(const TestInputContext& context) {
-        std::string actual = "commits=";
-        for (const auto& commit : context.commits())
-            actual += "['" + commit + "']";
-        return actual;
-    }
-
-    // Types "at" + the sac mark key, waits for the Select request of 2 characters.
-    bool startAtSacReplacement(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
-        TestInputContext& context, KbSocketListener& listener, const char* meaning) {
-        if (!press(engine, entry, context, FcitxKey_a, false) ||
-            !press(engine, entry, context, FcitxKey_t, false) ||
-            !press(engine, entry, context, FcitxKey_s, true))
-            return false;
-        KbMsg msg{};
-        if (!listener.receive(msg, meaning))
-            return false;
-        if (msg.op == KbOp::Select && msg.count == 2)
-            return true;
-        reportFailure("receive replacement request", "op=select, count=2",
-            "op=" + std::to_string(static_cast<int>(msg.op)) +
-                ", count=" + std::to_string(msg.count),
-            meaning);
-        return false;
-    }
-
     // Plays back the echoed Shift+Left presses, the Delete and the anchor key.
     bool completeBurst(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry,
         TestInputContext& context, size_t selects) {
         for (size_t i = 0; i < selects; ++i)
-            if (!press(engine, entry, context, FcitxKey_Left, false))
+            if (!sendKey(engine, entry, context, FcitxKey_Left, false))
                 return false;
-        return press(engine, entry, context, FcitxKey_Delete, false) &&
-            press(engine, entry, context, FcitxKey_Pause, true);
+        return sendKey(engine, entry, context, FcitxKey_Delete, false) &&
+            sendKey(engine, entry, context, FcitxKey_Pause, true);
     }
 
 } // namespace
@@ -99,7 +57,7 @@ int main() {
             "scenario 1: the replacement did not commit once");
         return 1;
     }
-    if (!press(engine, entry, *context, FcitxKey_t, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_t, true))
         return 1;
     KbMsg restoreMsg{};
     if (!listener.receive(
@@ -131,7 +89,7 @@ int main() {
     if (!startAtSacReplacement(
             engine, entry, *context, listener, "scenario 2: the select request did not arrive"))
         return 1;
-    if (!press(engine, entry, *context, FcitxKey_t, true))
+    if (!sendKey(engine, entry, *context, FcitxKey_t, true))
         return 1;
     if (!completeBurst(engine, entry, *context, 2))
         return 1;

@@ -52,7 +52,6 @@
 #include <iterator>
 #include <memory>
 #include <sstream>
-#include <unordered_set>
 
 #include <fcntl.h>
 
@@ -687,10 +686,9 @@ namespace fcitx {
                     break;
             }
             if (const auto it = modeMenuMapping_.find(keySym); it != modeMenuMapping_.end()) {
-                const bool isDefault =
-                    it->second != LotusMode::Emoji && keySym == Key(*config_.shortcutDefault).sym();
-                LOTUS_INFO("Selected mode: " + LotusModeI18NAnnotation::toString(it->second));
-                applyAppMode(it->second, isDefault, ic);
+                const auto& entry = it->second;
+                LOTUS_INFO("Selected mode: " + LotusModeI18NAnnotation::toString(entry.mode));
+                applyAppMode(entry.mode, entry.isDefault, ic);
                 return;
             }
             const auto& hotkeys = *config_.modeMenuKey;
@@ -1012,9 +1010,8 @@ namespace fcitx {
         candidateList->setLayoutHint(CandidateLayoutHint::Vertical);
         candidateList->setPageSize(10);
 
-        int                        activeSelectionIdx  = -1;
-        int                        currentCandidateIdx = 0;
-        std::unordered_set<KeySym> usedModeKeys;
+        int activeSelectionIdx  = -1;
+        int currentCandidateIdx = 0;
         modeMenuMapping_.clear();
         const LotusMode defaultMode = config_.mode.value();
 
@@ -1023,8 +1020,9 @@ namespace fcitx {
                 continue;
             }
             const bool hasShortcut = entry.key != FcitxKey_None && entry.key != FcitxKey_VoidSymbol;
-            if (hasShortcut && usedModeKeys.insert(entry.key).second) {
-                modeMenuMapping_[entry.key] = entry.mode;
+            if (hasShortcut) {
+                // The first visible row owns the shortcut, even if a hidden row uses it too.
+                modeMenuMapping_.try_emplace(entry.key, entry);
             }
 
             const std::string keyUtf8  = Key::keySymToUTF8(entry.key);

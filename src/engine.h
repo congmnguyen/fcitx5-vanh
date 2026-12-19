@@ -32,6 +32,7 @@
 #include "common-export.h"
 #include "common-fd-guard.h"
 #include "kb-sender.h"
+#include "mode-menu.h"
 
 // Owned through shared/unique pointers, so the full types stay in the .cpp files.
 namespace lotus {
@@ -315,16 +316,16 @@ namespace fcitx {
         std::unique_ptr<EventSourceTime>                     cycleModeNotificationTimer_;
         static constexpr uint64_t kCycleModeNotificationTimeoutUsec = 800000; // 800ms
         FCITX_ADDON_DEPENDENCY_LOADER(emoji, instance_.addonManager());
-        std::unique_ptr<EmojiLoader>           emojiLoader_;
-        std::unique_ptr<WindowFocusTracker>    windowFocusTracker_;
-        bool                                   isGnome_         = false;
-        mutable int                            gnomeShellMajor_ = -1;
-        mutable std::mutex                     appRulesMutex_;
-        std::unordered_map<KeySym, LotusMode>  modeMenuMapping_;
-        FdGuard                                mouseSocketFd_;
-        std::unique_ptr<EventSourceIO>         mouseEventSource_;
-        std::atomic<bool>                      mouseClicked_{false};
-        TrackableObjectReference<InputContext> deletingContext_;
+        std::unique_ptr<EmojiLoader>               emojiLoader_;
+        std::unique_ptr<WindowFocusTracker>        windowFocusTracker_;
+        bool                                       isGnome_         = false;
+        mutable int                                gnomeShellMajor_ = -1;
+        mutable std::mutex                         appRulesMutex_;
+        std::unordered_map<KeySym, ModeOrderEntry> modeMenuMapping_;
+        FdGuard                                    mouseSocketFd_;
+        std::unique_ptr<EventSourceIO>             mouseEventSource_;
+        std::atomic<bool>                          mouseClicked_{false};
+        TrackableObjectReference<InputContext>     deletingContext_;
 
         /** @brief (Re)loads the custom dictionary from disk. */
         void loadDictionary();

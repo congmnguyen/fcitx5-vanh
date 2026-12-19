@@ -1,3 +1,15 @@
+fcitx5-vanh (6.0.9-1) unstable; urgency=medium
+
+  * Use the Select path in the Chromium address bar on GNOME Wayland and
+    probe newly-seen Chromium apps once over AT-SPI with cached bus lookups.
+  * Detect unnamed IBus relay contexts on GNOME Shell 46.
+  * Bind mode menu shortcuts to visible entries so hidden Default shortcuts
+    do not clear per-app rules.
+  * Use hollow outline V/E monochrome status icons by default.
+  * Fix GCC 12 build and expand mode menu, AT-SPI and Plasma theme tests.
+
+ -- Cong Nguyen <congminhnguyen@proton.me>  Sat, 19 Dec 2026 20:26:00 +0700
+
 fcitx5-vanh (6.0.8-1) unstable; urgency=medium
 
   * Add Automatic Setup in Vanh Settings for Fcitx5, GNOME and KDE Wayland.

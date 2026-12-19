@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.0.9 (2026-12-19)
+
+- Chromium on GNOME Wayland: use the Select replacement path in the address bar and probe
+  only newly-seen Chromium apps once over AT-SPI with cached bus lookups.
+- GNOME Shell 46: detect unnamed IBus relay contexts so surrounding text falls back safely
+  to uinput.
+- Mode menu: bind shortcuts to visible entries so selecting a mode whose shortcut collides
+  with a hidden Default Typing row saves the per-app rule instead of clearing it.
+- Status icons: redesign the monochrome `V` and `E` tray icons as hollow outlines matching
+  GNOME/KDE system icons and use them by default (`UseVanhIcons=False`).
+- Build and tests: fix GCC 12 compatibility in the AT-SPI retry loop and add unit/integration
+  tests for the mode menu, Chromium AT-SPI tracking and KDE Plasma panel detection.
+
 ## 6.0.8 (2026-12-12)
 
 - Settings GUI: add **Automatic Setup** to select Fcitx5 (`im-config` or KDE Wayland

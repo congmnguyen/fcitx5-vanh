@@ -37,7 +37,9 @@ namespace {
                 "the Select replacement did not start as expected");
             return false;
         }
-        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), true)) {
+        // Modifiers must pass through while deleting so the compositor applies the injected Shift
+        // to the following Left echo.
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), false)) {
             return false;
         }
         if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Left),
@@ -45,8 +47,7 @@ namespace {
             return false;
         }
         if (holdShift &&
-            !sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L),
-                true)) { // modifier is swallowed while deleting
+            !sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), false)) {
             return false;
         }
         auto releaseShift = [&](fcitx::KeySym sym) {
@@ -54,7 +55,7 @@ namespace {
             engine.keyEvent(entry, up);
         };
         if (both) {
-            if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_R), true)) {
+            if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_R), false)) {
                 return false;
             }
             releaseShift(FcitxKey_Shift_L);

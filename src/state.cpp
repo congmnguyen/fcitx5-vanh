@@ -869,10 +869,16 @@ namespace fcitx {
                 return;
             }
         } else {
-            if (keyEvent.rawKey().isModifier() && !isDeleting()) {
-                shortcuts_.handleModifierForMacroSkip(keyEvent,
-                    engine_.config().macroSkipTriggerModifier.value(),
-                    *engine_.config().enableMacro, *lotusEngine_);
+            if (keyEvent.rawKey().isModifier()) {
+                // Never swallow modifiers while deleting: Select relies on the injected Shift
+                // reaching the compositor before its Left echoes.
+                if (isDeleting()) {
+                    shortcuts_.cancelModifierTap();
+                } else {
+                    shortcuts_.handleModifierForMacroSkip(keyEvent,
+                        engine_.config().macroSkipTriggerModifier.value(),
+                        *engine_.config().enableMacro, *lotusEngine_);
+                }
                 return;
             }
             shortcuts_.cancelModifierTap();

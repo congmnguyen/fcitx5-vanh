@@ -51,6 +51,14 @@ namespace {
                 "select mode must not add autofill backspace compensation");
             return false;
         }
+        // The injected Shift must reach the compositor; swallowing it drops Shift from Left so
+        // Chromium collapses the autocomplete selection instead of extending it over 'd'.
+        if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Shift_L), false)) {
+            reportFailure("injected Shift reaches the compositor", "accepted=false",
+                "accepted=true",
+                "swallowing Shift strips it from Left and leaves the old character behind (dđ)");
+            return false;
+        }
         for (size_t i = 0; i < msg.count; ++i) {
             if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Left), false))
                 return false;
@@ -63,6 +71,14 @@ namespace {
             reportFailure("Delete echo reaches the application", "accepted=false", "accepted=true",
                 "the app could not drop the autocomplete selection, so the old character survives "
                 "(dđ)");
+            return false;
+        }
+        fcitx::KeyEvent shiftUp(
+            context.get(), fcitx::Key(FcitxKey_Shift_L, fcitx::KeyState::Shift), true);
+        engine.keyEvent(entry, shiftUp);
+        if (shiftUp.accepted()) {
+            reportFailure("injected Shift release reaches the compositor", "accepted=false",
+                "accepted=true", "Shift release must not be swallowed");
             return false;
         }
         if (!sendKey(engine, entry, *context, fcitx::Key(FcitxKey_Pause), true))

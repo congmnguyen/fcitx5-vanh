@@ -56,8 +56,10 @@ int main() {
         return 1;
     }
 
-    // Echoed left arrows: every press but the last passes through so the app can
-    // extend the selection; the last one is swallowed and commits the replacement.
+    // Echoed Shift and left arrows pass through so the compositor holds Shift and the app can
+    // extend the selection; Pause finishes and commits the replacement.
+    if (!sendKey(engine, entry, *context, FcitxKey_Shift_L, false))
+        return 1;
     for (size_t i = 0; i < burst.count; ++i) {
         if (!sendKey(engine, entry, *context, FcitxKey_Left, false))
             return 1;
@@ -81,6 +83,8 @@ int main() {
     if (!receiveReplacement(listener, replay, KbOp::Select,
             "buffered key was not replayed after the selection completed",
             "buffered x replay starts another selection request within 5000 ms"))
+        return 1;
+    if (!sendKey(engine, entry, *context, FcitxKey_Shift_L, false))
         return 1;
     for (size_t i = 0; i < replay.count; ++i) {
         if (!sendKey(engine, entry, *context, FcitxKey_Left, false))
